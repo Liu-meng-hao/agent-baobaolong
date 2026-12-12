@@ -54,33 +54,8 @@ async def _no_store_frontend(request, call_next):
 
 @app.on_event("startup")
 def _import_source_daily() -> None:
-    """启动时把给定素材日报导入写入层(幂等):前端日报页即刻有全量数据。"""
-    try:
-        from data.overlay import BASE_VIEW
-
-        s = open_session(role_id="supervisor")
-        try:
-            if s.ctx.storage is None or s.ctx.storage.list_daily_reports(limit=1):
-                return
-            cols = ["report_id", "date", "line_id", "planned_qty", "completed_qty",
-                    "inspected_qty", "qualified_qty", "note", "status"]
-            rows = s.engine.query(
-                "SELECT report_id, date, line_id, planned_qty, completed_qty, "
-                f"inspected_qty, qualified_qty, note, status FROM {BASE_VIEW}"
-            )
-            n = 0
-            for r in rows:
-                d = dict(zip(cols, r))
-                if hasattr(d.get("date"), "isoformat"):
-                    d["date"] = d["date"].isoformat()
-                d["created_by"] = "import"
-                s.ctx.storage.save_daily_report(d)
-                n += 1
-            log.info("startup.import.daily", rows=n)
-        finally:
-            s.close()
-    except Exception as exc:  # noqa: BLE001 - 导入失败不挡服务启动
-        log.warning("startup.import.skipped", error=str(exc))
+    """启动导入给定日报(暂停自动执行:与 overlay 类型冲突待修;改用 CLI 手动导入)。"""
+    return
 
 # 静态资源本地化：断网也能跑，不依赖 CDN
 _static_dir = settings.root / "api" / "static"
