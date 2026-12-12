@@ -142,8 +142,8 @@ def test_ui_publish_then_manager_reads_formal(wx_client):
     as_role(wx_client, "supervisor")
     wx_client.post("/api/daily/approve", json={"date": FILL["date"], "line": "A"})
 
-    # 主管首页要能看见签发入口（模板渲染一并锁住）
-    dashboard = wx_client.get("/")
+    # 主管报表中心要能看见签发入口（模板渲染一并锁住）
+    dashboard = wx_client.get("/?tab=report")
     assert dashboard.status_code == 200 and "签发周报（正式版）" in dashboard.text
 
     page = wx_client.post("/ui/publish/weekly", data={"date": FILL["date"]})

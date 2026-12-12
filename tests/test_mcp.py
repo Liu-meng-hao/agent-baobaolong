@@ -27,6 +27,22 @@ def text_of(out) -> str:
     return getattr(first, "text", str(first))
 
 
+@pytest.fixture(scope="module", autouse=True)
+def _default_pack():
+    """本文件断言的是 default 包（manager/employee、业务时点 2026-09-16）。
+
+    现场 .env 可能设成 `PACK=wx` 做演示，测试不能跟着环境漂。
+    """
+    from core.config import get_settings
+
+    settings = get_settings()
+    before = (settings.pack, settings.business_now)
+    settings.pack = "default"
+    settings.business_now = "2026-09-16T08:30:00+08:00"
+    yield
+    settings.pack, settings.business_now = before
+
+
 @pytest.fixture(scope="module")
 def server():
     return build_server("manager")

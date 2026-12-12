@@ -1,0 +1,50 @@
+<div class="chatcol">
+  <div class="chead">
+    <div class="scope">当前身份 <b>{{ info.label }}</b> · {{ scope_hint }}</div>
+    <div class="crumb">
+      数字来自语义层（按身份行过滤），口头声明身份不改变系统身份；受限数据不进入模型上下文
+    </div>
+  </div>
+
+  <div class="msgs" id="msgs">
+    <div class="msg a">
+      <div class="avatar">⚙</div>
+      <div class="ac">
+        <div class="t">你好，{{ info.label }}</div>
+        <div class="muted small">
+          可以直接用一句话问，命中快车道时零模型调用；追问与归因交给 Agent。
+          每条回答都带范围、数据截至与出处。
+        </div>
+        <div class="row">
+          {% set quick = [] %}
+          {% if can_daily_read %}{% set _ = quick.append("本月本线日报覆盖情况怎么样") %}{% endif %}
+          {% if reports %}{% set _ = quick.append("上周生产情况怎么样") %}{% endif %}
+          {% set _ = quick.append("计划完成率怎么算") %}
+          {% for q in quick %}
+          <button class="ghost" hx-post="/ui/ask" hx-target="#msgs" hx-swap="beforeend"
+                  data-q="{{ q }}"
+                  hx-vals='{{ {"question": q}|tojson }}'>{{ q }}</button>
+          {% endfor %}
+        </div>
+        {% if not reports %}
+        <div class="notice">
+          当前角色无可访问的报表（周报/月报需要 <code>report.read</code>）。
+        </div>
+        {% endif %}
+        <div class="row">
+          {% for s in info.scopes %}
+          <span class="tag">{{ s }}</span>
+          {% else %}
+          <span class="tag">（无数据权限）</span>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <form class="inputbar" hx-post="/ui/ask" hx-target="#msgs" hx-swap="beforeend">
+    <span class="anchor" title="当前身份即数据范围">⚓ {{ info.label }}</span>
+    <input name="question" placeholder="接着问…（例：哪条线还有日报没通过审核）" autocomplete="off" required />
+    <button class="pill" type="submit">发送</button>
+  </form>
+</div>

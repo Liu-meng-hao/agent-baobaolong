@@ -19,7 +19,15 @@ pytest.importorskip("httpx")
 
 
 @pytest.fixture()
-def client() -> TestClient:
+def client(monkeypatch) -> TestClient:
+    """本层测的是 default 包的身份体系（manager / employee）。
+
+    显式钉住 pack：`PACK=wx` 是演示现场的 .env 设置，不该把这一组用例带红。
+    需要 wx 包的用例自己再 monkeypatch 覆盖。
+    """
+    from core.config import get_settings
+
+    monkeypatch.setattr(get_settings(), "pack", "default")
     return TestClient(app)
 
 
@@ -39,10 +47,29 @@ def test_health(client):
 
 
 def test_dashboard_renders(client):
+    """未选身份先给身份选择页，而不是一个到处是「无权」的主界面。"""
     r = client.get("/")
     assert r.status_code == 200
     assert "制造企业经营智能体" in r.text
-    assert "报表（" in r.text
+    assert "选择身份进入" in r.text
+
+
+def test_guest_sees_identity_chooser(client):
+    """guest 直接访问任何页签都先选身份；选择列表就是包里声明的角色。"""
+    r = client.get("/?tab=report")
+    assert r.status_code == 200
+    assert "选择身份进入" in r.text
+    assert 'name="role"' in r.text
+    assert 'name="next" value="/?tab=report"' in r.text
+
+
+def test_enter_page_allows_switching(client):
+    """已选身份也能进 /enter 重新选，选中态标在原来那个身份上。"""
+    as_role(client, "manager")
+    r = client.get("/enter")
+    assert r.status_code == 200
+    assert "切换身份" in r.text
+    assert "上次选择" in r.text
 
 
 def test_static_htmx_available(client):
@@ -509,8 +536,8 @@ def test_wx_daily_form_flow(client, monkeypatch, tmp_path):
     monkeypatch.setattr(settings, "db_path", tmp_path / "wx_web.db")
 
     as_role(client, "line_a")
-    page = client.get("/")
-    assert "日报补报与审签" in page.text
+    page = client.get("/?tab=daily")
+    assert "日报状态" in page.text
     assert "补报草稿" in page.text
     assert "审核通过" not in page.text  # 填报员没有审核权限，按钮也不出现
 

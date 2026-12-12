@@ -1,112 +1,195 @@
-<div id="daily-panel">
-  <div class="row small muted">
-    <span>填报员：本线补报 / 提交；主管：审核 / 退回。跨线操作会被直接拒绝并留痕。</span>
-  </div>
+<div id="daily-panel" style="display: flex; flex-direction: column; gap: 16px">
+  <div class="scope">当前身份 <b>{{ info.label }}</b> · {{ scope_hint }}</div>
 
   {% if daily_message %}
-  <pre class="notice" style="white-space: pre-wrap; margin-top: 10px">{{ daily_message }}</pre>
+  <div class="notice">{{ daily_message }}</div>
   {% endif %}
 
-  {% if can_daily_write %}
-  <form hx-post="/ui/daily/draft" hx-target="#daily-panel" hx-swap="outerHTML"
-        style="margin-top: 12px">
-    <div class="row">
-      <input type="date" name="date" value="{{ info.as_of[:10] }}" required />
-      <select name="line">
-        <option value="A">A 线</option>
-        <option value="B">B 线</option>
-      </select>
-      <input name="planned_qty" type="number" min="0" placeholder="计划量" style="width: 96px" required />
-      <input name="completed_qty" type="number" min="0" placeholder="完工量" style="width: 96px" required />
-      <input name="inspected_qty" type="number" min="0" placeholder="检验量" style="width: 96px" required />
-      <input name="qualified_qty" type="number" min="0" placeholder="合格量" style="width: 96px" required />
+  {% if can_daily_read %}
+  <div class="card">
+    <h3>
+      日报状态
+      <span class="badge">{{ daily_rows|length }} 条</span>
+      <span class="badge warn">待审 {{ daily_rows|selectattr("status", "equalto", "submitted")|list|length }}</span>
+      <span class="badge deny">退回 {{ daily_rows|selectattr("status", "equalto", "returned")|list|length }}</span>
+      <span class="badge ok">已通过 {{ daily_rows|selectattr("status", "equalto", "approved")|list|length }}</span>
+    </h3>
+    <div class="meta">
+      填报员：本线补报 / 提交；主管：审核 / 退回。跨线操作会被服务端直接拒绝并留痕。
+      缺报不补零值——明确填报的 0 才是有效数值。
     </div>
-    <div class="row" style="margin-top: 8px">
-      <input name="note" placeholder="异常说明（可空）" style="flex: 1; min-width: 180px" />
-      <button class="primary" type="submit">补报草稿（不提交）</button>
-    </div>
-  </form>
 
-  <form hx-post="/ui/daily/submit" hx-target="#daily-panel" hx-swap="outerHTML"
-        class="row" style="margin-top: 8px">
-    <input type="date" name="date" value="{{ info.as_of[:10] }}" required />
-    <select name="line">
-      <option value="A">A 线</option>
-      <option value="B">B 线</option>
-    </select>
-    <button type="submit">提交待审</button>
-    <span class="muted small">草稿/退回 → 待审核（重复提交不报错）</span>
-  </form>
-  {% endif %}
+    {% if can_daily_write %}
+    <div class="row" style="margin-top: 14px">
+      <form class="row tight" hx-post="/ui/daily/draft" hx-target="#daily-panel" hx-swap="outerHTML">
+        <input type="date" name="date" value="{{ info.as_of[:10] }}" required />
+        {% if my_line %}
+        <input type="hidden" name="line" value="{{ my_line }}" />
+        <span class="tag">{{ my_line }} 线</span>
+        {% else %}
+        <select name="line">
+          <option value="A">A 线</option>
+          <option value="B">B 线</option>
+        </select>
+        {% endif %}
+        <input name="planned_qty" type="number" min="0" placeholder="计划量" style="width: 92px" required />
+        <input name="completed_qty" type="number" min="0" placeholder="完工量" style="width: 92px" required />
+        <input name="inspected_qty" type="number" min="0" placeholder="检验量" style="width: 92px" required />
+        <input name="qualified_qty" type="number" min="0" placeholder="合格量" style="width: 92px" required />
+        <input name="note" placeholder="异常说明（可空）" style="width: 168px" />
+        <button class="pill" type="submit">补报草稿</button>
+      </form>
+      <form class="row tight" hx-post="/ui/daily/submit" hx-target="#daily-panel" hx-swap="outerHTML">
+        <input type="hidden" name="date" value="{{ info.as_of[:10] }}" />
+        <input type="hidden" name="line" value="{{ my_line or 'A' }}" />
+        <button class="ghost" type="submit">提交待审</button>
+      </form>
+    </div>
+    <div class="fine">补报只建草稿；点「提交待审」后主管才处理。草稿/退回 → 待审核重复提交不报错。</div>
+    {% endif %}
+
+    {% if can_daily_audit %}
+    <div class="row" style="margin-top: 14px">
+      <form class="row tight" hx-post="/ui/daily/approve" hx-target="#daily-panel" hx-swap="outerHTML">
+        <input type="date" name="date" value="{{ info.as_of[:10] }}" required />
+        <select name="line">
+          <option value="A">A 线</option>
+          <option value="B">B 线</option>
+        </select>
+        <button class="pill" type="submit">审核通过</button>
+      </form>
+      <form class="row tight" hx-post="/ui/daily/return" hx-target="#daily-panel" hx-swap="outerHTML">
+        <input type="date" name="date" value="{{ info.as_of[:10] }}" required />
+        <select name="line">
+          <option value="A">A 线</option>
+          <option value="B">B 线</option>
+        </select>
+        <input name="reason" placeholder="退回理由（必填）" style="width: 220px" required />
+        <button class="ghost" type="submit">退回</button>
+      </form>
+    </div>
+    <div class="fine">主管只处理已提交的日报；通过后锁定并计入实绩，退回须写理由并沿用原编号重提。</div>
+    {% endif %}
+  </div>
 
   {% if can_daily_audit %}
-  <form hx-post="/ui/daily/approve" hx-target="#daily-panel" hx-swap="outerHTML"
-        class="row" style="margin-top: 8px">
-    <input type="date" name="date" value="{{ info.as_of[:10] }}" required />
-    <select name="line">
-      <option value="A">A 线</option>
-      <option value="B">B 线</option>
-    </select>
-    <button class="primary" type="submit">审核通过</button>
-    <span class="muted small">源里待审的日报也可直接审核（会先抄入写入层）</span>
-  </form>
-
-  <form hx-post="/ui/daily/return" hx-target="#daily-panel" hx-swap="outerHTML"
-        class="row" style="margin-top: 8px">
-    <input type="date" name="date" value="{{ info.as_of[:10] }}" required />
-    <select name="line">
-      <option value="A">A 线</option>
-      <option value="B">B 线</option>
-    </select>
-    <input name="reason" placeholder="退回理由（必填）" style="flex: 1; min-width: 200px" required />
-    <button type="submit">退回</button>
-  </form>
+  <div class="card">
+    <h3>
+      待审核
+      <span class="badge warn">{{ pending_rows|length }}</span>
+      <span class="spacer"></span>
+      <span class="meta">含台账里已提交未审的日报（源数据）</span>
+    </h3>
+    {% if pending_rows %}
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr>
+            <th>编号</th><th>日期</th><th>线</th>
+            <th class="num">计划</th><th class="num">完工</th>
+            <th class="num">合格</th><th>来源</th><th>操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in pending_rows %}
+          <tr>
+            <td><span class="tag">{{ r.report_id }}</span></td>
+            <td>{{ r.date }}</td>
+            <td>{{ r.line_id }}</td>
+            <td class="num">{{ r.planned_qty }}</td>
+            <td class="num">{{ r.completed_qty }}</td>
+            <td class="num">{{ r.qualified_qty }}</td>
+            <td>
+              {% if r.source_layer == "source" %}<span class="badge">源数据</span>
+              {% else %}<span class="badge brand">补报</span>{% endif %}
+            </td>
+            <td>
+              <div class="row tight" style="gap: 6px">
+                <form hx-post="/ui/daily/approve" hx-target="#daily-panel" hx-swap="outerHTML">
+                  <input type="hidden" name="date" value="{{ r.date }}" />
+                  <input type="hidden" name="line" value="{{ r.line_id }}" />
+                  <button class="pill" type="submit">通过</button>
+                </form>
+                <form class="row tight" style="gap: 6px"
+                      hx-post="/ui/daily/return" hx-target="#daily-panel" hx-swap="outerHTML">
+                  <input type="hidden" name="date" value="{{ r.date }}" />
+                  <input type="hidden" name="line" value="{{ r.line_id }}" />
+                  <input name="reason" placeholder="退回理由" style="width: 132px" required />
+                  <button class="ghost" type="submit">退回</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="fine">
+      「源数据」是台账里已提交、尚未审核的日报：点通过会先抄入写入层再审核，台账文件本身不动；
+      通过后即锁定并计入实绩，退回必须写理由（沿用原编号重提）。
+    </div>
+    {% else %}
+    <div class="meta">当前没有待审核的日报。补报或提交后才会出现在这里。</div>
+    {% endif %}
+  </div>
   {% endif %}
 
-  {% if can_publish %}
-  <!-- 签发：主管把当前周期的实时数冻结成正式版；管理人员只读正式版 -->
-  <form hx-post="/ui/publish/weekly" hx-target="#publish-panel" hx-swap="innerHTML"
-        class="row" style="margin-top: 12px">
-    <input type="date" name="date" value="{{ info.as_of[:10] }}" required />
-    <button class="primary" type="submit">签发周报（正式版）</button>
-    <span class="muted small">冻结为正式版；签发后再补报也不会改动已发布数字</span>
-  </form>
-
-  <form hx-post="/ui/publish/monthly" hx-target="#publish-panel" hx-swap="innerHTML"
-        class="row" style="margin-top: 8px">
-    <input name="period" value="{{ info.as_of[:7] }}" placeholder="月份 YYYY-MM"
-           style="width: 140px" required />
-    <button type="submit">签发月报（正式版）</button>
-  </form>
-  <div id="publish-panel" style="margin-top: 12px"></div>
-  {% endif %}
-
-  {% if daily_rows %}
-  <table style="margin-top: 12px">
-    <thead>
-      <tr><th>日期</th><th>线</th><th>状态</th><th>计划</th><th>完工</th><th>检验</th><th>合格</th><th>说明</th></tr>
-    </thead>
-    <tbody>
-      {% for r in daily_rows %}
-      <tr>
-        <td>{{ r.date }}</td>
-        <td>{{ r.line_id }}</td>
-        <td>
-          {% if r.status == "approved" %}<span class="tag tag-ok">已通过</span>
-          {% elif r.status == "submitted" %}<span class="tag">待审核</span>
-          {% elif r.status == "returned" %}<span class="tag tag-warn">已退回</span>
-          {% else %}<span class="tag">草稿</span>{% endif %}
-        </td>
-        <td>{{ r.planned_qty }}</td>
-        <td>{{ r.completed_qty }}</td>
-        <td>{{ r.inspected_qty }}</td>
-        <td>{{ r.qualified_qty }}</td>
-        <td class="small muted">{{ r.audit_note or r.note or "" }}</td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
-  {% elif can_daily_read %}
-  <p class="muted small" style="margin-top: 12px">写入层暂无日报记录（补报后会出现在这里）。</p>
+  <div class="card">
+    <h3>已办理明细（写入层）</h3>
+    <div class="fine" style="margin: -4px 0 8px">
+      只列本队补报/审核过的日报；台账里未碰过的历史日报见上方待审核队列或报表口径。
+    </div>
+    {% if daily_rows %}
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr>
+            <th>编号</th><th>日期</th><th>线</th>
+            <th class="num">计划</th><th class="num">完工</th>
+            <th class="num">检验</th><th class="num">合格</th>
+            <th class="num">完成率</th><th class="num">合格率</th>
+            <th>状态</th><th>备注</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in daily_rows %}
+          <tr>
+            <td><span class="tag">{{ r.report_id }}</span></td>
+            <td>{{ r.date }}</td>
+            <td>{{ r.line_id }}</td>
+            <td class="num">{{ r.planned_qty }}</td>
+            <td class="num">{{ r.completed_qty }}</td>
+            <td class="num">{{ r.inspected_qty }}</td>
+            <td class="num">{{ r.qualified_qty }}</td>
+            <td class="num">
+              {% if r.planned_qty %}{{ "%.2f%%"|format(r.completed_qty / r.planned_qty * 100) }}{% else %}不适用{% endif %}
+            </td>
+            <td class="num">
+              {% if r.inspected_qty %}{{ "%.2f%%"|format(r.qualified_qty / r.inspected_qty * 100) }}{% else %}不适用{% endif %}
+            </td>
+            <td>
+              {% if r.status == "approved" %}<span class="badge ok">审核通过</span>
+              {% elif r.status == "submitted" %}<span class="badge warn">待审核</span>
+              {% elif r.status == "returned" %}<span class="badge deny">退回待改</span>
+              {% else %}<span class="badge">草稿</span>{% endif %}
+            </td>
+            <td class="meta">{{ r.audit_note or r.note or "" }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="fine">比率按本条计算，分母为零记「不适用」；期间统计只统计已通过的日报。</div>
+    {% else %}
+    <div class="meta">写入层暂无日报记录（补报后会出现在这里）。</div>
+    {% endif %}
+  </div>
+  {% else %}
+  <div class="card">
+    <div class="notice warn">
+      当前角色 <code>{{ info.label }}</code> 无权访问日报（需要 <code>daily.read</code>）。
+      填报员可补报/提交本线日报，主管可审核/退回。
+    </div>
+  </div>
   {% endif %}
 </div>

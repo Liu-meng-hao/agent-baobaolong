@@ -1,71 +1,79 @@
-<div class="answer">
-  <div class="row small" style="margin-bottom: 8px">
-    <span class="tag {% if ans.lane == 'fastlane' %}tag-ok{% elif ans.lane == 'agent' %}tag-warn{% elif ans.lane == 'denied' %}tag-bad{% endif %}">
-      {% if ans.lane == "fastlane" %}快车道（零模型）{% elif ans.lane == "agent" %}Agent{% elif ans.lane == "denied" %}拒绝{% else %}错误{% endif %}
-    </span>
-    <span class="tag">路由 {{ ans.level }} → {{ ans.intent }}</span>
-    <span class="spacer"></span>
-    <span class="muted">{{ ans.reason }}</span>
-  </div>
+<div class="msg a {% if ans.lane == 'denied' %}reject{% endif %}">
+  <div class="avatar">{% if ans.lane == "denied" %}!{% else %}⚙{% endif %}</div>
+  <div class="ac grow">
+    <div class="t">
+      {% if ans.lane == "fastlane" %}
+      <span class="badge ok">快车道（零模型）</span>
+      {% elif ans.lane == "agent" %}
+      <span class="badge brand">Agent</span>
+      {% elif ans.lane == "denied" %}
+      <span class="badge deny">权限不足</span>
+      {% else %}
+      <span class="badge warn">未完成</span>
+      {% endif %}
+      <span class="tag">路由 {{ ans.level }} → {{ ans.intent }}</span>
+      <span class="spacer"></span>
+      <span class="meta">{{ ans.reason }}</span>
+    </div>
 
-  {% if not ans.ok %}
-  <div class="notice notice-warn">
-    {{ ans.error }}
-    {% if ans.lane == "denied" %}
-    <div class="fine" style="margin-top: 6px">
-      这不是「需要 Agent」，是<b>权限不足</b>——本次拒绝已记入审计。
+    {% if not ans.ok %}
+    <div class="notice {% if ans.lane == 'denied' %}deny{% else %}warn{% endif %}">
+      {{ ans.error }}
+      {% if ans.lane == "denied" %}
+      <div class="fine">这不是「需要 Agent」，是<b>权限不足</b>——本次拒绝已记入审计。</div>
+      {% endif %}
     </div>
     {% endif %}
-  </div>
-  {% endif %}
 
-  {% if ans.text %}
-  <pre style="white-space: pre-wrap; font: inherit; margin: 0">{{ ans.text }}</pre>
-  {% endif %}
+    {% if ans.text %}
+    <div class="ansbody">{{ ans.text }}</div>
+    {% endif %}
 
-  {% if ans.data and ans.data.sections %}
-  <div style="margin-top: 12px">
-    {% for sec in ans.data.sections %}
-    <div class="small muted" style="margin: 8px 0 4px">{{ sec.title }}</div>
-    <div class="kpi">
-      {% for m in sec.metrics %}
-      <div class="kpi-item {% if m.status != 'ok' %}pending{% endif %}">
-        <div class="label">{{ m.name }}</div>
-        <div class="value">
-          {% if m.value is none %}—{% else %}{{ "{:,.2f}".format(m.value) }}{% endif %}
-          <span class="unit">{{ m.unit or "" }}</span>
+    {% if ans.data and ans.data.sections %}
+    <div style="margin-top: 12px">
+      {% for sec in ans.data.sections %}
+      <div class="meta" style="margin: 8px 0 2px">{{ sec.title }}</div>
+      <div class="stats">
+        {% for m in sec.metrics %}
+        <div class="stat {% if m.status != 'ok' %}miss{% endif %}">
+          <div class="n">
+            {% if m.value is none %}—{% else %}{{ "{:,.2f}".format(m.value) }}{% endif %}
+          </div>
+          <div class="l">{{ m.name }}{% if m.unit %}（{{ m.unit }}）{% endif %}</div>
         </div>
+        {% endfor %}
       </div>
       {% endfor %}
+      {% if ans.data.warnings %}
+      <div class="notice warn">
+        {% for w in ans.data.warnings %}<div class="small">{{ w }}</div>{% endfor %}
+      </div>
+      {% endif %}
     </div>
-    {% endfor %}
-    {% if ans.data.warnings %}
-    <div class="notice notice-warn" style="margin-top: 10px">
-      {% for w in ans.data.warnings %}<div class="small">{{ w }}</div>{% endfor %}
+    {% elif ans.data and ans.data["items"] %}
+    <div class="tablewrap" style="margin-top: 10px">
+      <table>
+        <thead>
+          <tr>{% for k in ans.data["items"][0].keys() %}<th>{{ k }}</th>{% endfor %}</tr>
+        </thead>
+        <tbody>
+          {% for row in ans.data["items"][:10] %}
+          <tr>{% for k, v in row.items() %}<td>{{ v if v is not none else "—" }}</td>{% endfor %}</tr>
+          {% endfor %}
+        </tbody>
+      </table>
     </div>
     {% endif %}
-  </div>
-  {% elif ans.data and ans.data["items"] %}
-  <div style="margin-top: 10px; overflow-x: auto">
-    <table>
-      <thead>
-        <tr>{% for k in ans.data["items"][0].keys() %}<th>{{ k }}</th>{% endfor %}</tr>
-      </thead>
-      <tbody>
-        {% for row in ans.data["items"][:10] %}
-        <tr>{% for k, v in row.items() %}<td>{{ v if v is not none else "—" }}</td>{% endfor %}</tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
-  {% endif %}
 
-  {% if ans.tool_calls %}
-  <div class="trace">
-    <div>工具调用轨迹：</div>
-    {% for c in ans.tool_calls %}
-    <code>· {{ c.name }}({{ c.args }})</code>
-    {% endfor %}
+    {% if ans.tool_calls %}
+    <details style="margin-top: 10px">
+      <summary>工具调用轨迹 {{ ans.tool_calls|length }} 步</summary>
+      <div class="fine">
+        {% for c in ans.tool_calls %}
+        <div><code>{{ c.name }}({{ c.args }})</code></div>
+        {% endfor %}
+      </div>
+    </details>
+    {% endif %}
   </div>
-  {% endif %}
 </div>

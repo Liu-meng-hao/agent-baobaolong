@@ -1,0 +1,24 @@
+<div class="page">
+  <div class="scope">当前身份 <b>{{ info.label }}</b> · 仅检索有权访问的现行制度</div>
+
+  {% for d in kn_docs %}
+  <div class="card kn {% if d.status != 'current' %}dep{% endif %}">
+    <h3>
+      {{ d.doc_id }} {{ d.version }} · {{ d.title }}
+      <span class="badge {% if d.status == 'current' %}ok{% endif %}">
+        {{ d.status_label }}{% if d.status != "current" %}·不参与检索{% endif %}
+      </span>
+      {% if d.audience == "lead" %}<span class="badge brand">仅主管</span>{% endif %}
+    </h3>
+    {% for c in d.clauses %}
+    <div class="cl"><span class="no">{{ c.section or "—" }}</span>{{ c.text }}</div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="card">
+    <div class="notice warn">
+      当前身份无权查看制度（需要 <code>policy.read</code>），或本领域包未声明制度文档。
+    </div>
+  </div>
+  {% endfor %}
+</div>

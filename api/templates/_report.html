@@ -1,73 +1,77 @@
-<div class="report">
+<div class="report" style="display: flex; flex-direction: column; gap: 16px">
   {% if publish_note %}
-  <div class="notice" style="margin-bottom: 10px">
-    <strong>{{ publish_note }}</strong>
-  </div>
-  {% endif %}
-  <div class="row" style="margin-bottom: 10px">
-    <strong>{{ report.title }}</strong>
-    <span class="spacer"></span>
-    <span class="tag">业务时点 {{ report.as_of[:16] }}</span>
-    <span class="tag">数据截至 {{ report.data_time or "—" }}</span>
-  </div>
-
-  {% for sec in report.sections %}
-  <div style="margin-bottom: 14px">
-    <div class="small muted" style="margin-bottom: 6px">{{ sec.title }}</div>
-    {% if sec.note %}<div class="fine">{{ sec.note }}</div>{% endif %}
-    <div class="kpi" style="margin-top: 8px">
-      {% for m in sec.metrics %}
-      <div class="kpi-item {% if m.status != 'ok' %}pending{% endif %}">
-        <div class="label">{{ m.name }}</div>
-        <div class="value">
-          {% if m.value is none %}—{% else %}{{ "{:,.2f}".format(m.value) }}{% endif %}
-          <span class="unit">{{ m.unit or "" }}</span>
-        </div>
-        {% if m.status != "ok" %}<div class="tag tag-warn">{{ m.status }}</div>{% endif %}
-        {% if m.note %}<div class="fine">{{ m.note }}</div>{% endif %}
-      </div>
-      {% endfor %}
-    </div>
-  </div>
-  {% endfor %}
-
-  {% if report.warnings %}
-  <div class="notice notice-warn">
-    {% for w in report.warnings %}<div class="small">{{ w }}</div>{% endfor %}
-  </div>
+  <div class="notice ok"><strong>{{ publish_note }}</strong></div>
   {% endif %}
 
-  {% if report.rows %}
-  <details>
-    <summary>明细 {{ report.rows|length }} 行（可追溯至源单）</summary>
-    <div style="overflow-x: auto; margin-top: 8px">
-      <table>
-        <thead>
-          <tr>{% for k in report.rows[0].keys() %}<th>{{ k }}</th>{% endfor %}</tr>
-        </thead>
-        <tbody>
-          {% for row in report.rows[:12] %}
-          <tr>
-            {% for k, v in row.items() %}
-            <td class="{% if v is number %}num{% endif %}">{{ v if v is not none else "—" }}</td>
-            {% endfor %}
-          </tr>
-          {% endfor %}
-        </tbody>
-      </table>
+  <div class="card">
+    <h3>
+      {{ report.title }}
+      <span class="badge">业务时点 {{ report.as_of[:16] }}</span>
+      <span class="badge">数据截至 {{ report.data_time or "—" }}</span>
+      {% if report.snapshot_id %}<span class="badge ok">正式版 {{ report.snapshot_id }}</span>{% endif %}
+      <span class="spacer"></span>
+      <span class="meta">数据版本 {{ report.data_version or "—" }}</span>
+    </h3>
+
+    {% if report.warnings %}
+    <div class="notice warn">
+      {% for w in report.warnings %}<div class="small">{{ w }}</div>{% endfor %}
     </div>
-    {% if report.rows|length > 12 %}
-    <div class="fine">仅显示前 12 行，共 {{ report.rows|length }} 行</div>
     {% endif %}
-  </details>
-  {% endif %}
 
-  {% if report.rules %}
-  <details style="margin-top: 8px">
-    <summary>口径依据 {{ report.rules|length }} 条</summary>
-    <div class="fine" style="margin-top: 6px">
-      {% for r in report.rules %}<div>· {{ r }}</div>{% endfor %}
+    {% for sec in report.sections %}
+    <div style="margin-top: 12px">
+      <div class="meta">{{ sec.title }}</div>
+      {% if sec.note %}<div class="fine">{{ sec.note }}</div>{% endif %}
+      <div class="stats">
+        {% for m in sec.metrics %}
+        <div class="stat {% if m.status != 'ok' %}miss{% endif %}">
+          <div class="n">
+            {% if m.value is none %}—{% else %}{{ "{:,.2f}".format(m.value) }}{% endif %}
+          </div>
+          <div class="l">
+            {{ m.name }}{% if m.unit %}（{{ m.unit }}）{% endif %}
+            {% if m.status != "ok" %}<span class="badge warn">{{ m.status }}</span>{% endif %}
+          </div>
+          {% if m.note %}<div class="fine">{{ m.note }}</div>{% endif %}
+        </div>
+        {% endfor %}
+      </div>
     </div>
-  </details>
-  {% endif %}
+    {% endfor %}
+
+    {% if report.rows %}
+    <details style="margin-top: 12px">
+      <summary>明细 {{ report.rows|length }} 行（可追溯至源单）</summary>
+      <div class="tablewrap" style="margin-top: 8px">
+        <table>
+          <thead>
+            <tr>{% for k in report.rows[0].keys() %}<th>{{ k }}</th>{% endfor %}</tr>
+          </thead>
+          <tbody>
+            {% for row in report.rows[:12] %}
+            <tr>
+              {% for k, v in row.items() %}
+              <td class="{% if v is number %}num{% endif %}">{{ v if v is not none else "—" }}</td>
+              {% endfor %}
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if report.rows|length > 12 %}
+      <div class="fine">仅显示前 12 行，共 {{ report.rows|length }} 行</div>
+      {% endif %}
+    </details>
+    {% endif %}
+
+    {% if report.rules %}
+    <details style="margin-top: 8px">
+      <summary>口径依据 {{ report.rules|length }} 条</summary>
+      <div class="fine">
+        {% for r in report.rules %}<div>· {{ r }}</div>{% endfor %}
+      </div>
+    </details>
+    {% endif %}
+  </div>
 </div>
