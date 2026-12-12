@@ -1,0 +1,71 @@
+<div class="answer">
+  <div class="row small" style="margin-bottom: 8px">
+    <span class="tag {% if ans.lane == 'fastlane' %}tag-ok{% elif ans.lane == 'agent' %}tag-warn{% elif ans.lane == 'denied' %}tag-bad{% endif %}">
+      {% if ans.lane == "fastlane" %}快车道（零模型）{% elif ans.lane == "agent" %}Agent{% elif ans.lane == "denied" %}拒绝{% else %}错误{% endif %}
+    </span>
+    <span class="tag">路由 {{ ans.level }} → {{ ans.intent }}</span>
+    <span class="spacer"></span>
+    <span class="muted">{{ ans.reason }}</span>
+  </div>
+
+  {% if not ans.ok %}
+  <div class="notice notice-warn">
+    {{ ans.error }}
+    {% if ans.lane == "denied" %}
+    <div class="fine" style="margin-top: 6px">
+      这不是「需要 Agent」，是<b>权限不足</b>——本次拒绝已记入审计。
+    </div>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  {% if ans.text %}
+  <pre style="white-space: pre-wrap; font: inherit; margin: 0">{{ ans.text }}</pre>
+  {% endif %}
+
+  {% if ans.data and ans.data.sections %}
+  <div style="margin-top: 12px">
+    {% for sec in ans.data.sections %}
+    <div class="small muted" style="margin: 8px 0 4px">{{ sec.title }}</div>
+    <div class="kpi">
+      {% for m in sec.metrics %}
+      <div class="kpi-item {% if m.status != 'ok' %}pending{% endif %}">
+        <div class="label">{{ m.name }}</div>
+        <div class="value">
+          {% if m.value is none %}—{% else %}{{ "{:,.2f}".format(m.value) }}{% endif %}
+          <span class="unit">{{ m.unit or "" }}</span>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% endfor %}
+    {% if ans.data.warnings %}
+    <div class="notice notice-warn" style="margin-top: 10px">
+      {% for w in ans.data.warnings %}<div class="small">{{ w }}</div>{% endfor %}
+    </div>
+    {% endif %}
+  </div>
+  {% elif ans.data and ans.data["items"] %}
+  <div style="margin-top: 10px; overflow-x: auto">
+    <table>
+      <thead>
+        <tr>{% for k in ans.data["items"][0].keys() %}<th>{{ k }}</th>{% endfor %}</tr>
+      </thead>
+      <tbody>
+        {% for row in ans.data["items"][:10] %}
+        <tr>{% for k, v in row.items() %}<td>{{ v if v is not none else "—" }}</td>{% endfor %}</tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+
+  {% if ans.tool_calls %}
+  <div class="trace">
+    <div>工具调用轨迹：</div>
+    {% for c in ans.tool_calls %}
+    <code>· {{ c.name }}({{ c.args }})</code>
+    {% endfor %}
+  </div>
+  {% endif %}
+</div>

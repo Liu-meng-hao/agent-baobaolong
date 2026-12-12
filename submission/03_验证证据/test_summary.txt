@@ -1,0 +1,37 @@
+﻿生产运营智能体 · 测试摘要
+生成时间：2026-12-12 11:28:41
+运行环境：Python 3.12 / Windows / 离线（未调用外部模型）
+============================================================
+合计：239 passed / 0 failed / 1 skipped
+============================================================
+
+分模块用例数：
+  smoke/test_01_imports.py             4
+  smoke/test_02_checkpointer.py        3
+  smoke/test_03_deepagent.py           2
+  smoke/test_04_tool.py                4
+  smoke/test_05_interrupt.py           2
+  smoke/test_06_mcp.py                 4
+  smoke/test_07_duckdb.py              1
+  smoke/test_08_health.py              4
+  test_clock.py                        7
+  test_data_layer.py                  19
+  test_dataset.py                     17
+  test_mcp.py                         16
+  test_memory.py                       1
+  test_no_wallclock.py                 2
+  test_policy_router.py               29
+  test_reports.py                     20
+  test_semantic.py                    19
+  test_skills.py                      11
+  test_web.py                         38
+  test_write_closure.py                1
+  test_wx_period.py                   26
+  test_wx_roles.py                    10
+
+架构守卫专项（tests/test_no_wallclock.py）：
+  用途：静态扫描业务代码，禁止 datetime.now() / date.today() / time.time()
+  结果：PASSED —— 业务代码中不存在绕过业务时钟的写法
+
+说明：本摘要只列出用例结果；完整 pytest 输出可由仓库根目录运行
+  python -m pytest tests -v 复现。

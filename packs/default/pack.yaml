@@ -1,0 +1,26 @@
+# ============================================================
+# 领域包元信息
+# ------------------------------------------------------------
+# 比赛当天只改 packs/<你的包>/ 里的东西，底座代码一行不动。
+# ============================================================
+name: default
+display_name: 豫北筛分设备（仿真）
+version: 0.1.0
+timezone: Asia/Shanghai
+
+# 统一业务时点。题面会单独给出，与真实比赛时间不同。
+business_now: "2026-09-16T08:30:00+08:00"
+
+# 素材根目录（相对本包）
+data_root: ./data
+
+# 角色：至少管理者与普通员工
+roles:
+  - id: manager
+    label: 管理者
+    scopes: [ops.read, approval.read, profit.read, oa.write]
+  - id: employee
+    label: 普通员工
+    # 需要署名：行过滤 `owner = $actor` 与审计留痕都依赖这个姓名
+    needs_actor: true
+    scopes: [todo.read.self]

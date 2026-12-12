@@ -1,0 +1,124 @@
+# ============================================================
+# 数据源声明
+# ------------------------------------------------------------
+# 底座按此文件装配适配器；换领域只改这里。
+# 原则：保留原始类型与行号，不要过早 flatten 成文本。
+# ============================================================
+
+sources:
+  - id: erp
+    system: ERP
+    desc: 订单 / 出库 / 财务凭证 / 月度结账
+    format: json              # json | csv | xlsx
+    path: erp/*.json
+    data_time_field: updated_at
+    entities:
+      - name: order
+        key: order_no
+        time_field: order_date
+        time_kind: actual
+        time_role: planned_ship_date   # 该实体对外的主要统计日
+        # 字段级时间语义：同一张表同时存在「已发生」与「计划」两种时间
+        time_fields:
+          order_date: actual
+          planned_ship_date: planned
+      - name: shipment
+        key: shipment_no
+        time_field: ship_date
+        time_kind: actual
+      - name: gl_entry
+        key: voucher_no
+        time_field: posting_date
+        time_kind: actual
+      - name: period_close
+        key: period
+        time_field: closed_at
+        time_kind: actual
+
+  - id: mes
+    system: MES
+    desc: 工单 / 工序 / 质检
+    format: json
+    path: mes/*.json
+    data_time_field: updated_at
+    entities:
+      - name: work_order
+        key: wo_no
+        time_field: planned_start
+        time_kind: planned
+        time_fields:
+          planned_start: planned
+          planned_end: planned
+          actual_start: actual
+          actual_end: actual
+      - name: operation
+        key: op_id
+        time_field: start_time
+        time_kind: planned
+      - name: inspection
+        key: insp_no
+        time_field: insp_time
+        time_kind: actual
+
+  - id: oa
+    system: OA
+    desc: 采购审批 / 内部待办
+    format: json
+    path: oa/*.json
+    data_time_field: updated_at
+    entities:
+      - name: approval
+        key: approval_no
+        time_field: submitted_at
+        time_kind: actual
+      - name: todo
+        key: todo_no
+        time_field: created_at
+        time_kind: actual
+
+# ------------------------------------------------------------
+# 关联规则：按明确字段关联，禁止模糊匹配
+# ------------------------------------------------------------
+# 注意：这里用 `keys` 而不是 `on`——
+#   YAML 1.1 把裸键 on 解析成布尔 true（on 是 true 的同义词），
+#   写成 `on: [...]` 会变成 `{True: [...]}`，加载器虽已兼容，
+#   但仍推荐 `keys` 以免踩坑。
+joins:
+  - left: erp.order
+    right: mes.work_order
+    keys: [order_no]
+    cardinality: 1:n
+    optional: true
+    expect:
+      min_coverage: 0.90
+      max_coverage: 1.0
+      note: 少量订单本就无工单（关联不明，属预期内的脏数据）
+
+  - left: erp.order
+    right: erp.shipment
+    keys: [order_no]
+    cardinality: 1:n
+    optional: true
+    expect:
+      min_coverage: 0.60
+      max_coverage: 0.80
+      note: 并非所有订单都已发货，未匹配是正常业务状态而非异常
+
+  - left: oa.approval
+    right: erp.order
+    keys: [order_no]
+    cardinality: n:1
+    optional: true            # 关联不明时不要静默丢弃，要标注
+    expect:
+      min_coverage: 0.30
+      max_coverage: 0.55
+      note: 仅部分审批关联到订单，其余为费用类审批
+
+# ------------------------------------------------------------
+# 口径文档：作为「制度」被引用，不作为「数据」
+# ------------------------------------------------------------
+docs:
+  - path: 00_文件夹说明.md
+    purpose: 素材结构说明
+  - path: 交付与审批办理说明.md
+    purpose: 发货/完工判定与审批时限口径（**唯一依据**）

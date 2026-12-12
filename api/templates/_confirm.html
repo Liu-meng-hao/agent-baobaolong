@@ -1,0 +1,13 @@
+<div class="notice">
+  <div><strong>待办确认</strong>（尚未写入）</div>
+  <pre style="white-space: pre-wrap; font: inherit; margin: 8px 0">{{ card }}</pre>
+  <form hx-post="/ui/todo/confirm" hx-target="#todo-panel" hx-swap="innerHTML">
+    <input type="hidden" name="draft_id" value="{{ draft.draft_id }}" />
+    <div class="row">
+      <button class="primary" type="submit">确认创建</button>
+      <span class="muted small">
+        确认后才会写入；重复确认不会重复创建。
+      </span>
+    </div>
+  </form>
+</div>

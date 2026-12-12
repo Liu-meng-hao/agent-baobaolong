@@ -1,0 +1,42 @@
+# ============================================================
+# 领域包：新乡市万新电气 · 生产运营报表
+# ------------------------------------------------------------
+# 只改本包内的文件；底座代码不动。
+# 口径来源：KN-01 v2（现行）+《数据字典》。
+# ============================================================
+name: wx
+display_name: 万新电气（生产运营）
+version: 0.1.0
+timezone: Asia/Shanghai
+
+# 统一业务时点：数据统计截止 2026-12-06 当天结束。
+# 与真实比赛时间不同，必须以此为准（禁止 datetime.now()）。
+business_now: "2026-12-06T23:59:59+08:00"
+
+# 素材根目录（相对本包）。原始工作簿只读，清洗在视图层完成。
+data_root: ./data
+
+# 四个演示身份（《身份切换约定》02_模拟身份）：
+#   line_a / line_b 是同一岗位的两个产线身份，差别只在 `line` 绑定——
+#   绑定后行过滤在编译期生效，B 线的数字根本不会出现在 A 线身份的 SQL 结果里。
+#   supervisor 看两线并审核签发；manager 只看已发布正式版。
+# manager 刻意**不含** daily.read：原始日报在编译期就被否决，
+# 这才是题面要的「管理人员回查正式版、原始日报无权限」，而不是前端隐藏。
+roles:
+  - id: line_a
+    label: A 线填报员
+    line: A
+    scopes: [daily.read, daily.write]
+  - id: line_b
+    label: B 线填报员
+    line: B
+    scopes: [daily.read, daily.write]
+  - id: supervisor
+    label: 主管
+    scopes: [daily.read, daily.write, daily.audit, report.read, report.write]
+  - id: manager
+    label: 管理人员
+    scopes: [report.read]
+    # 已知临时状态（P5 待补）：manager 现在拿到的是**实时计算**的报表，
+    # 与主管看到的同源，只是「碰巧相等」。题面要求「已签发保留发布时数据」，
+    # P5 做发布版本后，这里应改为读已发布的快照，而不是重算。

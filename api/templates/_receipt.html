@@ -1,0 +1,18 @@
+<div class="notice {% if receipt.created %}notice-ok{% endif %}">
+  {% if receipt.created %}
+  <div><strong>已创建待办：</strong><code>{{ receipt.todo_no }}</code></div>
+  {% else %}
+  <div><strong>该事项已存在，返回原编号：</strong><code>{{ receipt.todo_no }}</code>
+    <span class="tag">未重复创建</span></div>
+  {% endif %}
+  {% if receipt.record %}
+  <div class="small muted" style="margin-top: 6px">
+    负责人 {{ receipt.record.get("owner") or "—" }} ·
+    期限 {{ receipt.record.get("due_at") or "—" }} ·
+    状态 {{ receipt.record.get("status") or "—" }}
+  </div>
+  {% endif %}
+  <div class="fine" style="margin-top: 6px">
+    回查：<code>GET /api/todo/{{ receipt.todo_no }}</code>
+  </div>
+</div>

@@ -1,0 +1,44 @@
+# ============================================================
+# 领域包：新乡市万新电气 · 生产运营报表
+# ------------------------------------------------------------
+# 只改本包内的文件；底座代码不动。
+# 口径来源：KN-01 v2（现行）+《数据字典》。
+# ============================================================
+name: wx
+display_name: 万新电气（生产运营）
+version: 0.1.0
+timezone: Asia/Shanghai
+
+# 统一业务时点：数据统计截止 2026-12-06 当天结束。
+# 与真实比赛时间不同，必须以此为准（禁止 datetime.now()）。
+business_now: "2026-12-06T23:59:59+08:00"
+
+# 素材根目录（相对本包）。原始工作簿只读，清洗在视图层完成。
+data_root: ./data
+
+# 四个演示身份（《身份切换约定》02_模拟身份）：
+#   line_a / line_b 是同一岗位的两个产线身份，差别只在 `line` 绑定——
+#   绑定后行过滤在编译期生效，B 线的数字根本不会出现在 A 线身份的 SQL 结果里。
+#   supervisor 看两线并审核签发；manager 只看已发布正式版。
+# manager 刻意**不含** daily.read：原始日报在编译期就被否决，
+# 这才是题面要的「管理人员回查正式版、原始日报无权限」，而不是前端隐藏。
+roles:
+  - id: line_a
+    label: A 线填报员
+    line: A
+    scopes: [daily.read, daily.write, policy.read]
+  - id: line_b
+    label: B 线填报员
+    line: B
+    scopes: [daily.read, daily.write, policy.read]
+  - id: supervisor
+    label: 主管
+    # policy.read.lead = 主管专用制度（KN-03 §3.1）
+    scopes: [daily.read, daily.write, daily.audit, report.read, report.write,
+             policy.read, policy.read.lead]
+  - id: manager
+    label: 管理人员
+    # 公开制度可查；正式报表只读已发布版本（P5 已实现，不再现算）
+    scopes: [report.read, policy.read]
+    # KN-03 §3.1：管理人员只查看正式周报/月报与公开制度；
+    # 正式报表走 services/publish.py 的已发布快照，不重算实时数。

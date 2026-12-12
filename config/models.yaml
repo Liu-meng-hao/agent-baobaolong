@@ -1,0 +1,46 @@
+# ============================================================
+# 模型目录 + 用途槽位
+# ------------------------------------------------------------
+# 设计要点：
+#   1. catalog 只是「展示名与用途建议」，真实可用性由启动时
+#      调 /models 端点发现，端点结果优先（merge 策略见文件末尾）。
+#   2. slots 把「哪个模型干哪件事」显式化，不让 LLM 自己挑。
+#   3. 用户可在页面下拉 / agentctl model set 覆盖 slots.primary，
+#      覆盖结果写进 user:{id}.pref.model（属于偏好，不影响算数）。
+# ============================================================
+
+provider:
+  base_url_env: LLM_BASE_URL
+  api_key_env: LLM_API_KEY
+  protocol: openai
+
+catalog:
+  - id: deepseek-v4-pro
+    label: DeepSeek V4 Pro
+    tier: pro
+    strengths: [推理, 归因, 长文]
+    note: 主力模型，用于主 Agent 规划、Analyst 归因、Operator 起草
+  - id: deepseek-v4.1-flash
+    label: DeepSeek V4.1 Flash
+    tier: flash
+    strengths: [快, 省]
+    note: 用于 L2 意图分类、槽位抽取、Verifier 数值校验
+  - id: deepseek-v4-flash
+    label: DeepSeek V4 Flash
+    tier: flash
+    strengths: [快, 省]
+    note: 备选与降级通道
+
+# 用途槽位：代码里只引用槽位名，不写死模型 id
+slots:
+  primary: deepseek-v4-pro        # 主 Agent / Analyst / Operator
+  router: deepseek-v4.1-flash     # L2 分类、槽位抽取
+  verifier: deepseek-v4.1-flash   # 数值 grounding 校验
+  fallback: deepseek-v4-flash     # primary 失败时的降级
+
+# 运行时发现
+discovery:
+  enabled: true
+  endpoint: /models
+  merge: endpoint_wins            # 端点决定"能不能用"，catalog 决定"怎么展示"
+  on_failure: use_catalog         # 端点不可达时退回 catalog

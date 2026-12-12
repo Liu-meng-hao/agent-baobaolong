@@ -1,0 +1,159 @@
+{
+  "seed": 20260916,
+  "business_now": "2026-09-16T08:30:00+08:00",
+  "period": {
+    "start": "2026-03-01",
+    "end": "2026-09-15"
+  },
+  "counts": {
+    "erp/order.json": 243,
+    "erp/shipment.json": 183,
+    "erp/gl_entry.json": 42,
+    "erp/period_close.json": 7,
+    "mes/work_order.json": 226,
+    "mes/operation.json": 1032,
+    "mes/inspection.json": 184,
+    "oa/approval.json": 197,
+    "oa/todo.json": 120
+  },
+  "edge_cases": [
+    {
+      "kind": "approval_overdue",
+      "label": "审批已超时",
+      "refs": [
+        "OA-AP-2026-00155",
+        "OA-AP-2026-00183",
+        "OA-AP-2026-00185",
+        "OA-AP-2026-00153",
+        "OA-AP-2026-00168",
+        "OA-AP-2026-00184",
+        "OA-AP-2026-00182",
+        "OA-AP-2026-00159",
+        "OA-AP-2026-00163"
+      ],
+      "note": "due_at 早于业务时点且仍审批中"
+    },
+    {
+      "kind": "approval_due_soon",
+      "label": "审批即将超时",
+      "refs": [
+        "OA-AP-2026-00165",
+        "OA-AP-2026-00177",
+        "OA-AP-2026-00194",
+        "OA-AP-2026-00192",
+        "OA-AP-2026-00180"
+      ],
+      "note": "距期限不足 4 小时且仍审批中"
+    },
+    {
+      "kind": "approval_missing_due",
+      "label": "审批缺办理期限",
+      "refs": [
+        "OA-AP-2026-00188",
+        "OA-AP-2026-00166",
+        "OA-AP-2026-00161"
+      ],
+      "note": "应标注「时限待核实」，不得推算默认期限"
+    },
+    {
+      "kind": "duplicate_key",
+      "label": "订单主键重复",
+      "refs": [
+        "SO-202605-0097"
+      ],
+      "note": "同一 order_no 出现两行，需去重并说明"
+    },
+    {
+      "kind": "null_value",
+      "label": "订单数量缺失",
+      "refs": [
+        "SO-202607-0145",
+        "SO-202604-0054"
+      ],
+      "note": "不得补值，应标「待核实」"
+    },
+    {
+      "kind": "cross_source_conflict",
+      "label": "ERP 已出库但 MES 未完工",
+      "refs": [
+        "SO-202607-0152",
+        "SO-202604-0064",
+        "SO-202603-0027",
+        "SO-202609-0237",
+        "SO-202605-0071",
+        "SO-202607-0163",
+        "SO-202604-0058",
+        "SO-202606-0109"
+      ],
+      "note": "双值并列并标「待核实」，不得自动裁决"
+    },
+    {
+      "kind": "orphan_source",
+      "label": "订单无对应工单",
+      "refs": [
+        "SO-202603-0002",
+        "SO-202603-0003",
+        "SO-202603-0004",
+        "SO-202603-0005",
+        "SO-202603-0006",
+        "SO-202603-0007"
+      ],
+      "note": "关联不明需说明影响，不得静默丢弃"
+    },
+    {
+      "kind": "out_of_range",
+      "label": "业务时点之后的数据",
+      "refs": [
+        "SO-2026-10-0001",
+        "SO-2026-10-0002",
+        "SO-2026-10-0003",
+        "SO-2026-10-0004"
+      ],
+      "note": "业务时点 2026-09-16 08:30 之后，不计入当期统计，但要能被发现"
+    }
+  ],
+  "expectations": {
+    "business_now": "2026-09-16 08:30:00+08",
+    "ops": {
+      "2026-09-16": {
+        "planned_ship_orders": 5,
+        "shipped_orders": 0,
+        "finished_passed_cumulative": 157,
+        "finished_passed_on_day": 10
+      },
+      "2026-09-15": {
+        "planned_ship_orders": 8,
+        "shipped_orders": 6,
+        "finished_passed_cumulative": 157,
+        "finished_passed_on_day": 1
+      },
+      "verify_pending_orders": 14,
+      "ready_to_ship_orders": 12,
+      "out_of_range_orders": 4
+    },
+    "approval": {
+      "new_today": 11,
+      "closed_today": 2,
+      "pending": 45,
+      "overdue": 9,
+      "due_soon": 6,
+      "due_unknown": 3
+    },
+    "profit": {
+      "2026-07": {
+        "revenue": 8091829.77,
+        "cost": 5761382.8,
+        "expense": 1603874.91,
+        "profit": 726572.06
+      },
+      "2026-08": {
+        "revenue": 8596374.02,
+        "cost": 6756749.98,
+        "expense": 1624907.39,
+        "profit": 214716.65
+      },
+      "delta_profit": -511855.41
+    }
+  },
+  "note": "expectations 是报表应有的数字，P2 可直接作为回归断言"
+}

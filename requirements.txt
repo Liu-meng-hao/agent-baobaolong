@@ -1,0 +1,40 @@
+# ---- 编排核心（版本区间见 docs/01-依赖与版本锁定清单.md 第 3 节）----
+langchain==1.5.2
+langchain-core>=1.9.1,<2.0.0
+langgraph>=1.2.25,<1.3.0
+deepagents==0.7.46
+
+# ---- 模型（第三方 OpenAI 兼容）----
+langchain-openai
+
+# ---- MCP ----
+langchain-mcp-adapters==0.3.2
+mcp>=1.24.0,<2.0.0
+
+# ---- 持久化 ----
+langgraph-checkpoint-sqlite==3.1.3
+
+# ---- 数据引擎 ----
+duckdb
+pandas
+openpyxl
+
+# ---- 服务与页面 ----
+fastapi
+uvicorn[standard]
+jinja2
+python-multipart
+
+# ---- 调度 / CLI / 日志 ----
+apscheduler
+typer
+structlog
+
+# ---- 契约与配置 ----
+pydantic>=2.7.4
+pydantic-settings
+python-dotenv
+
+# ---- 质量 ----
+pytest
+ruff

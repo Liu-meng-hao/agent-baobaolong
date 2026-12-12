@@ -1,0 +1,173 @@
+# ============================================================
+# 数据源声明 —— 万新电气生产运营数据包（竞赛仿真版）
+# ------------------------------------------------------------
+# 每张工作表声明成一个实体；多 sheet 的 xlsx 用 clean.sheet 指定表名
+# （sources.yaml 只认文件名，不认 sheet）。
+# 清洗规则写在 clean: 段，由 data/clean.py 编译成视图，不在 SQL 里硬拼正则。
+# 原始工作簿保持只读，清洗只发生在视图层。
+#
+# 视图命名规则：<源 id>_<实体 name>，实体名**必须等于文件名**（不含扩展名）
+#   mes_产线日报与应报日历 / cal_产线日报与应报日历
+#   erp_ERP工单计划 / oa_OA流程配置
+# ============================================================
+
+sources:
+  - id: mes
+    system: MES
+    desc: 产线日报（同一工作簿的「产线日报」表）
+    format: xlsx
+    path: 01_产线日报与日历/*.xlsx
+    # 数据截至：这些 xlsx 没有 updated_at（竞赛素材只给业务日期），
+    # 默认字段会一路落空，报表头部就变成「数据截至 None」——
+    # 等于让读者无法判断「这份周报用的数据新到哪天」。
+    # 日报的 date 是唯一能证明「数据到哪一天」的列，故显式声明它。
+    # 日历/ERP 的日期是**计划**性质（可延伸到业务时点之后），
+    # 若也声明进来，会把「排到 12-06 的计划」误报成「12-06 的数据已到」。
+    data_time_field: date
+    entities:
+      # 272 行原始 → 去重后 260 行；四项数量只取 approved 的才算实绩
+      - name: 产线日报与应报日历
+        key: report_id
+        time_field: date
+        time_kind: actual
+        unique_key: [date, line_id]
+        clean:
+          sheet: 产线日报
+          columns:
+            # 产线写法混杂：A线/B线 共 8 行 → A/B
+            line_id:
+              cases:
+                A线: A
+                B线: B
+            # 状态中文混杂：已审核 3 / 待审核 4 → 标准键
+            status:
+              cases:
+                已审核: approved
+                待审核: submitted
+          expr:
+            # 264 个 Excel 日期单元格 + 8 个 YYYY/MM/DD 文本 → 统一 DATE
+            date:
+              kind: date
+              formats: ["%Y-%m-%d", "%Y/%m/%d"]
+            # 数量统一为整数（源为 Excel 浮点）
+            planned_qty: {kind: int}
+            completed_qty: {kind: int}
+            inspected_qty: {kind: int}
+            qualified_qty: {kind: int}
+          dedupe:
+            # 完全重复行 12 行，保留一条。
+            # 分区键必须是**归一后**的 date + line_id；按原形态判重会漏掉
+            # 2026/06/04 与 2026-06-04 这类「同键不同串」。
+            keys: [date, line_id]
+            order_by: [report_id]
+
+    # 应报日历：分母，不是数据源。required=false 为免报日（108 条）。
+    # 单独成一个源，避免与日报共用视图名（引擎按 源_实体 建视图）。
+  - id: cal
+    system: MES
+    desc: 应报日历（同一工作簿的「应报日历」表）
+    format: xlsx
+    path: 01_产线日报与日历/*.xlsx
+    entities:
+      - name: 产线日报与应报日历
+        # 日历的业务键是 (date, line_id)，但体检器只认单列主键。
+        # 生成 cal_key = date + '#' + line_id 作为唯一键，既满足体检，
+        # 又让「同一日期两条产线」不会被误判成重复。
+        key: cal_key
+        time_field: date
+        # 日历是「应报要求」，属计划性质：未到日期不算越界
+        time_kind: planned
+        unique_key: [date, line_id]
+        clean:
+          sheet: 应报日历
+          expr:
+            date:
+              kind: date
+              formats: ["%Y-%m-%d", "%Y/%m/%d"]
+            required: {kind: bool}
+            cal_key:
+              kind: sql
+              sql: "CAST(\"date\" AS VARCHAR) || '#' || CAST(\"line_id\" AS VARCHAR)"
+
+  - id: erp
+    system: ERP
+    desc: 工单与交期（61 张）
+    format: xlsx
+    path: 05_ERP工单与交期/*.xlsx
+    entities:
+      - name: ERP工单计划
+        key: order_id
+        # 交期是承诺日，属计划时间：晚于业务时点不算异常，但也不进本期统计
+        time_field: due_date
+        time_kind: planned
+        clean:
+          sheet: 工单计划
+          expr:
+            due_date:
+              kind: date
+              formats: ["%Y-%m-%d", "%Y/%m/%d"]
+            order_qty: {kind: int}
+
+  - id: oa
+    system: OA
+    desc: 审核与发布流程路由（6 条）
+    format: xlsx
+    path: 06_OA审核与发布/*.xlsx
+    entities:
+      - name: OA流程配置
+        # 路由表业务键是三元组 (action, actor_role, object_type)；
+        # 它是流程字典而非业务事实，故不声明时间字段。
+        # 体检器只认单列主键，这里合成 route_key 作唯一键。
+        key: route_key
+        # 流程字典：无时间语义，体检时「未声明时间字段」对它不适用
+        kind: dictionary
+        time_field: ~
+        unique_key: [action, actor_role, object_type]
+        clean:
+          sheet: 流程路由
+          expr:
+            route_key:
+              kind: sql
+              sql: >
+                CAST("action" AS VARCHAR) || '#' ||
+                CAST("actor_role" AS VARCHAR) || '#' ||
+                CAST("object_type" AS VARCHAR)
+
+# ------------------------------------------------------------
+# 关联规则：按明确字段关联，禁止模糊匹配
+# ------------------------------------------------------------
+# 应报日历 ↔ 日报 必须是**外连接**：缺报（应报无日报）恰恰是必须报出来的结论。
+# 用内连接会把缺报静默丢掉，覆盖情况就永远显示「完整」。
+joins:
+  - left: mes.产线日报与应报日历
+    right: cal.产线日报与应报日历
+    keys: [date, line_id]
+    cardinality: 1:1
+    optional: true
+    expect:
+      min_coverage: 0.85
+      max_coverage: 1.0
+      note: 应报日存在缺报属正常业务缺口（10 条），须单列缺报、不得补零值
+
+# ------------------------------------------------------------
+# 口径文档：作为「制度」被引用，不作为「数据」
+# ------------------------------------------------------------
+docs:
+  - path: 04_业务资料与字段/数据字典.md
+    purpose: 字段标准取值与清洗规则（数据层唯一依据）
+  - path: 03_制度知识库/KN-01_生产指标口径_v2.docx
+    purpose: 四项数量与两项比率的口径（现行版）
+  - path: 03_制度知识库/KN-01_生产指标口径_v1（已停用）.docx
+    purpose: 已停用，仅留档，不参与现行检索
+    status: historical
+  - path: 03_制度知识库/KN-02_日产填报与退回修订_v1.docx
+    purpose: 日报补报、退回修订与提交规则
+  - path: 03_制度知识库/KN-03_角色权限与报表发布_v1.docx
+    purpose: 四类角色的权限边界与报表发布规则
+  - path: 03_制度知识库/KN-04_主管审核留档规范_v1.docx
+    purpose: 审核留档与审计要求
+    audience: lead
+  - path: 02_模拟身份/身份切换约定.md
+    purpose: 四个演示身份的 ID、角色与产线绑定
+  - path: 06_OA审核与发布/OA接入与留痕约定.md
+    purpose: 审核与签发的留痕要求

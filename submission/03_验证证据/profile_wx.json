@@ -1,0 +1,371 @@
+﻿{
+  "pack": "wx",
+  "business_now": "2026-12-06T23:59:59+08:00",
+  "data_version": "c74e288a400da205",
+  "data_time": "2026-12-04",
+  "entities": [
+    {
+      "ref": "mes.产线日报与应报日历",
+      "file": "产线日报与应报日历.xlsx",
+      "rows": 260,
+      "columns": [
+        {
+          "name": "report_id",
+          "dtype": "VARCHAR",
+          "null_rate": 0.0,
+          "distinct": 260,
+          "samples": [
+            "WX-A-20260611",
+            "WX-B-20260812",
+            "WX-B-20260813"
+          ]
+        },
+        {
+          "name": "date",
+          "dtype": "DATE",
+          "null_rate": 0.0,
+          "distinct": 135,
+          "samples": [
+            "2026-06-04",
+            "2026-06-30",
+            "2026-07-06"
+          ]
+        },
+        {
+          "name": "line_id",
+          "dtype": "VARCHAR",
+          "null_rate": 0.0,
+          "distinct": 2,
+          "samples": [
+            "B",
+            "A"
+          ]
+        },
+        {
+          "name": "planned_qty",
+          "dtype": "BIGINT",
+          "null_rate": 0.0,
+          "distinct": 187,
+          "samples": [
+            "721",
+            "790",
+            "781"
+          ]
+        },
+        {
+          "name": "completed_qty",
+          "dtype": "BIGINT",
+          "null_rate": 0.0,
+          "distinct": 197,
+          "samples": [
+            "619",
+            "906",
+            "797"
+          ]
+        },
+        {
+          "name": "inspected_qty",
+          "dtype": "BIGINT",
+          "null_rate": 0.0,
+          "distinct": 213,
+          "samples": [
+            "750",
+            "692",
+            "689"
+          ]
+        },
+        {
+          "name": "qualified_qty",
+          "dtype": "BIGINT",
+          "null_rate": 0.0,
+          "distinct": 223,
+          "samples": [
+            "568",
+            "455",
+            "465"
+          ]
+        },
+        {
+          "name": "note",
+          "dtype": "VARCHAR",
+          "null_rate": 0.0,
+          "distinct": 26,
+          "samples": [
+            "交接时核对产出数量",
+            "产线计划保养，当日无排产",
+            "检验记录已汇总"
+          ]
+        },
+        {
+          "name": "status",
+          "dtype": "VARCHAR",
+          "null_rate": 0.0,
+          "distinct": 2,
+          "samples": [
+            "approved",
+            "submitted"
+          ]
+        }
+      ],
+      "key": "report_id",
+      "key_unique": true,
+      "key_duplicates": 0,
+      "key_null": 0,
+      "time_field": "date",
+      "time_kind": "actual",
+      "time_parseable": true,
+      "time_min": "2026-06-01T00:00:00+08:00",
+      "time_max": "2026-12-04T00:00:00+08:00",
+      "time_beyond_biz": 0,
+      "findings": []
+    },
+    {
+      "ref": "cal.产线日报与应报日历",
+      "file": "产线日报与应报日历.xlsx",
+      "rows": 378,
+      "columns": [
+        {
+          "name": "date",
+          "dtype": "DATE",
+          "null_rate": 0.0,
+          "distinct": 189,
+          "samples": [
+            "2026-06-01",
+            "2026-06-02",
+            "2026-06-03"
+          ]
+        },
+        {
+          "name": "line_id",
+          "dtype": "VARCHAR",
+          "null_rate": 0.0,
+          "distinct": 2,
+          "samples": [
+            "A",
+            "B"
+          ]
+        },
+        {
+          "name": "required",
+          "dtype": "BOOLEAN",
+          "null_rate": 0.0,
+          "distinct": 2,
+          "samples": [
+            "True",
+            "False"
+          ]
+        },
+        {
+          "name": "cal_key",
+          "dtype": "VARCHAR",
+          "null_rate": 0.0,
+          "distinct": 378,
+          "samples": [
+            "2026-06-01#A",
+            "2026-06-01#B",
+            "2026-06-02#A"
+          ]
+        }
+      ],
+      "key": "cal_key",
+      "key_unique": true,
+      "key_duplicates": 0,
+      "key_null": 0,
+      "time_field": "date",
+      "time_kind": "planned",
+      "time_parseable": true,
+      "time_min": "2026-06-01T00:00:00+08:00",
+      "time_max": "2026-12-06T00:00:00+08:00",
+      "time_beyond_biz": 0,
+      "findings": []
+    },
+    {
+      "ref": "erp.ERP工单计划",
+      "file": "ERP工单计划.xlsx",
+      "rows": 61,
+      "columns": [
+        {
+          "name": "order_id",
+          "dtype": "VARCHAR",
+          "null_rate": 0.0,
+          "distinct": 61,
+          "samples": [
+            "ERP-WX-0001",
+            "ERP-WX-0002",
+            "ERP-WX-0003"
+          ]
+        },
+        {
+          "name": "line_id",
+          "dtype": "VARCHAR",
+          "null_rate": 0.0,
+          "distinct": 2,
+          "samples": [
+            "A",
+            "B"
+          ]
+        },
+        {
+          "name": "due_date",
+          "dtype": "DATE",
+          "null_rate": 0.0,
+          "distinct": 57,
+          "samples": [
+            "2026-06-02",
+            "2026-06-05",
+            "2026-06-09"
+          ]
+        },
+        {
+          "name": "order_qty",
+          "dtype": "BIGINT",
+          "null_rate": 0.0,
+          "distinct": 53,
+          "samples": [
+            "465",
+            "830",
+            "375"
+          ]
+        },
+        {
+          "name": "status",
+          "dtype": "VARCHAR",
+          "null_rate": 0.0,
+          "distinct": 2,
+          "samples": [
+            "active",
+            "cancelled"
+          ]
+        }
+      ],
+      "key": "order_id",
+      "key_unique": true,
+      "key_duplicates": 0,
+      "key_null": 0,
+      "time_field": "due_date",
+      "time_kind": "planned",
+      "time_parseable": true,
+      "time_min": "2026-06-02T00:00:00+08:00",
+      "time_max": "2026-12-06T00:00:00+08:00",
+      "time_beyond_biz": 0,
+      "findings": []
+    },
+    {
+      "ref": "oa.OA流程配置",
+      "file": "OA流程配置.xlsx",
+      "rows": 6,
+      "columns": [
+        {
+          "name": "action",
+          "dtype": "VARCHAR",
+          "null_rate": 0.0,
+          "distinct": 5,
+          "samples": [
+            "submit",
+            "resubmit",
+            "return"
+          ]
+        },
+        {
+          "name": "actor_role",
+          "dtype": "VARCHAR",
+          "null_rate": 0.0,
+          "distinct": 2,
+          "samples": [
+            "filler",
+            "supervisor"
+          ]
+        },
+        {
+          "name": "object_type",
+          "dtype": "VARCHAR",
+          "null_rate": 0.0,
+          "distinct": 3,
+          "samples": [
+            "daily",
+            "weekly",
+            "monthly"
+          ]
+        },
+        {
+          "name": "route_key",
+          "dtype": "VARCHAR",
+          "null_rate": 0.0,
+          "distinct": 6,
+          "samples": [
+            "submit#filler#daily",
+            "resubmit#filler#daily",
+            "return#supervisor#daily"
+          ]
+        }
+      ],
+      "key": "route_key",
+      "key_unique": true,
+      "key_duplicates": 0,
+      "key_null": 0,
+      "time_field": null,
+      "time_kind": "actual",
+      "time_parseable": null,
+      "time_min": null,
+      "time_max": null,
+      "time_beyond_biz": 0,
+      "findings": [
+        "未声明时间字段，无法按统计日归集"
+      ]
+    }
+  ],
+  "joins": [
+    {
+      "left": "mes.产线日报与应报日历",
+      "right": "cal.产线日报与应报日历",
+      "on": [
+        "date",
+        "line_id"
+      ],
+      "left_rows": 260,
+      "matched": 260,
+      "unmatched": 0,
+      "match_rate": 1.0,
+      "optional": true,
+      "expect_ok": true,
+      "findings": []
+    }
+  ],
+  "health": {
+    "score": 1.0,
+    "passed": 5,
+    "total": 5,
+    "checks": [
+      {
+        "name": "所有实体可接入",
+        "ok": true,
+        "detail": "全部可用"
+      },
+      {
+        "name": "主键已声明",
+        "ok": true,
+        "detail": "全部声明"
+      },
+      {
+        "name": "时间列可解析",
+        "ok": true,
+        "detail": "全部可解析"
+      },
+      {
+        "name": "时间列已声明",
+        "ok": true,
+        "detail": "全部声明（字典表已豁免）"
+      },
+      {
+        "name": "关联命中率符合预期",
+        "ok": true,
+        "detail": "全部符合领域包声明的预期"
+      }
+    ]
+  },
+  "advice": [
+    "未发现结构性问题；下一步核对口径文档与指标定义是否一致"
+  ]
+}
+
+报告已写入：D:\agent基座\var\profile.json

@@ -1,0 +1,82 @@
+# ============================================================
+# 数据源声明
+# ------------------------------------------------------------
+# 底座按此文件装配适配器；换领域只改这里。
+# 原则：保留原始类型与行号，不要过早 flatten 成文本。
+# ============================================================
+
+sources:
+  - id: erp
+    system: ERP
+    desc: 订单 / 出库 / 财务科目
+    format: json              # json | xlsx | csv
+    path: erp/*.json
+    entities:
+      - name: order
+        key: order_no
+        time_field: order_date
+      - name: shipment
+        key: shipment_no
+        time_field: ship_date
+      - name: gl_entry
+        key: voucher_no
+        time_field: posting_date
+    data_time_field: updated_at
+
+  - id: mes
+    system: MES
+    desc: 工单 / 工序 / 质检
+    format: json
+    path: mes/*.json
+    entities:
+      - name: work_order
+        key: wo_no
+        time_field: planned_start
+      - name: operation
+        key: op_id
+        time_field: start_time
+      - name: inspection
+        key: insp_no
+        time_field: insp_time
+    data_time_field: updated_at
+
+  - id: oa
+    system: OA
+    desc: 采购审批 / 内部待办
+    format: json
+    path: oa/*.json
+    entities:
+      - name: approval
+        key: approval_no
+        time_field: submitted_at
+      - name: todo
+        key: todo_no
+        time_field: created_at
+    data_time_field: updated_at
+
+# ------------------------------------------------------------
+# 关联规则：按明确字段关联，禁止模糊匹配
+# ------------------------------------------------------------
+joins:
+  - left: erp.order
+    right: mes.work_order
+    on: [order_no]
+    cardinality: 1:n
+  - left: erp.order
+    right: erp.shipment
+    on: [order_no]
+    cardinality: 1:n
+  - left: oa.approval
+    right: erp.order
+    on: [order_no]
+    cardinality: n:1
+    optional: true            # 关联不明时不要静默丢弃，要标注
+
+# ------------------------------------------------------------
+# 口径文档：作为「制度」被引用，不作为「数据」
+# ------------------------------------------------------------
+docs:
+  - path: 00_文件夹说明.md
+    purpose: 素材结构说明
+  - path: 交付与审批办理说明.md
+    purpose: 发货/完工判定与审批时限口径（**唯一依据**）

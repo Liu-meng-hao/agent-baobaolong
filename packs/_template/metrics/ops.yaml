@@ -1,0 +1,51 @@
+# ============================================================
+# 运营域指标（示例：一条完整写法，照着加就行）
+# ------------------------------------------------------------
+# 每个指标必须写清五件事：
+#   formula     怎么算（SQL 片段，编译器负责注入权限/时间/溯源）
+#   time_field  业务日期取哪个字段（不是 created_at）
+#   depends     依赖哪些实体
+#   rule_doc    口径原文（会被拼进工具描述与报表脚注）
+#   scope       属于哪个权限域
+# ============================================================
+
+metrics:
+  - id: shipped_qty
+    name: 已发货数量
+    scope: ops.read
+    entity: erp.shipment
+    formula: "SUM(shipment.qty) FILTER (WHERE shipment.status = '已出库')"
+    time_field: erp.shipment.ship_date
+    depends: [erp.shipment, erp.order]
+    unit: 台
+    rule_doc: >-
+      以 ERP 出库状态 = 「已出库」为准；MES 完工状态不作为发货依据。
+      若 ERP 与 MES 对同一订单给出冲突结论，标记「待核实」，不得自动裁决。
+    version: 1
+
+  - id: planned_ship_qty
+    name: 计划发货数量
+    scope: ops.read
+    entity: erp.order
+    formula: "SUM(order.qty) FILTER (WHERE order.planned_ship_date = :biz_date)"
+    time_field: erp.order.planned_ship_date
+    depends: [erp.order]
+    unit: 台
+    rule_doc: 按订单承诺发货日归集，不按订单创建日。
+    version: 1
+
+  - id: finished_passed_qty
+    name: 已完工且通过质检数量
+    scope: ops.read
+    entity: mes.work_order
+    formula: >-
+      SUM(wo.qty) FILTER (
+        WHERE wo.status = '已完工'
+          AND EXISTS (SELECT 1 FROM mes.inspection i
+                      WHERE i.wo_no = wo.wo_no AND i.result = '合格')
+      )
+    time_field: mes.work_order.planned_end
+    depends: [mes.work_order, mes.inspection]
+    unit: 台
+    rule_doc: 必须同时满足「工单已完工」与「存在合格质检记录」两个条件，缺一不可。
+    version: 1

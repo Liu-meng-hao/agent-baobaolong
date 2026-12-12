@@ -1,0 +1,281 @@
+"""P3 测试：快车道漏斗、权限策略、工具裁剪。
+
+三条必须守住的性質：
+1. 高频固定动作必须走快车道（零 LLM、可复现）；
+2. 越权必须在编译期被否决（而不是提示词里求模型自觉）；
+3. 工具的可见性由角色决定（agent 物理上拿不到越权工具）。
+"""
+
+from __future__ import annotations
+
+import pytest
+
+from data.engine import DataEngine
+from data.pack import PackSpec
+from graph.router import parse_date, parse_period, route
+from reports.base import ReportContext
+from semantic.compiler import Compiler, alias_of
+from semantic.policy import PermissionDenied, available_roles, build_role
+from semantic.registry import MetricRegistry
+from tools.semantic import build_semantic_tools, tool_names
+
+PACK_DIR = "packs/default"
+BIZ = "2026-09-16T08:30:00+08:00"
+
+
+@pytest.fixture(scope="module")
+def pack() -> PackSpec:
+    return PackSpec.load(PACK_DIR)
+
+
+@pytest.fixture()
+def ctx(pack: PackSpec):
+    registry = MetricRegistry.from_pack(pack)
+    engine = DataEngine(pack)
+    c = ReportContext(
+        pack=pack,
+        registry=registry,
+        compiler=Compiler(registry, pack),
+        engine=engine,
+        as_of=BIZ,
+        stat_date="2026-09-16",
+    )
+    yield c
+    engine.close()
+
+
+# ============ 日期槽位 ============
+
+
+def test_parse_relative_dates():
+    assert parse_date("今天怎么样", BIZ) == "2026-09-16"
+    assert parse_date("昨天呢", BIZ) == "2026-09-15"
+    assert parse_date("前天", BIZ) == "2026-09-14"
+
+
+def test_parse_absolute_dates():
+    assert parse_date("2026-09-15 的情况", BIZ) == "2026-09-15"
+    assert parse_date("9月15日的订单", BIZ) == "2026-09-15"
+    assert parse_date("9月15号", BIZ) == "2026-09-15"
+
+
+def test_parse_date_future_maps_to_previous_year():
+    """说「12月」而业务时点才 9 月时，应当理解为去年 12 月而不是未来。"""
+    assert parse_date("12月1日", BIZ) == "2025-12-01"
+
+
+def test_parse_period():
+    assert parse_period("8月利润", BIZ) == "2026-08"
+    assert parse_period("2026-07", BIZ) == "2026-07"
+    assert parse_period("上个月利润", BIZ) == "2026-08"
+
+
+# ============ 路由 ============
+
+
+def test_route_ops_daily():
+    d = route("今天的运营情况怎么样", BIZ)
+    assert d.intent == "ops_daily"
+    assert d.is_fast_lane
+    assert d.params["date"] == "2026-09-16"
+
+
+def test_route_ops_daily_yesterday():
+    d = route("昨天的发货情况", BIZ)
+    assert d.intent == "ops_daily"
+    assert d.params["date"] == "2026-09-15"
+
+
+def test_route_approval_daily():
+    d = route("审批积压情况", BIZ)
+    assert d.intent == "approval_daily"
+
+
+def test_route_profit_monthly():
+    d = route("上个月利润多少", BIZ)
+    assert d.intent == "profit_monthly"
+    assert d.params["period"] == "2026-08"
+
+
+def test_route_my_todos():
+    d = route("我有什么待办", BIZ)
+    assert d.intent == "my_todos"
+    assert d.level in {"L0", "L1"}
+
+
+def test_route_write_goes_to_agent():
+    """写动作不能走纯快车道——必须人工确认。"""
+    d = route("把这三单派给张工", BIZ)
+    assert d.intent == "write_todo"
+    assert d.level == "L3"
+
+
+def test_route_open_question_goes_to_agent():
+    """问原因/口径/假设一律交 Agent。"""
+    for q in ("利润为什么掉了", "已发货怎么算的", "如果下周产能提20%会怎样"):
+        d = route(q, BIZ)
+        assert d.level == "L3", f"{q} 不应走快车道"
+
+
+def test_route_priority_profit_over_ops():
+    """一个句子命中多个意图时，利润优先于运营。"""
+    d = route("8月的利润和发货情况", BIZ)
+    assert d.intent == "profit_monthly"
+
+
+def test_route_empty_input():
+    d = route("   ", BIZ)
+    assert d.intent == "help"
+
+
+# ============ 权限策略 ============
+
+
+def test_manager_has_all_scopes(pack: PackSpec):
+    m = build_role(pack, "manager")
+    for scope in ("ops.read", "approval.read", "profit.read", "oa.write"):
+        assert m.can(scope)
+
+
+def test_employee_cannot_read_profit(pack: PackSpec):
+    e = build_role(pack, "employee", actor="刘洋")
+    assert not e.can("profit.read")
+    assert not e.can("ops.read")
+    with pytest.raises(PermissionDenied):
+        e.require("profit.read")
+
+
+def test_unknown_role_raises(pack: PackSpec):
+    with pytest.raises(ValueError):
+        build_role(pack, "no_such_role")
+
+
+def test_employee_has_row_filter(pack: PackSpec):
+    e = build_role(pack, "employee", actor="刘洋")
+    assert e.row_filter
+    assert e.row_params["actor"] == "刘洋"
+    assert "profit" in e.col_mask
+
+
+def test_available_roles(pack: PackSpec):
+    roles = dict(available_roles(pack))
+    assert roles["manager"] == "管理者"
+    assert roles["employee"] == "普通员工"
+
+
+# ============ 权限在编译期生效 ============
+
+
+def test_compiler_denies_metric_by_scope(pack: PackSpec):
+    registry = MetricRegistry.from_pack(pack)
+    compiler = Compiler(registry, pack)
+    from semantic.query import QuerySpec, TimeWindow
+
+    spec = QuerySpec(
+        metrics=["planned_ship_orders"],
+        window=TimeWindow(kind="day", as_of=BIZ, date="2026-09-16"),
+    )
+    employee = build_role(pack, "employee", actor="刘洋")
+    with pytest.raises(PermissionDenied):
+        compiler.compile(spec, policy=employee)
+
+
+def test_compiler_injects_row_filter(pack: PackSpec):
+    """员工的行过滤必须出现在 SQL 里——这是数据层的强制，不是提示词。"""
+    registry = MetricRegistry.from_pack(pack)
+    compiler = Compiler(registry, pack)
+    from semantic.query import QuerySpec, TimeWindow
+
+    spec = QuerySpec(
+        metrics=["planned_ship_orders"],
+        window=TimeWindow(kind="day", as_of=BIZ, date="2026-09-16"),
+    )
+    employee = build_role(pack, "employee", actor="刘洋")
+    employee.scopes.add("ops.read")  # 临时授予读权，只为验证行过滤注入
+    bundle = compiler.compile(spec, policy=employee)
+
+    sql = bundle.queries[0].sql
+    assert "owner = $actor" in sql
+    assert bundle.queries[0].params["actor"] == "刘洋"
+
+
+# ============ 工具裁剪 ============
+
+
+def test_manager_tools_include_reports(ctx, pack: PackSpec):
+    names = tool_names(build_semantic_tools(ctx, build_role(pack, "manager")))
+    assert "report_profit_monthly" in names
+    assert "report_ops_daily" in names
+
+
+def test_employee_tools_exclude_profit(ctx, pack: PackSpec):
+    """员工物理上拿不到利润工具——不是提示词约束。"""
+    names = tool_names(build_semantic_tools(ctx, build_role(pack, "employee", actor="刘洋")))
+    assert "report_profit_monthly" not in names
+    assert "report_ops_daily" not in names
+    assert "list_my_todos" in names
+
+
+def test_employee_list_metrics_trimmed(ctx, pack: PackSpec):
+    """清单本身按权限裁剪，员工看不到运营/利润指标。"""
+    tools = {t.name: t for t in build_semantic_tools(ctx, build_role(pack, "employee", actor="刘洋"))}
+    assert len(tools["list_metrics"].invoke({})) == 0
+
+
+def test_employee_query_returns_permission_denied(ctx, pack: PackSpec):
+    tools = {t.name: t for t in build_semantic_tools(ctx, build_role(pack, "employee", actor="刘洋"))}
+    result = tools["query_metrics"].invoke({"metrics": ["ready_to_ship_orders"]})
+    assert result.get("kind") == "permission_denied"
+
+
+def test_manager_query_ok(ctx, pack: PackSpec):
+    tools = {t.name: t for t in build_semantic_tools(ctx, build_role(pack, "manager"))}
+    result = tools["query_metrics"].invoke(
+        {"metrics": ["planned_ship_orders"], "date": "2026-09-16"}
+    )
+    assert result["values"][0]["value"] == 5.0
+    assert result["evidence"]["data_version"]
+
+
+def test_employee_todos_row_filtered(ctx, pack: PackSpec):
+    """行过滤必须真的缩小结果集，而不是只写在 SQL 里。"""
+    employee = build_role(pack, "employee", actor="刘洋")
+    tools = {t.name: t for t in build_semantic_tools(ctx, employee)}
+    mine = tools["list_my_todos"].invoke({})
+
+    manager = build_role(pack, "manager")
+    manager_names = tool_names(build_semantic_tools(ctx, manager))
+    # 管理者没有 todo.read 的清单工具，这里直接查库做对照
+    assert "list_my_todos" not in manager_names
+    total = ctx.engine.scalar("SELECT COUNT(*) FROM oa_todo")
+    assert 0 < len(mine["items"]) < total
+
+
+# ============ 子 Agent 白名单 ============
+
+
+def test_subagent_tools_are_whitelisted(ctx, pack: PackSpec):
+    from graph.agent import build_subagents
+
+    tools = build_semantic_tools(ctx, build_role(pack, "manager"))
+    subs = build_subagents(tools)
+    assert subs
+    for sub in subs:
+        sub_names = {t.name for t in sub["tools"]}
+        assert sub_names, f"{sub['name']} 没有分到任何工具"
+        # 每个子 Agent 只能拿白名单里的工具
+        assert sub_names <= {t.name for t in tools}
+
+
+def test_profit_subagent_has_no_ops_tool(ctx, pack: PackSpec):
+    from graph.agent import build_subagents
+
+    tools = build_semantic_tools(ctx, build_role(pack, "manager"))
+    subs = {s["name"]: s for s in build_subagents(tools)}
+    profit_names = {t.name for t in subs["profit_analyst"]["tools"]}
+    assert "report_profit_monthly" in profit_names
+    assert "report_ops_daily" not in profit_names
+
+
+def test_alias_contract_still_holds():
+    assert alias_of("erp_order") == "ord"

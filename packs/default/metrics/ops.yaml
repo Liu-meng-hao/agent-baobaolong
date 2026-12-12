@@ -1,0 +1,183 @@
+# ============================================================
+# 运营域指标
+# ------------------------------------------------------------
+# 每个指标必须写清六件事：
+#   formula     怎么算（SQL 片段；用 $param 引用系统参数）
+#   time_field  业务日期取哪个字段（不是 created_at）
+#   window      时间窗口语义：day=按统计日 / month=按月 / none=不筛时间
+#   entity      主实体（决定 FROM 与别名）
+#   rule_doc    口径原文（会拼进报表脚注与工具描述）
+#   scope       权限域
+#
+# 注意：别名由 entity 推导（erp.order → order），公式里的表别名必须一致。
+#      `order` 是 SQL 保留字，写公式时加反引号或改用全限定列名。
+# ============================================================
+
+metrics:
+  # ---------- 计划发货：按统计日 ----------
+  - id: planned_ship_qty
+    name: 计划发货数量
+    scope: ops.read
+    entity: erp.order
+    window: day
+    time_field: planned_ship_date
+    unit: 台
+    order: 10
+    formula: >-
+      SUM(ord.qty) FILTER (
+        WHERE strftime(CAST(ord.planned_ship_date AS DATE), '%Y-%m-%d') = $biz_date
+      )
+    rule_doc: >-
+      按订单承诺发货日（planned_ship_date）归集，不按订单创建日。
+      口径依据：交付与审批办理说明 1.2。
+
+  - id: planned_ship_orders
+    name: 计划发货订单数
+    scope: ops.read
+    entity: erp.order
+    window: day
+    time_field: planned_ship_date
+    unit: 单
+    order: 11
+    formula: >-
+      COUNT(DISTINCT ord.order_no) FILTER (
+        WHERE strftime(CAST(ord.planned_ship_date AS DATE), '%Y-%m-%d') = $biz_date
+      )
+    rule_doc: 同 planned_ship_qty，按订单去重计数。
+
+  # ---------- 已发货：按出库日 ----------
+  - id: shipped_qty
+    name: 已发货数量
+    scope: ops.read
+    entity: erp.shipment
+    window: day
+    time_field: ship_date
+    unit: 台
+    order: 20
+    formula: >-
+      SUM(shipment.qty) FILTER (
+        WHERE shipment.status = '已出库'
+          AND strftime(CAST(shipment.ship_date AS DATE), '%Y-%m-%d') = $biz_date
+      )
+    rule_doc: >-
+      以 ERP 出库状态 = 「已出库」为准；MES 完工状态、质检结论均不作为发货依据。
+      口径依据：交付与审批办理说明 1.1。
+
+  - id: shipped_orders
+    name: 已发货订单数
+    scope: ops.read
+    entity: erp.shipment
+    window: day
+    time_field: ship_date
+    unit: 单
+    order: 21
+    formula: >-
+      COUNT(DISTINCT shipment.order_no) FILTER (
+        WHERE shipment.status = '已出库'
+          AND strftime(CAST(shipment.ship_date AS DATE), '%Y-%m-%d') = $biz_date
+      )
+    rule_doc: 同 shipped_qty，按订单去重计数。
+
+  # ---------- 已完工且通过质检：累计（不按日筛） ----------
+  - id: finished_passed_qty
+    name: 已完工且通过质检数量
+    scope: ops.read
+    entity: mes.work_order
+    window: none
+    time_field: actual_end
+    unit: 台
+    order: 30
+    formula: >-
+      SUM(wo.qty) FILTER (
+        WHERE wo.status = '已完工'
+          AND EXISTS (
+            SELECT 1 FROM mes_inspection AS ins
+            WHERE ins.wo_no = wo.wo_no AND ins.result = '合格'
+          )
+      )
+    rule_doc: >-
+      必须同时满足「工单已完工」与「存在合格质检记录」两个条件，缺一不可。
+      口径依据：交付与审批办理说明 1.3。
+
+  - id: finished_passed_orders
+    name: 已完工且通过质检订单数
+    scope: ops.read
+    entity: mes.work_order
+    window: none
+    unit: 单
+    order: 31
+    formula: >-
+      COUNT(DISTINCT wo.order_no) FILTER (
+        WHERE wo.status = '已完工'
+          AND EXISTS (
+            SELECT 1 FROM mes_inspection AS ins
+            WHERE ins.wo_no = wo.wo_no AND ins.result = '合格'
+          )
+      )
+    rule_doc: 同 finished_passed_qty，按订单去重计数。
+
+  # ---------- 当日完工过检（按日窗口，演示「今天的产出」）----------
+  - id: finished_passed_on_day
+    name: 当日完工且通过质检订单数
+    scope: ops.read
+    entity: mes.work_order
+    window: day
+    time_field: actual_end
+    unit: 单
+    order: 32
+    formula: >-
+      COUNT(DISTINCT wo.order_no) FILTER (
+        WHERE wo.status = '已完工'
+          AND strftime(CAST(wo.actual_end AS DATE), '%Y-%m-%d') = $biz_date
+          AND EXISTS (
+            SELECT 1 FROM mes_inspection AS ins
+            WHERE ins.wo_no = wo.wo_no AND ins.result = '合格'
+          )
+      )
+    rule_doc: >-
+      按工单实际完工日归集，且当日存在合格质检记录。
+      注意与「累计已完工且通过质检」区分：后者是全期口径。
+
+  # ---------- 当前可发货 ----------
+  - id: ready_to_ship_orders
+    name: 当前可发货订单数
+    scope: ops.read
+    entity: mes.work_order
+    window: none
+    unit: 单
+    order: 40
+    formula: >-
+      COUNT(DISTINCT wo.order_no) FILTER (
+        WHERE wo.status = '已完工'
+          AND EXISTS (
+            SELECT 1 FROM mes_inspection AS ins
+            WHERE ins.wo_no = wo.wo_no AND ins.result = '合格'
+          )
+          AND NOT EXISTS (
+            SELECT 1 FROM erp_shipment AS shipment
+            WHERE shipment.order_no = wo.order_no AND shipment.status = '已出库'
+          )
+      )
+    rule_doc: >-
+      同时满足：① MES 工单状态=已完工；② 存在合格质检记录；
+      ③ ERP 尚未产生「已出库」记录。口径依据：交付与审批办理说明 1.3。
+
+  # ---------- 待核实 ----------
+  - id: pending_verify_orders
+    name: 待核实订单数
+    scope: ops.read
+    entity: erp.shipment
+    window: none
+    unit: 单
+    order: 50
+    formula: >-
+      COUNT(DISTINCT shipment.order_no) FILTER (
+        WHERE shipment.status = '已出库'
+          AND NOT EXISTS (
+            SELECT 1 FROM mes_work_order AS wo
+            WHERE wo.order_no = shipment.order_no AND wo.status = '已完工'
+          )
+      )
+    rule_doc: >-
+      ERP 已出库，但 MES 无对应工单或工单非「已完工」，必须标「待核实」，
+      双值并列，不得自动裁决。口径依据：交付与审批办理说明 1.4。

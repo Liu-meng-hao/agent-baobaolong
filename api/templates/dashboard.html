@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block body %}
+{% include "_header.html" %}
+
+<main class="grid">
+  {% if role_error %}
+  <div class="notice notice-warn">
+    <strong>身份未切换：</strong>{{ role_error }}
+  </div>
+  {% endif %}
+
+  <!-- ============ 报表区 ============ -->
+  <section class="card">
+    <h2>报表（{{ reports|length }} 张）</h2>
+
+    {% if reports %}
+    <div class="tabs">
+      {% for r in reports %}
+      <button hx-get="/ui/report/{{ r.kind }}"
+              hx-target="#report-panel" hx-swap="innerHTML"
+              hx-indicator="#report-loading">
+        {{ r.label }}
+      </button>
+      {% endfor %}
+      <span id="report-loading" class="htmx-indicator muted small">生成中…</span>
+    </div>
+    <div id="report-panel">
+      <p class="muted small">选择上方报表查看。每张报表都附带口径依据与数据截至时间。</p>
+    </div>
+    {% else %}
+    <div class="notice notice-warn">
+      当前角色 <code>{{ info.label }}</code> 无可访问的报表。
+      运营、审批、利润三张报表分别需要 <code>ops.read</code> /
+      <code>approval.read</code> / <code>profit.read</code> 权限。
+    </div>
+    {% endif %}
+  </section>
+
+  <!-- ============ 日报区（补报 / 审签） ============ -->
+  <section class="card">
+    <h2>日报补报与审签</h2>
+    {% if can_daily_read %}
+      {% include "_daily.html" %}
+    {% else %}
+    <div class="notice notice-warn">
+      当前角色 <code>{{ info.label }}</code> 无权访问日报（需要 <code>daily.read</code>）。
+      填报员可补报/提交本线日报，主管可审核/退回。
+    </div>
+    {% endif %}
+  </section>
+
+  <div class="grid grid-2">
+    <!-- ============ 提问区 ============ -->
+    <section class="card">
+      <h2>自然语言追问</h2>
+      <form hx-post="/ui/ask" hx-target="#answer-panel" hx-swap="innerHTML"
+            hx-indicator="#ask-loading">
+        <textarea name="question" rows="2"
+          placeholder="例：昨天的发货情况    ·    8月利润为什么比7月少    ·    我有什么待办"></textarea>
+        <div class="row" style="margin-top: 10px">
+          <button class="primary" type="submit">提问</button>
+          <span id="ask-loading" class="htmx-indicator muted small">推理中，可能需要十几秒…</span>
+        </div>
+      </form>
+      <div class="row small muted" style="margin-top: 8px">
+        <span>快车道命中时零模型调用（秒级）；追问与归因交给 Agent（十秒级）。</span>
+      </div>
+      <div id="answer-panel" style="margin-top: 12px"></div>
+    </section>
+
+    <!-- ============ 待办区 ============ -->
+    <section class="card">
+      <h2>OA 跟进待办</h2>
+      {% if can_write %}
+      <form hx-post="/ui/todo/draft" hx-target="#todo-panel" hx-swap="innerHTML">
+        <div class="row">
+          <input name="title" placeholder="待办标题" style="flex:1; min-width: 160px" required />
+          <input name="owner" placeholder="负责人" style="width: 110px" required />
+        </div>
+        <div class="row" style="margin-top: 8px">
+          <input name="due_at" placeholder="期限 2026-09-18T18:00:00+08:00"
+                 style="flex:1; min-width: 200px" required />
+          <input name="related_no" placeholder="关联单号" style="width: 150px" />
+        </div>
+        <textarea name="requirement" rows="2" placeholder="处理要求：要对方做什么、交付什么"
+                  style="margin-top: 8px" required></textarea>
+        <div class="row" style="margin-top: 10px">
+          <button class="primary" type="submit">起草（不会立即写入）</button>
+          <span class="muted small">起草后必须点「确认创建」才写入</span>
+        </div>
+      </form>
+      {% else %}
+      <div class="notice">
+        当前角色无权创建待办（需要 <code>oa.write</code>）。
+        普通员工可以查看自己的待办，但不能写入。
+      </div>
+      {% endif %}
+      <div id="todo-panel" style="margin-top: 12px"></div>
+    </section>
+  </div>
+
+  <!-- ============ 能力边界说明 ============ -->
+  <section class="card">
+    <h2>当前角色的能力边界</h2>
+    <div class="row small">
+      {% for s in info.scopes %}
+      <span class="tag tag-ok">{{ s }}</span>
+      {% else %}
+      <span class="tag">（无数据权限）</span>
+      {% endfor %}
+    </div>
+    <p class="muted small" style="margin-top: 10px">
+      页面、接口、智能体共用同一套权限判定：这里看不到的报表，
+      直接调 <code>/api/report</code> 同样会被拒绝。
+      换角色后整个页面会重建，不会出现「隐藏了按钮但数据仍可取」的情况。
+    </p>
+    <details style="margin-top: 8px">
+      <summary>接口自检</summary>
+      <p class="small muted">
+        <a href="/api/session" target="_blank">/api/session</a> ·
+        <a href="/api/reports" target="_blank">/api/reports</a> ·
+        <a href="/health" target="_blank">/health</a>
+      </p>
+    </details>
+  </section>
+</main>
+{% endblock %}

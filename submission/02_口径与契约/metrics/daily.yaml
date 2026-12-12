@@ -1,0 +1,98 @@
+# ============================================================
+# 日报级指标 —— 万新电气 MES
+# ------------------------------------------------------------
+# 口径来源：KN-01 v2 §1.1/§1.4 +《数据字典》。
+# 日报级只按单个统计日算，不跨天聚合；周/月的聚合见 period.yaml。
+#
+# 一条铁律：四项数量**只取 status='approved'**。
+# submitted（待审核）虽已填报，但未过审，不进实绩；
+# draft（草稿）更不算。approved 之外的日报只影响「覆盖情况」。
+# ============================================================
+metrics:
+  - id: daily_planned_qty
+    name: 当日计划量
+    entity: mes.产线日报与应报日历
+    unit: 件
+    scope: daily.read
+    window: day
+    time_field: date
+    formula: SUM(planned_qty) FILTER (WHERE status = 'approved' AND date = $biz_date)
+    filters: ["status = 'approved'"]
+    group: 日报数量
+    order: 10
+    rule_id: KN-01.1.1
+    rule_doc: 计划量以件计；取当日审核通过的日报。
+
+  - id: daily_completed_qty
+    name: 当日完工量
+    entity: mes.产线日报与应报日历
+    unit: 件
+    scope: daily.read
+    window: day
+    time_field: date
+    formula: SUM(completed_qty) FILTER (WHERE status = 'approved' AND date = $biz_date)
+    group: 日报数量
+    order: 20
+    rule_id: KN-01.1.1
+    rule_doc: 完工量以件计，允许超出计划量；取当日审核通过的日报。
+
+  - id: daily_inspected_qty
+    name: 当日检验量
+    entity: mes.产线日报与应报日历
+    unit: 件
+    scope: daily.read
+    window: day
+    time_field: date
+    formula: SUM(inspected_qty) FILTER (WHERE status = 'approved' AND date = $biz_date)
+    group: 日报数量
+    order: 30
+    rule_id: KN-01.1.1
+    rule_doc: 检验量以件计，至多为完工量。
+
+  - id: daily_qualified_qty
+    name: 当日合格量
+    entity: mes.产线日报与应报日历
+    unit: 件
+    scope: daily.read
+    window: day
+    time_field: date
+    formula: SUM(qualified_qty) FILTER (WHERE status = 'approved' AND date = $biz_date)
+    group: 日报数量
+    order: 40
+    rule_id: KN-01.1.1
+    rule_doc: 合格量以件计，至多为检验量。
+
+  # ---- 两项比率：按单条日报计算（KN-01 v2 §1.4）----
+  - id: daily_completion_rate
+    null_if_empty: true
+    name: 计划完成率
+    entity: mes.产线日报与应报日历
+    unit: "%"
+    scope: daily.read
+    window: day
+    time_field: date
+    formula: >
+      ROUND(SUM(completed_qty) FILTER (WHERE status = 'approved' AND date = $biz_date)
+            / NULLIF(SUM(planned_qty) FILTER (WHERE status = 'approved' AND date = $biz_date), 0)
+            * 100, 2)
+    group: 日报比率
+    order: 10
+    rule_id: KN-01.1.2
+    rule_doc: 计划完成率＝完工量÷计划量；分母为零时为「不适用」，分母大于零分子为零为「0.00%」。
+
+  - id: daily_qualified_rate
+    null_if_empty: true
+    name: 检验合格率
+    entity: mes.产线日报与应报日历
+    unit: "%"
+    scope: daily.read
+    window: day
+    time_field: date
+    formula: >
+      ROUND(SUM(qualified_qty) FILTER (WHERE status = 'approved' AND date = $biz_date)
+            / NULLIF(SUM(inspected_qty) FILTER (WHERE status = 'approved' AND date = $biz_date), 0)
+            * 100, 2)
+    group: 日报比率
+    order: 20
+    rule_id: KN-01.1.2
+    rule_doc: 检验合格率＝合格量÷检验量；分母为零时为「不适用」。

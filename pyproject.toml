@@ -1,0 +1,29 @@
+[project]
+name = "agent-base"
+version = "0.1.0"
+description = "通用智能体底座：确定性数据操作系统 + 受控智能体外壳"
+requires-python = ">=3.11"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+exclude = [".venv", "var", ".tmp"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+# FastAPI 的依赖注入就是在参数默认值里调 Depends()，这是官方推荐写法
+"api/app.py" = ["B008"]
+# 交付材料里的生成脚本需要先插 sys.path 再导入仓库模块，E402 属预期
+"submission/*" = ["E402"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"
+markers = [
+    "network: 需要外网与有效 API key 的用例",
+    "integration: 需要真实外部进程或服务的用例",
+]

@@ -1,0 +1,241 @@
+# ============================================================
+# 周期指标 —— 周报 / 月报共用一套（窗口参数化）
+# ------------------------------------------------------------
+# 口径来源：KN-01 v2 §1.1/§1.2/§1.3/§1.5 +《数据字典》。
+#
+# 为什么不拆成 week.yaml 与 month.yaml：
+#   两者的口径与公式**完全相同**，差别只在区间。
+#   区间由编译器按窗口注入 $period_start/$period_end
+#   （week → 周一~周日；month → 1 日~月末），
+#   在这里再定义两遍只会让两套口径漂移。
+#
+# 三个易错点（都写进测试）：
+#   1. 四项数量只取 status='approved'；submitted 不落实绩。
+#   2. 应报数必须在**日历表**上数，不能用日报 COUNT(*)
+#      —— 否则缺报会被静默吃掉，覆盖永远是「完整」。
+#   3. ERP 与 MES **分列**，不做合并口径（§1.5 明确）。
+# ============================================================
+metrics:
+  # ============ MES 实绩：四项数量 ============
+  - id: planned_qty
+    name: 计划量
+    entity: mes.产线日报与应报日历
+    unit: 件
+    scope: report.read
+    window: none
+    params: [period_start, period_end]
+    formula: >
+      SUM(planned_qty) FILTER
+      (WHERE status = 'approved'
+         AND date BETWEEN $period_start AND $period_end)
+    group: MES实绩
+    order: 10
+    rule_id: KN-01.1.1
+    rule_doc: 计划量以件计；周报月报只统计期内审核通过的日报。自然周为周一至周日，跨月取整周。
+
+  - id: completed_qty
+    name: 完工量
+    entity: mes.产线日报与应报日历
+    unit: 件
+    scope: report.read
+    window: none
+    params: [period_start, period_end]
+    formula: >
+      SUM(completed_qty) FILTER
+      (WHERE status = 'approved'
+         AND date BETWEEN $period_start AND $period_end)
+    group: MES实绩
+    order: 20
+    rule_id: KN-01.1.1
+    rule_doc: 完工量以件计，允许超出计划量；只统计期内审核通过的日报。
+
+  - id: inspected_qty
+    name: 检验量
+    entity: mes.产线日报与应报日历
+    unit: 件
+    scope: report.read
+    window: none
+    params: [period_start, period_end]
+    formula: >
+      SUM(inspected_qty) FILTER
+      (WHERE status = 'approved'
+         AND date BETWEEN $period_start AND $period_end)
+    group: MES实绩
+    order: 30
+    rule_id: KN-01.1.1
+    rule_doc: 检验量以件计，至多为完工量；只统计期内审核通过的日报。
+
+  - id: qualified_qty
+    name: 合格量
+    entity: mes.产线日报与应报日历
+    unit: 件
+    scope: report.read
+    window: none
+    params: [period_start, period_end]
+    formula: >
+      SUM(qualified_qty) FILTER
+      (WHERE status = 'approved'
+         AND date BETWEEN $period_start AND $period_end)
+    group: MES实绩
+    order: 40
+    rule_id: KN-01.1.1
+    rule_doc: 合格量以件计，至多为检验量；只统计期内审核通过的日报。
+
+  # ============ MES 实绩：两项比率（用周期合计值相除）============
+  - id: completion_rate
+    # 分母为零必须显示「不适用」而不是 0.00%
+    null_if_empty: true
+    name: 计划完成率
+    entity: mes.产线日报与应报日历
+    unit: "%"
+    scope: report.read
+    window: none
+    params: [period_start, period_end]
+    formula: >
+      ROUND(
+        SUM(completed_qty) FILTER
+          (WHERE status = 'approved' AND date BETWEEN $period_start AND $period_end)
+        / NULLIF(
+          SUM(planned_qty) FILTER
+            (WHERE status = 'approved' AND date BETWEEN $period_start AND $period_end), 0)
+        * 100, 2)
+    group: MES比率
+    order: 10
+    rule_id: KN-01.1.2
+    rule_doc: >
+      计划完成率＝完工总量÷计划总量，用周期合计值相除，保留两位小数；
+      分母为零为「不适用」，分母大于零分子为零为「0.00%」。
+
+  - id: qualified_rate
+    # 分母为零必须显示「不适用」而不是 0.00%
+    null_if_empty: true
+    name: 检验合格率
+    entity: mes.产线日报与应报日历
+    unit: "%"
+    scope: report.read
+    window: none
+    params: [period_start, period_end]
+    formula: >
+      ROUND(
+        SUM(qualified_qty) FILTER
+          (WHERE status = 'approved' AND date BETWEEN $period_start AND $period_end)
+        / NULLIF(
+          SUM(inspected_qty) FILTER
+            (WHERE status = 'approved' AND date BETWEEN $period_start AND $period_end), 0)
+        * 100, 2)
+    group: MES比率
+    order: 20
+    rule_id: KN-01.1.2
+    rule_doc: 检验合格率＝合格总量÷检验总量，保留两位小数；分母为零为「不适用」。
+
+  # ============ ERP 到期工单（与 MES 分列）============
+  - id: erp_active_orders
+    name: 有效到期工单数
+    entity: erp.ERP工单计划
+    unit: 张
+    scope: report.read
+    window: none
+    # 交期是计划时间：不做「不得晚于业务时点」的越界防护，
+    # 否则「交期在未来但落在本期内」的工单会被错误剔除。
+    time_field: null
+    params: [period_start, period_end]
+    formula: >
+      COUNT(*) FILTER
+      (WHERE status = 'active'
+         AND due_date BETWEEN $period_start AND $period_end)
+    group: ERP到期
+    order: 10
+    rule_id: KN-01.1.5
+    rule_doc: 按交期与产线统计本期有效工单数；取消工单排除；与 MES 数量分列。
+
+  - id: erp_active_order_qty
+    name: 有效到期工单量
+    entity: erp.ERP工单计划
+    unit: 件
+    scope: report.read
+    window: none
+    time_field: null
+    params: [period_start, period_end]
+    formula: >
+      SUM(order_qty) FILTER
+      (WHERE status = 'active'
+         AND due_date BETWEEN $period_start AND $period_end)
+    group: ERP到期
+    order: 20
+    rule_id: KN-01.1.5
+    rule_doc: 工单量合计，按交期筛选期内有效工单；与 MES 日计划量分别列示。
+
+  # ============ 覆盖情况（分母必须来自应报日历）============
+  - id: required_days
+    name: 应报数
+    entity: cal.产线日报与应报日历
+    unit: 条
+    scope: report.read
+    window: none
+    params: [period_start, period_end]
+    # 只数 required=true：免报日（周末等）不要求填报，算进来会把正常免报误记成缺报。
+    formula: >
+      COUNT(*) FILTER
+      (WHERE required = true
+         AND date BETWEEN $period_start AND $period_end)
+    group: 覆盖
+    order: 10
+    rule_id: KN-01.1.3
+    rule_doc: 覆盖情况按应报日历统计；required=false（免报日）不计入应报数。
+
+  - id: approved_reports
+    name: 已通过数
+    entity: mes.产线日报与应报日历
+    unit: 条
+    scope: report.read
+    window: none
+    params: [period_start, period_end]
+    formula: >
+      COUNT(*) FILTER
+      (WHERE status = 'approved'
+         AND date BETWEEN $period_start AND $period_end)
+    group: 覆盖
+    order: 20
+    rule_id: KN-01.1.3
+    rule_doc: 已通过审核的日报条数；小于应报数时报表标注「部分数据」。
+
+  - id: unapproved_reports
+    name: 未通过审核数
+    entity: mes.产线日报与应报日历
+    unit: 条
+    scope: report.read
+    window: none
+    params: [period_start, period_end]
+    formula: >
+      COUNT(*) FILTER
+      (WHERE status IN ('submitted', 'returned')
+         AND date BETWEEN $period_start AND $period_end)
+    group: 覆盖
+    order: 30
+    rule_id: KN-01.1.3
+    rule_doc: 已提交待审或退回待改计为「未通过审核」，不纳入实绩。
+
+  - id: missing_reports
+    name: 未报数
+    entity: cal.产线日报与应报日历
+    unit: 条
+    scope: report.read
+    window: none
+    params: [period_start, period_end]
+    # 未报 = 应报日**没有日报**或**只有草稿**（KN-01 v2 §1.3）。
+    # 不能直接算「应报 - 已通过」：那会把 submitted 也算进未报。
+    # 相关子查询里的 cal 是编译器给日历视图的别名（VIEW_ALIAS 固定），
+    # 不能用「源.实体」写法——那是列引用语法，会被当成字段名。
+    formula: >
+      COUNT(*) FILTER
+      (WHERE required = true
+         AND date BETWEEN $period_start AND $period_end
+         AND NOT EXISTS (
+           SELECT 1 FROM mes_产线日报与应报日历 AS d
+           WHERE d.date = cal.date
+             AND d.line_id = cal.line_id
+             AND d.status <> 'draft'))
+    group: 覆盖
+    order: 40
+    rule_id: KN-01.1.3
+    rule_doc: 应报无日报或只有草稿为「未报」；缺报不得补造零值记录。

@@ -1,0 +1,39 @@
+<header id="page-header">
+  <h1>制造企业经营智能体</h1>
+  <span class="badge badge-role">
+    角色 {{ info.label }}（{{ info.role }}）{% if actor %} · {{ actor }}{% endif %}
+  </span>
+  <span class="badge">业务时点 {{ info.as_of[:16] }}</span>
+  <span class="badge">数据截至 {{ info.data_time or "—" }}</span>
+  <span class="badge">数据版本 {{ info.data_version }}</span>
+  {% if clock_note %}<span class="badge">{{ clock_note }}</span>{% endif %}
+
+  <span class="spacer"></span>
+
+  <form class="row" hx-post="/ui/model" hx-target="#page-header" hx-swap="outerHTML">
+    <select name="model_id" title="切换主模型：只影响 Agent 的解释与归因，不影响报表数字">
+      {% for m in models %}
+      <option value="{{ m.id }}" {% if m.id == primary_model %}selected{% endif %}
+              {% if not m.available %}disabled{% endif %}>{{ m.label }}{% if not m.available %}（端点不可用）{% endif %}</option>
+      {% endfor %}
+    </select>
+    <button type="submit">切换模型</button>
+  </form>
+  {% if model_note %}<span class="badge">{{ model_note }}</span>{% endif %}
+
+  <form class="row" hx-post="/ui/clock" hx-target="#page-header" hx-swap="outerHTML">
+    <button type="submit" name="hours" value="8" title="验收动作：推进时钟触发推送">推进 8 小时</button>
+    <button type="submit" name="days" value="1">推进 1 天</button>
+  </form>
+
+  <form class="row" method="post" action="/ui/role">
+    <select name="role">
+      {% for rid, label in roles %}
+      <option value="{{ rid }}" {% if rid == info.role %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <input name="actor" placeholder="员工姓名（如 刘洋）" value="{{ actor }}"
+           title="切到普通员工必须填姓名，否则行过滤匹配不到任何待办" style="width: 132px" />
+    <button type="submit">切换</button>
+  </form>
+</header>

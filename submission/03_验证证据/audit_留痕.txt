@@ -1,0 +1,33 @@
+生产运营智能体 · 审计留痕（万新电气领域包 wx）
+数据源：项目 SQLite 的 audit_log 表（只追加，不覆盖）
+业务时点：2026-12-06 23:59:59
+身份体系：line_a / line_b / supervisor / manager（依据《身份切换约定》）
+==========================================================================
+
+一、事件汇总
+  report.snapshot              11
+  permission.denied             4
+
+二、越权拒绝记录（题面要求 6：越权操作不得生效）
+  业务时点                  身份           被拒权限域            决策
+  2026-12-06T23:59:59   manager      daily.read       denied
+  2026-12-06T23:59:59   line_b       report.read      denied
+  2026-12-06T23:59:59   line_a       daily.audit      denied
+  2026-12-06T23:59:59   line_a       report.read      denied
+
+三、最近 12 条审计事件
+  2026-12-06T23:59:59  permission.denied        manager    denied     {"scope": "daily.read", "action": "查看原始日报"}
+  2026-12-06T23:59:59  permission.denied        line_b     denied     {"scope": "report.read", "action": "查询周报/月报"}
+  2026-12-06T23:59:59  permission.denied        line_a     denied     {"scope": "daily.audit", "action": "审核 A 线日报"}
+  2026-12-06T23:59:59  permission.denied        line_a     denied     {"scope": "report.read", "action": "查询周报/月报"}
+  2026-12-06T23:59:59  report.snapshot          -          ok         {"snapshot_id": "snap-20261206-2359", "kind": "weekly"}
+  2026-12-06T23:59:59  report.snapshot          -          ok         {"snapshot_id": "snap-20261206-2359", "kind": "weekly"}
+  2026-12-06T23:59:59  report.snapshot          -          ok         {"snapshot_id": "snap-20261206-2359", "kind": "weekly"}
+  2026-12-06T23:59:59  report.snapshot          -          ok         {"snapshot_id": "snap-20261206-2359", "kind": "weekly"}
+  2026-12-06T23:59:59  report.snapshot          -          ok         {"snapshot_id": "snap-20261206-2359", "kind": "weekly"}
+  2026-12-06T23:59:59  report.snapshot          -          ok         {"snapshot_id": "snap-20261206-2359", "kind": "weekly"}
+  2026-12-06T23:59:59  report.snapshot          -          ok         {"snapshot_id": "snap-20261206-2359", "kind": "weekly"}
+  2026-12-06T23:59:59  report.snapshot          -          ok         {"snapshot_id": "snap-20261206-2359", "kind": "monthly"}
+
+说明：审计表只追加不覆盖；参数与结果以哈希形式记录，不落明文。
+复现：python -m cli.main --pack wx serve 后执行上述操作，再运行本脚本。
