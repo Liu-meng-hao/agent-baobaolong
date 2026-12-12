@@ -66,6 +66,14 @@ def build_server(role_id: str = "manager", actor: str | None = None) -> FastMCP:
         """
         return any(scope in r.scopes for r in getattr(ctx.pack, "roles", []))
 
+    registered: list[str] = []
+
+    def _register(fn, scope: str) -> None:
+        """按包能力注册工具：包里没有任何角色被声明过该 scope，就不暴露它。"""
+        if _provides(scope):
+            mcp.tool()(fn)
+            registered.append(fn.__name__)
+
     @mcp.tool()
     def list_metrics() -> str:
         """列出当前身份可用的指标（id、中文名、单位、权限域）。"""
@@ -136,7 +144,6 @@ def build_server(role_id: str = "manager", actor: str | None = None) -> FastMCP:
             ensure_ascii=False,
         )
 
-    @mcp.tool()
     def ops_daily_report(date: str | None = None, detail_limit: int = 0) -> str:
         """企业运营日报：计划发货 / 已发货 / 当完工过检 / 当前可发货 / 待核实。"""
         from reports.ops_daily import build_ops_daily
@@ -147,7 +154,8 @@ def build_server(role_id: str = "manager", actor: str | None = None) -> FastMCP:
         rep = build_ops_daily(ctx, stat_date=date, detail_limit=detail_limit)
         return json.dumps(rep.to_dict(), ensure_ascii=False)
 
-    @mcp.tool()
+    _register(ops_daily_report, "ops.read")
+
     def approval_daily_report(date: str | None = None, detail_limit: int = 0) -> str:
         """企业审批监控日报：当日新增/完成、待审批、即将超时、已超时、时限待核实。"""
         from reports.approval_daily import build_approval_daily
@@ -158,7 +166,8 @@ def build_server(role_id: str = "manager", actor: str | None = None) -> FastMCP:
         rep = build_approval_daily(ctx, stat_date=date, detail_limit=detail_limit)
         return json.dumps(rep.to_dict(), ensure_ascii=False)
 
-    @mcp.tool()
+    _register(approval_daily_report, "approval.read")
+
     def profit_monthly_report(period: str | None = None) -> str:
         """企业利润月报：最近已结账月的营收/成本/费用/利润，含科目级变动归因。
 
@@ -175,7 +184,8 @@ def build_server(role_id: str = "manager", actor: str | None = None) -> FastMCP:
             return json.dumps({"error": str(exc), "kind": "unclosed_period"}, ensure_ascii=False)
         return json.dumps(rep.to_dict(), ensure_ascii=False)
 
-    @mcp.tool()
+    _register(profit_monthly_report, "profit.read")
+
     def period_report(
         kind: str,
         period_value: str,
@@ -207,12 +217,15 @@ def build_server(role_id: str = "manager", actor: str | None = None) -> FastMCP:
             )
         return json.dumps(rep.to_dict(), ensure_ascii=False)
 
+    _register(period_report, "report.read")
+
     @mcp.tool()
     def session_info() -> str:
         """当前服务端的身份、业务时点与数据版本（用于核对口径）。"""
         return json.dumps(describe_session(session), ensure_ascii=False)
 
-    log.info("mcp.server.built", role=policy.role_id, tools=8)
+    # 4 个通用工具（指标目录 / 描述 / 取数 / 会话），其余按包能力裁剪
+    log.info("mcp.server.built", role=policy.role_id, tools=4 + len(registered))
     return mcp
 
 
