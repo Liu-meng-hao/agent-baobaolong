@@ -667,9 +667,18 @@ def ask(
         stat_date=clock.business_date(),
         storage=storage,
         clock=clock,
+        # 报表工具（report_period）要按身份分流：主管看实时、管理读正式版。
+        # 不传 policy 会让 Publisher 拿到 None 而崩，也让行过滤失效。
+        policy=policy,
     )
 
-    decision = route(question, clock.timestamp())
+    decision = route(
+        question,
+        clock.timestamp(),
+        allowed_intents=(
+            None if pack.fast_lane_intents is None else set(pack.fast_lane_intents)
+        ),
+    )
     storage.log_route(
         raw_input=question,
         intent=decision.intent,
@@ -683,7 +692,9 @@ def ask(
 
     try:
         if decision.is_fast_lane:
-            _run_fast_lane(decision, ctx, policy, storage)
+            _run_fast_lane(
+                decision, ctx, policy, storage, question=question, show_trace=show_trace
+            )
         elif no_agent:
             typer.echo("未启用 Agent，且该问题不在快车道范围内。", err=True)
             raise typer.Exit(code=3)
@@ -703,13 +714,24 @@ def ask(
         engine.close()
 
 
-def _run_fast_lane(decision, ctx, policy, storage) -> None:
+def _run_fast_lane(
+    decision, ctx, policy, storage, *, question: str = "", show_trace: bool = False
+) -> None:
     """快车道：零 LLM，直接调用确定性工具。"""
     from tools.semantic import build_semantic_tools
 
     tools = {t.name: t for t in build_semantic_tools(ctx, policy)}
 
     plan = {
+        # 万新电气：周报/月报走快车道（零模型调用，数字必须确定）
+        "period_report": (
+            "report_period",
+            {
+                "kind": decision.params.get("kind", "week"),
+                "period_value": decision.params.get("period_value"),
+                "detail_limit": 10,
+            },
+        ),
         "ops_daily": ("report_ops_daily", {"date": decision.params.get("date"), "detail_limit": 10}),
         "approval_daily": ("report_approval_daily", {"date": decision.params.get("date"), "detail_limit": 10}),
         "profit_monthly": ("report_profit_monthly", {"period": decision.params.get("period")}),
@@ -724,16 +746,29 @@ def _run_fast_lane(decision, ctx, policy, storage) -> None:
 
     name, args = entry
     if name not in tools:
-        # 工具被角色裁剪掉了 —— 这不是「需要 Agent」，而是**越权**
         from semantic.policy import PermissionDenied
         from tools.semantic import TOOL_SCOPES
+        from tools.semantic import _allowed as scope_allows
 
-        raise PermissionDenied(TOOL_SCOPES.get(name) or "unknown", policy.role_id)
+        if not scope_allows(name, policy):
+            # 工具存在但被角色裁剪掉了 —— 这不是「需要 Agent」，而是**越权**
+            raise PermissionDenied(TOOL_SCOPES.get(name) or "unknown", policy.role_id)
+
+        # 本包没有这个工具（万新包没有待办/运营日报）：降级给 Agent 正常回答。
+        # 报成越权会把「本场景没这个能力」说成「你越权了」，很难解释。
+        typer.echo("本场景没有该工具，转交 Agent 处理…\n", err=True)
+        _run_agent(question, ctx, policy, storage, show_trace=show_trace)
+        return
 
     result = tools[name].invoke(args)
 
     if isinstance(result, dict) and result.get("error"):
         storage.log_audit("tool.error", tool=name, decision="error", detail={"error": result["error"]})
+        if result.get("kind") == "not_published":
+            # 业务状态，不是故障：管理人员只读已签发版本，没签发就是没有。
+            typer.echo(f"\n{result['error']}")
+            typer.echo("说明：管理人员只能回查已签发的正式版，需主管先发布。")
+            return
         typer.echo(f"无法回答：{result['error']}", err=True)
         raise typer.Exit(code=1)
 
@@ -771,6 +806,7 @@ def _print_report_dict(data: dict) -> None:
 def _run_agent(question: str, ctx, policy, storage, *, show_trace: bool) -> None:
     """Agent 车道：deepagents 主 Agent + 子 Agent + 技能渐进披露。"""
     from graph.agent import ask as agent_ask
+    from graph.agent import build_context_block
     from skills.registry import load_skills
     from tools.semantic import build_semantic_tools
     from tools.skills import build_skill_tools
@@ -785,6 +821,7 @@ def _run_agent(question: str, ctx, policy, storage, *, show_trace: bool) -> None
         tools,
         policy=policy,
         skill_prompt=skills.prompt_block(),
+        context_block=build_context_block(ctx.pack, policy, ctx.as_of, tools),
     )
 
     if show_trace and answer.tool_calls:

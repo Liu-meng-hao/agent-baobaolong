@@ -452,13 +452,69 @@ class DailyReportWriter:
         return {**src, "source_layer": "source"} if src else None
 
     def list_mine(
-        self, *, status: str | None = None, limit: int = 50
+        self,
+        *,
+        status: str | None = None,
+        limit: int = 50,
+        include_source: bool = False,
     ) -> list[dict[str, Any]]:
-        """列出本线（或全部，主管）写入层的日报。"""
+        """列出本线（或全部，主管）的日报。
+
+        默认只看**写入层**（本队补报/审核过的），这是页面「我的办理记录」的语义。
+        `include_source=True` 时再回落只读源数据——只有智能体的
+        `daily_list_reports` 需要它：题面示例「哪一条线还有日报没通过审核」
+        问的是**全部**未过审日报，而写入层只有「本队碰过」的那几条，
+        只查写入层会让智能体回答「没有」，而源数据里实际有 9 条 submitted。
+        """
         self.policy.require("daily.read")
         line = self.policy.line
         statuses = (status,) if status else None
-        return self.storage.list_daily_reports(line_id=line, statuses=statuses, limit=limit)
+        written = self.storage.list_daily_reports(
+            line_id=line, statuses=statuses, limit=limit
+        )
+        if self.engine is None or not include_source:
+            return written
+
+        # 写入层已覆盖的业务键要排除，否则同一天同一条线会出现两次
+        seen = {
+            (r["date"], r["line_id"])
+            for r in self.storage.list_daily_reports(limit=10000)
+        }
+
+        sql = (
+            "SELECT report_id, CAST(date AS VARCHAR) AS date, line_id, planned_qty,"
+            " completed_qty, inspected_qty, qualified_qty, note, status"
+            " FROM mes_产线日报与应报日历 WHERE 1 = 1"
+        )
+        params: dict[str, Any] = {}
+        if line:
+            sql += " AND line_id = $line_id"
+            params["line_id"] = line
+        if status:
+            sql += " AND status = $status"
+            params["status"] = status
+        sql += " ORDER BY date DESC LIMIT $limit"
+        params["limit"] = int(limit)
+
+        try:
+            cols, rows = self.engine.query(sql, params)
+        except Exception:  # noqa: BLE001 - 源查询失败不该让列表整体崩
+            return written
+
+        out = list(written)
+        for raw in rows:
+            rec = dict(zip(cols, raw, strict=False))
+            rec["date"] = str(rec["date"])[:10]
+            if (rec["date"], rec["line_id"]) in seen:
+                continue
+            rec["source_layer"] = "source"
+            out.append(rec)
+
+        out.sort(
+            key=lambda r: (str(r.get("date") or ""), str(r.get("line_id") or "")),
+            reverse=True,
+        )
+        return out[:limit]
 
     # ---------- 内部 ----------
 
