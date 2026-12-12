@@ -70,9 +70,26 @@ def test_tools_registered(server):
         "ops_daily_report",
         "approval_daily_report",
         "profit_monthly_report",
-        "period_report",
         "session_info",
     }
+
+
+def test_wx_pack_tools_follow_pack_capability(monkeypatch, tmp_path):
+    """工具集按包能力裁剪：wx 包暴露周报/月报，不暴露 default 的三张报表。
+
+    否则在 wx 包下调 ops_daily_report 会返回「越权」——把「本包没这能力」
+    说成「你没权限」，与 pack.yaml 的同一条教训相违。
+    """
+    from core.config import get_settings
+
+    settings = get_settings()
+    monkeypatch.setattr(settings, "pack", "wx")
+    monkeypatch.setattr(settings, "db_path", str(tmp_path / "wx_mcp.db"))
+    names = {t.name for t in run(build_server("supervisor").list_tools())}
+    assert "period_report" in names
+    assert "ops_daily_report" not in names
+    assert "approval_daily_report" not in names
+    assert "profit_monthly_report" not in names
 
 
 def test_no_write_tools_exposed(server):
