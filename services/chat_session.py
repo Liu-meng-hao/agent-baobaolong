@@ -43,10 +43,33 @@ KIND_BY_INTENT = {
     "coverage": "report",
     "versions": "report",
     "daily": "fill",
+    "daily_draft": "fill",
+    "approve": "oa",
+    "publish": "oa",
     "policy": "kn",
     "denied": "deny",
     "fallback": "sys",
 }
+
+
+def _parse_day(t: str) -> str | None:
+    m = re.search(r"(\d{4}-\d{2}-\d{2})", t)
+    if m:
+        return m.group(1)
+    m = re.search(r"(\d{1,2})\s*月\s*(\d{1,2})\s*日", t)
+    if m:
+        return f"2026-{int(m.group(1)):02d}-{int(m.group(2)):02d}"
+    return None
+
+
+def _parse_qtys(t: str) -> dict[str, int]:
+    out = {}
+    for key, label in (("planned_qty", "计划"), ("completed_qty", "完工"),
+                       ("inspected_qty", "检验"), ("qualified_qty", "合格")):
+        m = re.search(label + r"\s*(\d+)", t)
+        if m:
+            out[key] = int(m.group(1))
+    return out
 
 
 def _path() -> Path:
@@ -202,6 +225,12 @@ def _intent(text: str) -> tuple[str, dict[str, Any]]:
             if month_m.group(3)
             else f"{month_m.group(1)}-{int(month_m.group(2)):02d}"
         )
+    if re.search(r"补报|填报", t):
+        return "daily_draft", params
+    if re.search(r"审核|复核", t) and not re.search(r"状态|哪些|没通过", t):
+        return "approve", params
+    if re.search(r"签发|发布", t) and not re.search(r"版本|记录|正式", t):
+        return "publish", params
     if re.search(r"周报|本周|上周", t):
         return "weekly", params
     if re.search(r"月报|本月|上月|月度", t):
@@ -252,11 +281,26 @@ def send(
 ) -> dict[str, Any]:
     t0 = time.perf_counter()
     ctx, policy = session.ctx, session.policy
-    intent, params = _intent(text)
+    # 追问继承:父节点是「缺必填」草稿时,本条补充并入草稿上下文
+    parent = None
+    with _LOCK:
+        pdb = _load()
+        ps = pdb["sessions"].get(session_id)
+        if ps and parent_node_id:
+            parent = next((n for n in ps["nodes"] if n["node_id"] == parent_node_id), None)
+    if parent and parent.get("partial"):
+        text = parent["partial"].get("text", "") + " " + text
+        intent, params = "daily_draft", {}
+    else:
+        intent, params = _intent(text)
     steps: list[dict[str, Any]] = []
     tools_used: list[str] = []
     refs: list[str] = []
     badge = None
+    confirm = None
+    draft = None
+    target = None
+    partial = None
     kind = KIND_BY_INTENT[intent]
 
     def step(t: str, tool: str | None, desc: str, ms: float,
@@ -324,6 +368,67 @@ def send(
                 for r in rows
             ) if rows else "暂无正式版本。"
             refs = [str(r.get("version")) for r in rows[:5]]
+        elif intent == "daily_draft":
+            from services.daily_report import QTY_FIELDS, QTY_LABEL, DailyReportWriter
+            day = _parse_day(text) or params.get("date")
+            line = getattr(policy, "line", None) or params.get("line")
+            qtys = _parse_qtys(text)
+            missing = [k for k in QTY_FIELDS if k not in qtys]
+            if not day:
+                missing = ["date"] + missing
+            if not line:
+                missing = ["line"] + missing
+            if missing:
+                labels = {"date": "业务日期", "line": "产线", **QTY_LABEL}
+                rows = []
+                for k in ["date", "line", *QTY_FIELDS]:
+                    val = "缺失·必填" if k in missing else (day if k == "date" else line if k == "line" else qtys[k])
+                    rows.append(f"| {labels.get(k, k)} | {val} |")
+                md = "**补报草稿 · 缺必填项**\n\n| 字段 | 值 |\n|---|---|\n" + "\n".join(rows)
+                md += "\n\n请补齐缺失项后再提交;缺必填不落 0 占位。出处 KN-02 v1 §2.1。"
+                badge = "待补齐"
+                partial = {"text": text, "date": day, "line": line, "qtys": qtys}
+                step("槽位校验", "validate_slots", "缺必填项,拒收不写0占位", 1, {"missing": missing}, {"missing": missing})
+            else:
+                t1 = time.perf_counter()
+                w = DailyReportWriter(ctx.storage, ctx.clock, policy, session.engine)
+                d = w.draft(date=day, line_id=line, note="对话补报", **qtys)
+                step("补报起草", "daily_draft", "四量校验通过,落库 draft",
+                     (time.perf_counter() - t1) * 1000, {"date": day, "line": line, **qtys}, d.to_dict())
+                draft = d.to_dict()
+                confirm = "submit_daily"
+                md = (f"**提交确认**\n\n{day} {line} 线:计划 {qtys['planned_qty']} / 完工 {qtys['completed_qty']} / "
+                      f"检验 {qtys['inspected_qty']} / 合格 {qtys['qualified_qty']}。确认后提交为 submitted 待审。出处 KN-02 v1 §2.2。")
+                badge = "待确认"
+                refs = [d.report_id]
+        elif intent == "approve":
+            if not policy.can("daily.audit"):
+                raise PermissionDenied("daily.audit", policy.role_id)
+            day = _parse_day(text) or params.get("date")
+            line = params.get("line") or getattr(policy, "line", None) or "A"
+            if not day:
+                md = "请指明要审核的日报日期(如:审核 2026-12-03 A 线)。"
+                badge = "待补齐"
+            else:
+                target = {"date": day, "line": line}
+                confirm = "approve"
+                md = f"**审核确认**\n\n对象 {day} {line} 线;通过后锁定并计入实绩。出处 KN-02 v1 §2.2 / KN-04 v1 §4.1。"
+                badge = "待确认"
+                refs = [f"WX-{line}-{day.replace('-', '')}"]
+                step("状态核对", "get_daily", "submitted 才可审", 1, {"date": day, "line": line}, {})
+        elif intent == "publish":
+            if not policy.can("report.write"):
+                raise PermissionDenied("report.write", policy.role_id)
+            ck = "week" if re.search(r"周", text) else "month"
+            value = params.get("date") or params.get("period") or (
+                ctx.stat_date if ck == "week" else (ctx.stat_date or "")[:7]
+            )
+            target = {"kind": ck, "value": value}
+            confirm = "publish"
+            md = (f"**发布确认 · {'周报' if ck == 'week' else '月报'}**\n\n期间 {value};"
+                  "确认时定格已审核统计为正式版,历史版本保留原统计。出处 KN-03 v1 §3.2/3.3。")
+            badge = "待确认"
+            step("汇总预览", "compute_report", "ERP+MES 分列预览", 1, {"kind": ck, "period": value}, {})
         elif intent == "daily":
             if not policy.can("daily.read"):
                 raise PermissionDenied("daily.read", policy.role_id)
@@ -393,6 +498,24 @@ def send(
              {"role": policy.role_id}, {"allow": True})
 
     step("组织回答", None, "数字来自工具返回,模型不改数;附出处与数据时间", 0.4, {}, {"kind": kind})
+    if intent == "daily_draft":
+        title = f"补报{(draft or partial or {}).get('date') or params.get('date') or '?'}·{badge or ''}"
+    elif intent == "approve":
+        title = f"审核{target['date'] if target else '?'}·{target['line'] if target else ''}"
+    elif intent == "publish":
+        title = f"签发{'周报' if target and target['kind'] == 'week' else '月报'}"
+    elif intent in ("weekly", "monthly"):
+        title = f"{'周报' if intent == 'weekly' else '月报'}·{refs[0] if refs else ''}"
+    elif intent == "daily":
+        title = "日报查询"
+    elif intent == "policy":
+        title = "制度·" + text[:6]
+    elif intent == "coverage":
+        title = "缺报覆盖"
+    elif intent == "versions":
+        title = "正式版本"
+    else:
+        title = text[:10]
     total = (time.perf_counter() - t0) * 1000
     trace = {
         "trace_id": "tr-" + uuid.uuid4().hex[:8],
@@ -404,7 +527,7 @@ def send(
         "node_id": _nid(),
         "parent_id": parent_node_id,
         "kind": kind,
-        "title": (text[:10] or "追问"),
+        "title": title,
         "time": _now(session),
         "data_time": ctx.engine.data_time(),
         "q": text,
@@ -413,6 +536,10 @@ def send(
         "refs": refs,
         "tools": trace["tools"],
         "trace_id": trace["trace_id"],
+        "confirm": confirm,
+        "draft": draft,
+        "target": target,
+        "partial": partial,
     }
     with _LOCK:
         db = _load()

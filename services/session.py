@@ -49,9 +49,10 @@ def open_session(
 
     settings = settings or get_settings()
     pack = pack or PackSpec.load(settings.pack_dir)
-    # 领域包时点优先:wx 包截止 2026-12-06,全局 .env 是默认包时点;
-    # CLI/API/MCP 必须同一时钟,否则补报会被误判为「未来日期」。
-    clock = clock or build_clock(pack.business_now or settings.business_now)
+    # 时钟优先级:显式 clock > settings.business_now(承载 /ui/clock 推进) > 领域包时点。
+    # .env 不写 BUSINESS_NOW 时由领域包供初始时点(wx=12-06 / default=09-16),
+    # 推进后 settings.business_now 被写值,后续会话必须跟随,否则 header 与 /api/clock 漂移。
+    clock = clock or build_clock(settings.business_now or pack.business_now)
 
     storage = Storage(settings, clock)
     proposals = ProposalQueue(storage, clock)
