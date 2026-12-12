@@ -716,6 +716,8 @@ def _page_context(
         "can_daily_read": session.policy.can("daily.read"),
         "can_daily_write": session.policy.can("daily.write"),
         "can_daily_audit": session.policy.can("daily.audit"),
+        # 签发正式版要 report.write（主管）；管理人员只有 report.read，页面上不出现按钮
+        "can_publish": session.policy.can("report.write"),
         "daily_rows": daily_rows,
         "daily_message": "",
     }
@@ -820,6 +822,62 @@ def ui_report(
 
     return templates.TemplateResponse(
         request=request, name="_report.html", context={"report": data}
+    )
+
+
+@app.post("/ui/publish/{kind}", response_class=HTMLResponse)
+def ui_publish(
+    request: Request,
+    kind: str,
+    date: str = Form(""),
+    period: str = Form(""),
+    note: str = Form(""),
+    session: Session = Depends(current_session),
+):
+    """页面签发正式版（主管）。
+
+    与 `/api/publish` 走同一个 `Publisher.publish`：权限、幂等、审计一处实现。
+    签发后**回读已发布版本**而不是再算一遍实时数——页面上看到的就是冻结值，
+    和事后管理人员回查的结果必然一致。
+    """
+    from services.publish import NotPublished, Publisher
+
+    window_kind = {"weekly": "week", "week": "week", "monthly": "month", "month": "month"}.get(
+        kind
+    )
+    if window_kind is None:
+        return HTMLResponse(_notice_html(f"未知报表类型：{kind}"), status_code=200)
+
+    value = date if window_kind == "week" else period
+    value = value or (
+        session.ctx.stat_date if window_kind == "week" else (session.ctx.stat_date or "")[:7]
+    )
+
+    publisher = Publisher(session.ctx)
+    try:
+        info = publisher.publish(kind=window_kind, period_value=value, note=note)
+    except PermissionDenied as exc:
+        _audit_denied(session, exc, "report.publish.ui")
+        return HTMLResponse(_denied_html(session, str(exc)), status_code=403)
+    except ValueError as exc:
+        return HTMLResponse(_notice_html(f"无法签发：{exc}"), status_code=200)
+
+    try:
+        report = publisher.read_published(kind=window_kind, period_value=value).to_dict()
+    except NotPublished as exc:  # 刚发布成功却读不到，属装配问题，如实提示
+        return HTMLResponse(_notice_html(f"已签发但回读失败：{exc}"), status_code=200)
+
+    return templates.TemplateResponse(
+        request=request,
+        name="_report.html",
+        context={
+            "report": report,
+            "publish_note": (
+                f"{'已签发' if info['created'] else '无变化'}："
+                f"{info['period_key']} 正式版 v{info['version']} · "
+                f"发布人 {info['publisher']} · 发布于 {info['published_at']}"
+            ),
+        },
     )
 
 

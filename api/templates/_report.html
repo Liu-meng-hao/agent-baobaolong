@@ -1,4 +1,9 @@
 <div class="report">
+  {% if publish_note %}
+  <div class="notice" style="margin-bottom: 10px">
+    <strong>{{ publish_note }}</strong>
+  </div>
+  {% endif %}
   <div class="row" style="margin-bottom: 10px">
     <strong>{{ report.title }}</strong>
     <span class="spacer"></span>

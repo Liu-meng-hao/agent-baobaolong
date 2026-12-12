@@ -1570,5 +1570,10 @@ def bench(
 _register_memory(app)
 
 
-if __name__ == "__main__":
+def main() -> None:
+    """`agentctl` 控制台入口，与 `python -m cli.main` 完全等价。"""
     app()
+
+
+if __name__ == "__main__":
+    main()

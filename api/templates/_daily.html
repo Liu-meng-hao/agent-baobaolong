@@ -63,6 +63,24 @@
   </form>
   {% endif %}
 
+  {% if can_publish %}
+  <!-- 签发：主管把当前周期的实时数冻结成正式版；管理人员只读正式版 -->
+  <form hx-post="/ui/publish/weekly" hx-target="#publish-panel" hx-swap="innerHTML"
+        class="row" style="margin-top: 12px">
+    <input type="date" name="date" value="{{ info.as_of[:10] }}" required />
+    <button class="primary" type="submit">签发周报（正式版）</button>
+    <span class="muted small">冻结为正式版；签发后再补报也不会改动已发布数字</span>
+  </form>
+
+  <form hx-post="/ui/publish/monthly" hx-target="#publish-panel" hx-swap="innerHTML"
+        class="row" style="margin-top: 8px">
+    <input name="period" value="{{ info.as_of[:7] }}" placeholder="月份 YYYY-MM"
+           style="width: 140px" required />
+    <button type="submit">签发月报（正式版）</button>
+  </form>
+  <div id="publish-panel" style="margin-top: 12px"></div>
+  {% endif %}
+
   {% if daily_rows %}
   <table style="margin-top: 12px">
     <thead>

@@ -4,6 +4,11 @@ version = "0.1.0"
 description = "通用智能体底座：确定性数据操作系统 + 受控智能体外壳"
 requires-python = ">=3.11"
 
+[project.scripts]
+# 安装后（pip install -e .）即可直接使用 `agentctl`；
+# 未安装时用仓库根目录的 agentctl.cmd 或 `python -m cli.main`，三者行为一致。
+agentctl = "cli.main:main"
+
 [tool.ruff]
 line-length = 100
 target-version = "py312"

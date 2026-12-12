@@ -133,6 +133,33 @@ def test_cross_line_is_denied_and_audited(wx_client):
     assert row is not None and row["decision"] == "denied"
 
 
+def test_ui_publish_then_manager_reads_formal(wx_client):
+    """页面签发入口：页面上点一下就冻结正式版，管理人员回查拿到同一版。"""
+    as_role(wx_client, "line_a")
+    wx_client.post("/api/daily/draft", json=FILL)
+    wx_client.post("/api/daily/submit", json={"date": FILL["date"], "line": "A"})
+
+    as_role(wx_client, "supervisor")
+    wx_client.post("/api/daily/approve", json={"date": FILL["date"], "line": "A"})
+
+    # 主管首页要能看见签发入口（模板渲染一并锁住）
+    dashboard = wx_client.get("/")
+    assert dashboard.status_code == 200 and "签发周报（正式版）" in dashboard.text
+
+    page = wx_client.post("/ui/publish/weekly", data={"date": FILL["date"]})
+    assert page.status_code == 200
+    assert "已签发" in page.text and "正式版 v1" in page.text
+
+    as_role(wx_client, "manager")
+    seen = wx_client.get(f"/ui/report/week?date={FILL['date']}")
+    assert seen.status_code == 200
+    assert "正式版 v1" in seen.text and "发布人 supervisor" in seen.text
+
+    # 签发要 report.write：管理人员的页面请求同样被服务端拒绝
+    denied = wx_client.post("/ui/publish/weekly", data={"date": FILL["date"]})
+    assert denied.status_code == 403
+
+
 def test_quantity_rules_are_enforced(wx_client):
     as_role(wx_client, "line_a")
     # 合格量 > 检验量：量纲倒挂，直接 422，不写 0 也不猜
