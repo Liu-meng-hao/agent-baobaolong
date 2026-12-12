@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>样张 · 报表中心 — 万新电气生产运营智能体</title>
+<style>
+:root{
+  --bg:#f5f6f7; --panel:#fff; --line:#e0e3e6; --line2:#eceef0;
+  --text:#24292f; --muted:#6a737d; --faint:#8b949e;
+  --brand:#1f5ebf; --brand-bg:#f0f5fc;
+  --ok:#1a7f37; --warn:#9a6700; --warn-bg:#fff8e6; --deny:#cf222e;
+  --mono:ui-monospace,"Cascadia Mono",Consolas,"Courier New",monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:14px/1.7 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:var(--text);background:var(--bg)}
+.app{display:flex;min-height:100vh}
+/* ---------- 侧栏 ---------- */
+.side{width:216px;flex:none;background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+.logo{padding:16px 16px 14px;border-bottom:1px solid var(--line2)}
+.logo b{font-size:15px;display:block;line-height:1.4}
+.logo span{color:var(--muted);font-size:12px}
+nav{padding:10px 10px;flex:1}
+.nav{display:flex;align-items:center;gap:9px;padding:7px 10px;border-radius:5px;color:var(--muted);font-size:13.5px;margin-bottom:1px;cursor:pointer;border-left:2px solid transparent}
+.nav svg{width:16px;height:16px;flex:none;stroke-width:1.6}
+.nav:hover{background:#f3f4f6;color:var(--text)}
+.nav.on{background:#f0f2f4;color:var(--text);font-weight:600;border-left-color:var(--brand)}
+.navgroup{font-size:11px;color:var(--faint);padding:14px 12px 5px}
+.sidefoot{padding:12px 14px;border-top:1px solid var(--line2);font-size:12.5px;color:var(--muted)}
+.sidefoot b{color:var(--text);font-size:13px;display:block;font-weight:600}
+/* ---------- 顶栏 ---------- */
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.top{height:56px;background:var(--panel);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:0 24px;position:sticky;top:0;z-index:5}
+.ptitle{font-size:15px;font-weight:600}
+.topmeta{margin-left:auto;display:flex;align-items:center;gap:0;font-size:12.5px;color:var(--muted)}
+.topmeta span{padding:0 14px;border-right:1px solid var(--line2)}
+.topmeta span:last-child{border-right:none}
+.topmeta b{color:var(--text);font-weight:600;font-family:var(--mono);font-size:12px}
+.useg{display:flex;border:1px solid var(--line);border-radius:5px;overflow:hidden;margin-left:14px}
+.useg div{padding:5px 12px;font-size:12.5px;color:var(--muted);cursor:pointer;border-right:1px solid var(--line);background:#fff}
+.useg div:last-child{border-right:none}
+.useg div.on{background:var(--brand-bg);color:var(--brand);font-weight:600}
+.txtbtn{background:none;border:none;color:var(--muted);font-size:12.5px;cursor:pointer;padding:6px 4px;margin-left:10px}
+.txtbtn:hover{color:var(--deny)}
+/* ---------- 内容 ---------- */
+.content{padding:22px 26px 48px;max-width:1180px;width:100%;margin:0 auto}
+.pagehead{margin-bottom:16px}
+.pagehead h1{font-size:19px;font-weight:700}
+.pagehead p{color:var(--muted);font-size:13px;margin-top:2px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:6px}
+/* 查询条件 */
+.controls{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:12px 16px;margin-bottom:14px}
+.ctl{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.seg{display:flex;border:1px solid var(--line);border-radius:5px;overflow:hidden}
+.seg div{padding:5px 14px;font-size:13px;color:var(--muted);cursor:pointer;border-right:1px solid var(--line);background:#fff}
+.seg div:last-child{border-right:none}
+.seg div.on{background:var(--brand-bg);color:var(--brand);font-weight:600}
+.ctl input[type=date]{border:1px solid var(--line);border-radius:5px;padding:5px 9px;font-size:13px;color:var(--text);font-family:inherit;background:#fff}
+.hint{font-size:12px;color:var(--faint)}
+.btn{border-radius:5px;padding:6px 16px;font-size:13.5px;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--text)}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+.btn.primary:hover{background:#184ea3}
+.spacer{flex:1}
+/* 警示条 */
+.notice{border:1px solid #eed9a0;border-left:3px solid var(--warn);background:var(--warn-bg);border-radius:5px;padding:9px 14px;font-size:13px;color:#6d4c00;margin-bottom:14px}
+.notice b{color:var(--warn)}
+/* ---------- 报表单据 ---------- */
+.doc{padding:26px 30px 22px}
+.dochead{text-align:center;border-bottom:2px solid var(--text);padding-bottom:14px;margin-bottom:0}
+.dochead h2{font-size:19px;font-weight:700;letter-spacing:.12em}
+.dochead .docno{font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:4px}
+.docmeta{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--line);font-size:12.5px}
+.docmeta div{padding:8px 10px;border-right:1px solid var(--line2)}
+.docmeta div:last-child{border-right:none}
+.docmeta i{font-style:normal;color:var(--faint);display:block;font-size:11.5px}
+.docmeta b{font-weight:600}
+.sec{margin-top:20px}
+.sec h3{font-size:14px;font-weight:700;margin-bottom:8px}
+.sec h3 .no{color:var(--faint);font-weight:400;margin-right:6px;font-family:var(--mono);font-size:12px}
+table.rep{width:100%;border-collapse:collapse;font-size:13.5px}
+table.rep th,table.rep td{border:1px solid var(--line);padding:7px 12px;text-align:left}
+table.rep th{background:#f6f7f8;font-weight:600;font-size:12.5px;color:var(--muted)}
+table.rep td.num,table.rep th.num{text-align:right;font-family:var(--mono);font-size:13px}
+table.rep tr.total td{font-weight:700;background:#fafbfc}
+table.rep .src{color:var(--faint);font-size:12px;font-family:var(--mono)}
+.flag{color:var(--warn);font-weight:600}
+.docfoot{margin-top:22px;border-top:1px solid var(--line);padding-top:12px}
+.notes{font-size:12px;color:var(--muted)}
+.notes div{padding:2px 0}
+.notes .n{font-family:var(--mono);color:var(--faint);margin-right:6px}
+.sign{display:flex;gap:40px;margin-top:14px;font-size:12.5px;color:var(--muted)}
+.sign b{color:var(--text);font-weight:600}
+.sign .blank{display:inline-block;min-width:90px;border-bottom:1px solid var(--line);height:14px;vertical-align:bottom}
+.docstate{display:flex;gap:18px;flex-wrap:wrap;margin-top:14px;font-size:12px;color:var(--faint)}
+.docstate b{color:var(--muted);font-family:var(--mono);font-weight:400}
+/* 正式版状态 */
+.pubbar{display:flex;align-items:center;gap:10px;padding:9px 16px;font-size:13px;color:var(--muted);margin-bottom:14px}
+.pubbar b{color:var(--text)}
+.pubbar .cite{margin-left:auto}
+.cite{font-size:11.5px;color:var(--faint);font-family:var(--mono)}
+.link{color:var(--brand);font-size:12.5px;cursor:pointer;text-decoration:none}
+.link:hover{text-decoration:underline}
+details.rules{margin-top:16px}
+details.rules summary{cursor:pointer;color:var(--muted);font-size:12.5px}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="logo"><b>万新电气 · 生产运营智能体</b><span>报表 / 补报 / 审签 一体化工作台</span></div>
+    <nav>
+      <div class="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 12a8 8 0 0 1-8 8H5l-2 2V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z"/></svg>对话</div>
+      <div class="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="5" cy="6" r="2.2"/><circle cx="19" cy="6" r="2.2"/><circle cx="12" cy="18" r="2.2"/><path d="M7 7.5 10.5 16M17 7.5 13.5 16M7.4 6h9.2"/></svg>对话图</div>
+      <div class="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7L12.5 19"/></svg>调用链</div>
+      <div class="navgroup">业务</div>
+      <div class="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>日报</div>
+      <div class="nav on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 20V10M10 20V4M16 20v-8M2 20h20"/></svg>报表中心</div>
+      <div class="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zm0 0a2 2 0 0 0 2 2h13"/></svg>制度</div>
+      <div class="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2zM9 7h6M9 11h6"/></svg>办理记录</div>
+      <div class="navgroup">系统</div>
+      <div class="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/></svg>设置</div>
+    </nav>
+    <div class="sidefoot"><b>主管</b>两线审核 · 签发 · 主管制度</div>
+  </aside>
+  <div class="main">
+    <header class="top">
+      <div class="ptitle">报表中心</div>
+      <div class="topmeta">
+        <span>业务时点 <b>2026-12-06 23:59</b></span>
+        <span>数据截至 <b>2026-12-04</b></span>
+        <span>数据版本 <b>c74e288a</b></span>
+      </div>
+      <div class="useg"><div>A线填报员</div><div>B线填报员</div><div class="on">主管</div><div>管理人员</div></div>
+      <button class="txtbtn">退出</button>
+    </header>
+    <div class="content">
+      <div class="pagehead">
+        <h1>生产运营报表</h1>
+        <p>按自然周 / 自然月查询；ERP 到期工单与 MES 生产实绩分列。数字来自语义层取数，签发后冻结为发布时快照。</p>
+      </div>
+
+      <div class="panel controls">
+        <div class="ctl">报表类型 <div class="seg"><div class="on">周报</div><div>月报</div></div></div>
+        <div class="ctl">统计周 <input type="date" value="2026-12-02"> <span class="hint">周内任意一天，自动归到周一~周日</span></div>
+        <div class="ctl">产线 <div class="seg"><div>A线</div><div>B线</div><div class="on">两线合计</div></div></div>
+        <div class="spacer"></div>
+        <button class="btn primary">签发正式版…</button>
+      </div>
+
+      <div class="panel pubbar">
+        <span><b>本期正式版：尚未签发</b>　签发后统计定格，管理人员回查发布时快照；历史版本只追加、保留原统计。</span>
+        <span class="cite">KN-03 v1 §3.2 / §3.3</span>
+      </div>
+
+      <div class="notice"><b>部分数据</b>　已通过 8 / 应报 10，缺 1 条（未报 1，未通过审核 1）。实绩按已通过日报统计，不得当作完整周期数据使用。</div>
+
+      <div class="panel doc">
+        <div class="dochead">
+          <h2>生产运营周报</h2>
+          <div class="docno">统计期间 2026-11-30 ~ 2026-12-06（2026-W49）· 实时预览</div>
+        </div>
+        <div class="docmeta">
+          <div><i>产线范围</i><b>两线合计（A / B）</b></div>
+          <div><i>数据截至</i><b>2026-12-04</b></div>
+          <div><i>业务时点</i><b>2026-12-06 23:59:59</b></div>
+          <div><i>报表状态</i><b class="flag">部分数据 · 未签发</b></div>
+        </div>
+
+        <div class="sec">
+          <h3><span class="no">一</span>MES 生产实绩（仅审核通过日报 8 条）</h3>
+          <table class="rep">
+            <tr><th style="width:34%">指标</th><th class="num">数值</th><th style="width:12%">单位</th><th style="width:30%">口径依据</th></tr>
+            <tr><td>计划量</td><td class="num">4865</td><td>件</td><td class="src">KN-01 v2 §1.1 [1]</td></tr>
+            <tr><td>完工量</td><td class="num">4719</td><td>件</td><td class="src">KN-01 v2 §1.1 [1]</td></tr>
+            <tr><td>检验量</td><td class="num">4568</td><td>件</td><td class="src">KN-01 v2 §1.1 [1]</td></tr>
+            <tr><td>合格量</td><td class="num">4480</td><td>件</td><td class="src">KN-01 v2 §1.1 [1]</td></tr>
+            <tr class="total"><td>计划完成率（完工 ÷ 计划）</td><td class="num">97.00</td><td>%</td><td class="src">KN-01 v2 §1.2 [2]</td></tr>
+            <tr class="total"><td>检验合格率（合格 ÷ 检验）</td><td class="num">98.07</td><td>%</td><td class="src">KN-01 v2 §1.2 [2]</td></tr>
+          </table>
+        </div>
+
+        <div class="sec">
+          <h3><span class="no">二</span>ERP 到期工单（与 MES 分列，不做合并口径）</h3>
+          <table class="rep">
+            <tr><th style="width:34%">指标</th><th class="num">数值</th><th style="width:12%">单位</th><th style="width:30%">口径依据</th></tr>
+            <tr><td>有效到期工单数（交期在期内 · active）</td><td class="num">7</td><td>张</td><td class="src">KN-01 v2 §1.5 [3]</td></tr>
+            <tr><td>工单量</td><td class="num">2480</td><td>件</td><td class="src">KN-01 v2 §1.5 [3]</td></tr>
+          </table>
+        </div>
+
+        <div class="sec">
+          <h3><span class="no">三</span>覆盖情况（应报数取自应报日历）</h3>
+          <table class="rep">
+            <tr><th>已通过</th><th>应报</th><th>未报</th><th>未通过审核</th><th style="width:34%">标注</th></tr>
+            <tr><td class="num">8</td><td class="num">10</td><td class="num">1</td><td class="num">1</td><td class="flag">部分数据（8 &lt; 10）[4]</td></tr>
+          </table>
+          <div style="margin-top:8px"><a class="link">查看缺报 / 未过审明细（12-02 A 未报；12-03 A 待审）→</a></div>
+        </div>
+
+        <div class="docfoot">
+          <div class="notes">
+            <div><span class="n">[1]</span>四项数量均取审核通过（approved）的日报；待审、退回、草稿不纳入实绩。</div>
+            <div><span class="n">[2]</span>比率用周期合计值相除，保留两位小数；分母为零显示「不适用」，不补 0。</div>
+            <div><span class="n">[3]</span>ERP 工单按 due_date 在期内且 status=active 统计张数与件数；取消工单排除。</div>
+            <div><span class="n">[4]</span>未报＝应报无日报或只有草稿；未通过审核＝已提交待审或退回待改（KN-01 v2 §1.3）。</div>
+          </div>
+          <div class="sign">
+            <span>编制：<b>系统取数（语义层）</b></span>
+            <span>审核：<span class="blank"></span></span>
+            <span>签发：<span class="blank"></span>（待主管确认）</span>
+          </div>
+          <div class="docstate">
+            <span>数据版本 <b>c74e288a400da205</b></span>
+            <span>取数入口 <b>build_period_report</b></span>
+            <span>快照 <b>未冻结（实时预览）</b></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

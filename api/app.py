@@ -27,14 +27,13 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel
 
+from api.chat import build_router
 from core.config import Settings, get_settings
 from core.llm import get_registry
 from core.logging import get_logger
 from semantic.policy import GUEST_ROLE_ID, PermissionDenied
 from services.asker import answer_question
 from services.session import Session, open_session
-
-from api.chat import build_router
 
 log = get_logger("api")
 settings: Settings = get_settings()
@@ -47,7 +46,7 @@ app = FastAPI(title="Agent Base", version="1.0.0")
 async def _no_store_frontend(request, call_next):
     """前端模块不缓存:保证改代码后刷新即生效(避免浏览器拿旧 ES module)。"""
     resp = await call_next(request)
-    if request.url.path.startswith("/d1static") or request.url.path in ("/", "/d1"):
+    if request.url.path.startswith(("/d1static", "/webstatic")) or request.url.path in ("/", "/d1"):
         resp.headers["Cache-Control"] = "no-store"
     return resp
 
@@ -70,6 +69,15 @@ if _d1_dir.is_dir():
     @app.get("/d1", response_class=HTMLResponse)
     def d1_page() -> HTMLResponse:
         return HTMLResponse((_d1_dir / "index.html").read_text(encoding="utf-8"))
+
+# 正式交付前端 frontend/web（零构建 ES modules，同源接 /api）
+_web_dir = settings.root / "frontend" / "web"
+if _web_dir.is_dir():
+    app.mount("/webstatic", StaticFiles(directory=str(_web_dir)), name="webstatic")
+
+    @app.get("/web", response_class=HTMLResponse)
+    def web_page() -> HTMLResponse:
+        return HTMLResponse((_web_dir / "index.html").read_text(encoding="utf-8"))
 
 ROLE_COOKIE = "role"
 ACTOR_COOKIE = "actor"
@@ -706,14 +714,53 @@ def api_daily_get(date: str, line: str, session: Session = Depends(current_sessi
 def api_daily_list(
     status: str = "",
     limit: int = 60,
+    include_source: int = 0,
     session: Session = Depends(current_session),
 ):
+    """日报列表。默认只写入层（本队办理过的）；include_source=1 时回落只读源，
+    返回「源 + 写入层叠加」的全量明细（写入层整键覆盖源），供前端日报页展示。
+    行过滤仍由 policy 决定：填报员仅本线，主管两线。"""
     try:
-        items = _daily_writer(session).list_mine(status=status or None, limit=limit)
+        items = _daily_writer(session).list_mine(
+            status=status or None, limit=limit, include_source=bool(include_source)
+        )
     except PermissionDenied as exc:
         _audit_denied(session, exc, "daily.list")
         return JSONResponse({"error": str(exc), "kind": "permission_denied"}, status_code=403)
     return {"count": len(items), "items": items}
+
+
+class DailyReviseBody(BaseModel):
+    date: str
+    line: str
+    planned_qty: int
+    completed_qty: int
+    inspected_qty: int
+    qualified_qty: int
+    note: str = ""
+
+
+@app.post("/api/daily/revise")
+def api_daily_revise(body: DailyReviseBody, session: Session = Depends(current_session)):
+    """退回后修订：沿用原 report_id 与原始提交人，状态仍为 returned，待再次提交。"""
+    from services.daily_report import describe_draft
+
+    try:
+        draft = _daily_writer(session).revise(
+            date=body.date,
+            line_id=body.line,
+            planned_qty=body.planned_qty,
+            completed_qty=body.completed_qty,
+            inspected_qty=body.inspected_qty,
+            qualified_qty=body.qualified_qty,
+            note=body.note,
+        )
+    except PermissionDenied as exc:
+        _audit_denied(session, exc, "daily.revise")
+        return JSONResponse({"error": str(exc), "kind": "permission_denied"}, status_code=403)
+    except ValueError as exc:
+        return JSONResponse({"error": str(exc), "kind": "invalid"}, status_code=422)
+    return {"status": "returned", "card": describe_draft(draft), "fields": draft.to_dict()}
 
 
 # ---------- 页面 ----------
@@ -721,7 +768,10 @@ def api_daily_list(
 
 @app.get("/", response_class=HTMLResponse)
 def page_product() -> HTMLResponse:
-    """正式产品前端:frontend/d1(对话图/调用链/非线性追问,全真数据)。"""
+    """正式产品前端:frontend/web(完整业务工作台,全真数据)。旧版 d1 保留在 /d1。"""
+    web_index = _web_dir / "index.html"
+    if web_index.exists():
+        return HTMLResponse(web_index.read_text(encoding="utf-8"))
     return HTMLResponse((_d1_dir / "index.html").read_text(encoding="utf-8"))
 
 

@@ -27,7 +27,6 @@ from typing import Any
 
 from core.config import get_settings
 from core.logging import get_logger
-from data.overlay import BASE_VIEW
 from reports.period import build_period_report
 from semantic.policy import PermissionDenied
 from services.publish import NotPublished, Publisher
@@ -45,6 +44,7 @@ KIND_BY_INTENT = {
     "daily": "fill",
     "daily_draft": "fill",
     "approve": "oa",
+    "return": "oa",
     "publish": "oa",
     "policy": "kn",
     "help": "sys",
@@ -249,6 +249,8 @@ def _intent(text: str) -> tuple[str, dict[str, Any]]:
         return "daily_draft", params
     if re.search(r"审核|复核", t) and not re.search(r"状态|哪些|没通过", t):
         return "approve", params
+    if re.search(r"退回|驳回", t) and (date_m or line_m):
+        return "return", params
     if re.search(r"签发|发布", t) and not re.search(r"版本|记录|正式", t):
         return "publish", params
     if re.search(r"周报|本周|上周", t):
@@ -338,7 +340,6 @@ def send(
     step("理解问题", None, f"识别意图 {intent},参数 {params or '无'}", 0.5, {"text": text[:60]}, {"intent": intent})
 
     md = ""
-    denied_scope = None
     try:
         if intent in ("weekly", "monthly", "coverage"):
             ck = "week" if intent in ("weekly", "coverage") else "month"
@@ -438,6 +439,22 @@ def send(
                 badge = "待确认"
                 refs = [f"WX-{line}-{day.replace('-', '')}"]
                 step("状态核对", "get_daily", "submitted 才可审", 1, {"date": day, "line": line}, {})
+        elif intent == "return":
+            if not policy.can("daily.audit"):
+                raise PermissionDenied("daily.audit", policy.role_id)
+            day = _parse_day(text) or params.get("date")
+            line = params.get("line") or getattr(policy, "line", None) or "A"
+            if not day:
+                md = "请指明要退回的日报日期(如:退回 2026-12-03 A 线)。"
+                badge = "待补齐"
+            else:
+                target = {"date": day, "line": line}
+                confirm = "return_daily"
+                md = (f"**退回确认**\n\n对象 {day} {line} 线;退回必须填写理由,"
+                      "沿用原编号修订重提。出处 KN-02 v1 §2.2/2.3。")
+                badge = "待确认"
+                refs = [f"WX-{line}-{day.replace('-', '')}"]
+                step("状态核对", "get_daily", "submitted 才可退回", 1, {"date": day, "line": line}, {})
         elif intent == "publish":
             if not policy.can("report.write"):
                 raise PermissionDenied("report.write", policy.role_id)
@@ -458,10 +475,13 @@ def send(
             if getattr(policy, "line", None) and line and line != policy.line:
                 raise PermissionDenied("daily.read.other_line", policy.role_id)
             t1 = time.perf_counter()
-            rows = ctx.storage.list_daily_reports(limit=8) if ctx.storage is not None else []
+            from services.daily_report import DailyReportWriter
+
+            w = DailyReportWriter(ctx.storage, ctx.clock, policy, session.engine)
+            rows = w.list_mine(limit=8, include_source=True)
             if line:
                 rows = [r for r in rows if r.get("line_id") == line]
-            step("查日报", "get_daily", "写入层(启动时已导入给定素材);行过滤按身份产线",
+            step("查日报", "get_daily", "源视图+写入层叠加;行过滤按身份产线",
                  (time.perf_counter() - t1) * 1000, {"line": line}, {"count": len(rows)})
             md = "**日报(最近8条)**\n\n| 编号 | 日期 | 线 | 计划 | 完工 | 检验 | 合格 | 状态 |\n|---|---|---|---|---|---|---|---|\n" + "\n".join(
                 f"| {r['report_id']} | {r['date']} | {r['line_id']} | {r['planned_qty']} | {r['completed_qty']} | {r['inspected_qty']} | {r['qualified_qty']} | {r['status']} |"
@@ -519,7 +539,6 @@ def send(
                 if ans.lane == "denied":
                     raise PermissionDenied("agent", policy.role_id)
     except PermissionDenied as exc:
-        denied_scope = exc.scope
         kind = "deny"
         step("权限检查", "permission.check",
              f"{policy.role_id} 请求 {exc.scope} → 拒绝,不调取数工具", 0.3,
@@ -538,6 +557,8 @@ def send(
         title = f"补报{(draft or partial or {}).get('date') or params.get('date') or '?'}·{badge or ''}"
     elif intent == "approve":
         title = f"审核{target['date'] if target else '?'}·{target['line'] if target else ''}"
+    elif intent == "return":
+        title = f"退回{target['date'] if target else '?'}·{target['line'] if target else ''}"
     elif intent == "publish":
         title = f"签发{'周报' if target and target['kind'] == 'week' else '月报'}"
     elif intent in ("weekly", "monthly"):

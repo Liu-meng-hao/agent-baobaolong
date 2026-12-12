@@ -231,7 +231,30 @@ class ModelRegistry:
             "max_retries": 2,
         }
         params.update(kwargs)
+        ov = _load_override()
+        if ov:
+            if ov.get("base_url"):
+                params["base_url"] = ov["base_url"]
+            if ov.get("api_key"):
+                params["api_key"] = ov["api_key"]
+            if ov.get("model"):
+                params["model"] = ov["model"]
         return ChatOpenAI(**params)
+
+
+def _load_override() -> dict:
+    """用户在前端「设置」里自配的模型端点(var/llm_override.json),优先于 .env。"""
+    import json
+
+    from core.config import get_settings
+
+    p = Path(get_settings().root) / "var" / "llm_override.json"
+    if not p.exists():
+        return {}
+    try:
+        return json.loads(p.read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        return {}
 
 
 _registry: ModelRegistry | None = None

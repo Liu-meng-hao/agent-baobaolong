@@ -71,14 +71,14 @@ def build_router(current_session) -> APIRouter:
         try:
             return cs.get_tree(session_id)
         except KeyError:
-            raise HTTPException(status_code=404, detail="会话不存在")
+            raise HTTPException(status_code=404, detail="会话不存在") from None
 
     @r.post("/api/chat/send")
     def send(body: SendBody, session: Session = Depends(current_session)):
         try:
             return cs.send(body.session_id, body.parent_node_id, body.text, session)
         except KeyError:
-            raise HTTPException(status_code=404, detail="会话不存在")
+            raise HTTPException(status_code=404, detail="会话不存在") from None
 
     @r.post("/api/chat/append")
     def append(body: AppendBody, session: Session = Depends(current_session)):
@@ -87,7 +87,7 @@ def build_router(current_session) -> APIRouter:
                 body.session_id, body.parent_node_id, body.model_dump(), session
             )
         except KeyError:
-            raise HTTPException(status_code=404, detail="会话不存在")
+            raise HTTPException(status_code=404, detail="会话不存在") from None
         return {"node": node}
 
     @r.get("/api/traces/{trace_id}")
@@ -107,11 +107,42 @@ def build_router(current_session) -> APIRouter:
         )
 
     @r.get("/api/policy/list")
-    def policy_list(session: Session = Depends(current_session)):
+    def policy_list(include_historical: int = 0, session: Session = Depends(current_session)):
         from tools.knowledge import build_knowledge_tools
 
         tools = {t.name: t for t in build_knowledge_tools(session.ctx, session.policy)}
-        return tools["policy_list"].invoke({})
+        return tools["policy_list"].invoke({"include_historical": bool(include_historical)})
+
+    @r.get("/api/policy/clause")
+    def policy_clause(key: str, session: Session = Depends(current_session)):
+        """按条款键取制度原文（如 KN-01.1.2），供前端展开引用核对。"""
+        from tools.knowledge import build_knowledge_tools
+
+        tools = {t.name: t for t in build_knowledge_tools(session.ctx, session.policy)}
+        res = tools["policy_get"].invoke({"clause": key})
+        if res.get("error"):
+            code = 403 if res.get("kind") == "permission_denied" else 404
+            return JSONResponse(res, status_code=code)
+        return res
+
+    @r.get("/api/publication")
+    def publication(kind: str, period_key: str, version: int,
+                    session: Session = Depends(current_session)):
+        """按 (kind, period_key, version) 直读已冻结的正式版快照（不重算）。
+        kind: weekly|monthly；供管理人员回查任意历史版本与版本对比。"""
+        from semantic.policy import PermissionDenied
+
+        try:
+            session.policy.require("report.read")
+        except PermissionDenied as exc:
+            return JSONResponse({"error": str(exc), "kind": "permission_denied"}, status_code=403)
+        norm = {"week": "weekly", "month": "monthly", "weekly": "weekly", "monthly": "monthly"}.get(kind)
+        if norm is None:
+            return JSONResponse({"error": f"未知报表类型：{kind}"}, status_code=400)
+        row = session.ctx.storage.get_publication(session.pack.name, norm, period_key, version)
+        if row is None:
+            return JSONResponse({"error": f"未找到 {norm} {period_key} v{version} 的正式版"}, status_code=404)
+        return row
 
     @r.get("/api/audit")
     def audit(limit: int = 40, session: Session = Depends(current_session)):
