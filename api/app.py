@@ -14,6 +14,7 @@
 from __future__ import annotations
 
 import html
+import json
 import re
 from collections.abc import Iterator
 from importlib.metadata import PackageNotFoundError
@@ -473,6 +474,40 @@ def allowed_reports(policy) -> list[dict[str, str]]:
 class AskBody(BaseModel):
     question: str
     with_agent: bool = True
+    history: list[dict[str, Any]] = []
+
+
+MAX_HISTORY_TURNS = 8
+MAX_HISTORY_CHARS = 800
+
+
+def _clean_history(raw: Any) -> list[dict[str, str]]:
+    """清洗对话历史：只留 user/assistant、限条数与长度、非字符串一律丢弃。
+
+    历史来自客户端，**不可信**：它只用来让 Agent 理解「那 B 线呢」这类指代，
+    绝不作为数字依据（提示词要求重新取数）。这里做长度与角色白名单，
+    避免有人塞超长内容把上下文撑爆，或用 system 角色改写规则。
+    """
+    if isinstance(raw, str):
+        try:
+            raw = json.loads(raw or "[]")
+        except (ValueError, TypeError):
+            return []
+    if not isinstance(raw, list):
+        return []
+
+    turns: list[dict[str, str]] = []
+    for item in raw[-MAX_HISTORY_TURNS:]:
+        if not isinstance(item, dict):
+            continue
+        role = item.get("role")
+        content = item.get("content")
+        if role not in ("user", "assistant") or not isinstance(content, str):
+            continue
+        text = content.strip()[:MAX_HISTORY_CHARS]
+        if text:
+            turns.append({"role": role, "content": text})
+    return turns
 
 
 @app.post("/api/ask")
@@ -480,7 +515,11 @@ def api_ask(body: AskBody, session: Session = Depends(current_session)) -> dict[
     # user_id 必须传：不传则记忆注入与记忆类工具全部失效（写了等于没写）。
     # 身份即用户：声明了 needs_actor 的角色用姓名，否则退到 role_id。
     ans = answer_question(
-        session, body.question, with_agent=body.with_agent, user_id=_actor_of(session)
+        session,
+        body.question,
+        with_agent=body.with_agent,
+        user_id=_actor_of(session),
+        history=_clean_history(body.history),
     )
     payload = {
         "question": ans.question,
@@ -1255,9 +1294,15 @@ def ui_publish(
 def ui_ask(
     request: Request,
     question: str = Form(...),
+    history: str = Form("[]"),
     session: Session = Depends(current_session),
 ):
-    ans = answer_question(session, question, user_id=_actor_of(session))
+    ans = answer_question(
+        session,
+        question,
+        user_id=_actor_of(session),
+        history=_clean_history(history),
+    )
     return templates.TemplateResponse(
         request=request, name="_answer.html", context={"ans": ans}
     )

@@ -35,6 +35,9 @@ FAST_LANE_PLAN = {
         lambda p: {
             "kind": p.get("kind") or "week",
             "period_value": p.get("period_value"),
+            # 产线必须透传：路由已从「A 线/B 线」解析出 line，
+            # 这里漏传就会把「A 线周报」答成两线合计。
+            "line": p.get("line"),
             "detail_limit": 10,
         },
     ),
@@ -77,8 +80,14 @@ def answer_question(
     with_skills: bool = True,
     with_memory: bool = True,
     user_id: str = "",
+    history: list[dict[str, str]] | None = None,
 ) -> Answer:
-    """回答一个问题。快车道优先；未命中则交 Agent。"""
+    """回答一个问题。快车道优先；未命中则交 Agent。
+
+    `history` 是此前的对话轮次（`[{"role": "user"|"assistant", "content": ...}]`），
+    只用于让 Agent 理解指代（「那 B 线呢」「为什么」），**不作为数字依据**——
+    提示词里已明确要求任何数值都重新取数。快车道是确定性的，不需要历史。
+    """
     from semantic.policy import PermissionDenied
 
     ctx = session.ctx
@@ -210,6 +219,7 @@ def answer_question(
             policy=policy,
             skill_prompt=skill_prompt,
             context_block=context_block,
+            history=history,
         )
         base.text = result.text
         base.tool_calls = result.tool_calls

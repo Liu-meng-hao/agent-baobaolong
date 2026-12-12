@@ -36,6 +36,7 @@ SYSTEM_RULES = """你是企业经营管理助手。你的用户是企业管理�
 
 1. **任何数字都必须来自工具**。不许凭印象、凭常识、凭上文给出数值。
    工具返回什么就用什么；工具报错就如实说明，不要猜。
+   历史对话里的数字同样不算依据——用户追问时**重新取数**再回答。
 2. **缺失就是缺失**。工具返回 `value: null` 或 `status: "pending_verify"` 时，
    如实说「该数据缺失/待核实」，**绝对不要补 0 或用估算值填充**。
 3. **冲突不裁决**。若同一事实在不同系统里矛盾（例如 ERP 显示已出库、MES 显示未完工），
@@ -360,6 +361,25 @@ def _extract(result: Any) -> AgentAnswer:
     return AgentAnswer(text=text, tool_calls=tool_calls, messages=messages)
 
 
+def _build_messages(
+    question: str, history: list[dict[str, str]] | None = None
+) -> list[dict[str, str]]:
+    """拼装本轮消息：历史（用于理解指代）+ 当前问题。
+
+    `history` 由调用方传入并已清洗（只允许 user/assistant、限长）。
+    不带历史时，追问「那 B 线呢」「为什么」会让模型看不到上一轮问的是什么——
+    页面把消息渲染成对话流，能力却只支持单轮，用户会得到反问或答非所问。
+    """
+    turns: list[dict[str, str]] = []
+    for item in history or []:
+        role = str(item.get("role") or "")
+        content = str(item.get("content") or "").strip()
+        if role in ("user", "assistant") and content:
+            turns.append({"role": role, "content": content})
+    turns.append({"role": "user", "content": question})
+    return turns
+
+
 def ask(
     question: str,
     tools: list[Any],
@@ -368,11 +388,13 @@ def ask(
     with_subagents: bool = True,
     skill_prompt: str = "",
     context_block: str = "",
+    history: list[dict[str, str]] | None = None,
 ) -> AgentAnswer:
     """让 Agent 回答一个问题。
 
     `context_block` 由调用方用 `build_context_block()` 生成（企业 + 身份 + 时点 + 工具），
     不传就沿用默认包提示词。
+    `history` 是此前轮次，仅用于理解指代；数字仍须由工具重新给出。
     """
     agent = build_agent(
         tools,
@@ -380,7 +402,7 @@ def ask(
         skill_prompt=skill_prompt,
         context_block=context_block,
     )
-    result = agent.invoke({"messages": [{"role": "user", "content": question}]})
+    result = agent.invoke({"messages": _build_messages(question, history)})
     return _extract(result)
 
 

@@ -26,6 +26,9 @@
   // 追问的即时反馈：问题先落到消息区、输入框立刻清空，回答到了再追加。
   // 之前是「等回答返回才一起渲染问题」，推理十几秒里输入框还留着原文，看着像没发出去。
   (function () {
+    var chatHistory = [];      // 已完成的轮次，随每次提问回传（仅用于理解指代）
+    var pendingQuestion = '';  // 本轮问题，回答落地后与回答一起入历史
+
     function pushQuestion(text) {
       var msgs = document.getElementById('msgs');
       if (!msgs || !text) { return; }
@@ -60,7 +63,16 @@
       var question = input ? input.value.trim() : (el.getAttribute('data-q') || '');
       // 参数在此前已经收集完毕，这里清空不影响本次请求
       if (input) { input.value = ''; }
+      pendingQuestion = question;
       pushQuestion(question);
+    });
+
+    // 多轮上下文：把此前轮次一并提交，Agent 才知道「那 B 线呢」「为什么」指的是什么。
+    // 历史只用于理解指代，数字仍要求重新取数（后端提示词已约束），
+    // 且后端会按角色白名单与长度上限再清洗一遍。
+    document.body.addEventListener('htmx:configRequest', function (e) {
+      if (!isAsk(e.detail.elt)) { return; }
+      e.detail.parameters['history'] = JSON.stringify(chatHistory.slice(-8));
     });
 
     document.body.addEventListener('htmx:afterRequest', function () {
@@ -68,10 +80,19 @@
       if (pending) { pending.remove(); }
     });
 
-    // 回答是追加的：追加后滚到底，否则新内容在视口外
-    document.body.addEventListener('htmx:afterSwap', function () {
+    // 回答是追加的：追加后滚到底，并把这一轮记进历史
+    document.body.addEventListener('htmx:afterSwap', function (e) {
       var msgs = document.getElementById('msgs');
-      if (msgs) { msgs.scrollTop = msgs.scrollHeight; }
+      if (!msgs) { return; }
+      msgs.scrollTop = msgs.scrollHeight;
+      // 目标不是消息区（如日报/报表表单）时不记历史
+      if (e.detail.target && e.detail.target.id !== 'msgs') { return; }
+      var last = msgs.lastElementChild;
+      if (!pendingQuestion || !last || !last.classList.contains('a')) { return; }
+      var text = (last.textContent || '').trim().slice(0, 800);
+      chatHistory.push({ role: 'user', content: pendingQuestion });
+      if (text) { chatHistory.push({ role: 'assistant', content: text }); }
+      pendingQuestion = '';
     });
   })();
 </script>

@@ -90,6 +90,27 @@ _RELATIVE = {
     "大前天": 3,
 }
 
+#: 产线槽位。只认「A 线 / A产线 / a 线」这种明确说法；
+#: 「两条线」「两线合计」「全部产线」视为不限定（返回 None）。
+_LINE_PATTERNS = [
+    re.compile(r"([ABab])\s*(?:产线|线)"),
+]
+_LINE_ALL = re.compile(r"两[条个]?\s*线|双线|全部产线|所有产线|两线合计|合计")
+
+
+def parse_line(text: str) -> str | None:
+    """从文本里解析产线（A / B）。无法判定或明确说「两线」时返回 None。
+
+    为什么必须有这一步：快车道会在 Agent 之前处理周报/月报问题。
+    快车道不解析产线，主管问「A 线本周周报」就会拿到两线合计——
+    标题写着「两线合计」，数字也大了一倍。绑线身份被 policy.line 兜住了，
+    受害的恰好是看两线的主管/管理人员。
+    """
+    if _LINE_ALL.search(text or ""):
+        return None
+    m = _LINE_PATTERNS[0].search(text or "")
+    return m.group(1).upper() if m else None
+
 
 def parse_date(text: str, as_of: str) -> str | None:
     """从文本里解析统计日。解析不出返回 None（由调用方决定默认值）。"""
@@ -143,7 +164,7 @@ def parse_period(text: str, as_of: str) -> str | None:
 
 
 def parse_period_report(text: str, as_of: str) -> dict:
-    """周报/月报的槽位：kind + period_value（业务时点所在周期为默认值）。
+    """周报/月报的槽位：kind + period_value + line（业务时点所在周期为默认值）。
 
     「上周」在业务时点是周日 23:59 时就是**当周**（周一~周日已走完），
     与题面「统一周报 = 2026-11-30 ~ 12-06」一致：周期报表按自然周切，
@@ -151,11 +172,19 @@ def parse_period_report(text: str, as_of: str) -> dict:
     """
     month_sig = any(k in text for k in ("月报", "本月", "这个月", "上个月", "上月"))
     if month_sig:
-        return {
+        params = {
             "kind": "month",
             "period_value": parse_period(text, as_of) or as_of[:7],
         }
-    return {"kind": "week", "period_value": parse_date(text, as_of) or as_of[:10]}
+    else:
+        params = {
+            "kind": "week",
+            "period_value": parse_date(text, as_of) or as_of[:10],
+        }
+    line = parse_line(text)
+    if line:
+        params["line"] = line
+    return params
 
 
 # ---------- 路由 ----------
