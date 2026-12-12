@@ -202,13 +202,43 @@ class DataEngine:
         return cols, cur.fetchall()
 
     def data_version(self) -> str:
-        """所有源文件内容的合并哈希。数据一变，此值就变。"""
+        """数据内容版本：源文件哈希 + 写入层哈希。数据一变，此值就变。
+
+        必须含写入层：补报/审核走 overlay 叠加，源 xlsx 文件本身不变，
+        只哈希源文件会让「补报前 / 补报后」两个内容不同的版本共用同一版本号，
+        Evidence 的缓存失效语义因此失真。无写入层时混入空串，结果与纯源一致。
+        """
         h = hashlib.sha256()
         for view in self.views:
             file = self._views[view]
             h.update(view.encode("utf-8"))
             h.update(file_digest(file).encode("utf-8"))
+        h.update(self._overlay_digest().encode("utf-8"))
         return h.hexdigest()[:16]
+
+    def _overlay_digest(self) -> str:
+        """写入层（补报/审核）内容哈希；无写入层或无数据行时返回空串。
+
+        返回空串（而非空哈希）是为了让「无写入层」时 data_version 与纯源数据
+        完全一致——`sha256.update("")` 不改变哈希状态。
+        """
+        try:
+            tables = [
+                r[0]
+                for r in self._cur().execute("SELECT table_name FROM duckdb_tables()").fetchall()
+            ]
+        except Exception:  # noqa: BLE001
+            return ""
+        h = hashlib.sha256()
+        found = False
+        for t in sorted(tables):
+            if not t.endswith("写入层"):
+                continue
+            rows = self._cur().execute(f"SELECT * FROM {t} ORDER BY ALL").fetchall()
+            for row in rows:
+                found = True
+                h.update(repr(row).encode("utf-8"))
+        return h.hexdigest()[:16] if found else ""
 
     def data_time(self) -> str | None:
         """数据截至时间：各视图 updated_at（或声明字段）的最大值。"""

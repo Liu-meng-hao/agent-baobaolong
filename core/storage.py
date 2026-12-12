@@ -264,12 +264,23 @@ class Storage:
     ) -> str:
         ts = self._clock.timestamp()
         with self.connect() as conn:
+            # 业务时钟固定时 snapshot_id 是分钟级（snap-YYYYMMDD-HHMM），
+            # 同一分钟内的多次快照会得到同一个 id。报表快照的约定是
+            # 「只追加，永不覆盖」，所以冲突时补序号，而不是 INSERT OR REPLACE
+            # 把历史快照抹掉。id 格式本身不变，只在碰撞时追加 -2 / -3。
+            final_id = snapshot_id
+            seq = 2
+            while conn.execute(
+                "SELECT 1 FROM report_snapshots WHERE id = ?", (final_id,)
+            ).fetchone():
+                final_id = f"{snapshot_id}-{seq}"
+                seq += 1
             conn.execute(
-                "INSERT OR REPLACE INTO report_snapshots"
+                "INSERT INTO report_snapshots"
                 " (id, kind, business_date, pack_version, data_version, payload, created_at)"
                 " VALUES (?,?,?,?,?,?,?)",
                 (
-                    snapshot_id,
+                    final_id,
                     kind,
                     business_date,
                     pack_version,
@@ -278,7 +289,7 @@ class Storage:
                     ts,
                 ),
             )
-        return snapshot_id
+        return final_id
 
     def get_snapshot(self, snapshot_id: str) -> dict[str, Any] | None:
         with self.connect() as conn:

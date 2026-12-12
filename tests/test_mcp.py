@@ -70,6 +70,7 @@ def test_tools_registered(server):
         "ops_daily_report",
         "approval_daily_report",
         "profit_monthly_report",
+        "period_report",
         "session_info",
     }
 

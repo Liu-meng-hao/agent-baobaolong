@@ -266,3 +266,22 @@ def test_snapshot_freeze_and_retrieve(ctx: ReportContext):
 
     # 快照内容与当时一致（不被后续重新计算覆盖）
     assert got["payload"]["sections"][0]["metrics"][0]["value"] == payload["sections"][0]["metrics"][0]["value"]
+
+
+def test_snapshot_id_collision_appends(tmp_path):
+    """业务时钟固定 → snapshot_id 分钟级，同分钟写两条必须只追加、不覆盖。"""
+    from core.clock import build_clock
+    from core.config import Settings
+    from core.storage import Storage
+
+    clock = build_clock("2026-09-16T08:30:00+08:00")
+    storage = Storage(Settings(db_path=str(tmp_path / "snap.db")), clock)
+    base = clock.snapshot_id()
+    id1 = storage.save_snapshot(base, "ops_daily", "2026-09-16", {"n": 1})
+    id2 = storage.save_snapshot(base, "ops_daily", "2026-09-16", {"n": 2})
+    id3 = storage.save_snapshot(base, "ops_daily", "2026-09-16", {"n": 3})
+    # 三个 id 互不相同，且都能按各自 id 取回各自内容（历史不被抹掉）
+    assert len({id1, id2, id3}) == 3
+    assert storage.get_snapshot(id1)["payload"] == {"n": 1}
+    assert storage.get_snapshot(id2)["payload"] == {"n": 2}
+    assert storage.get_snapshot(id3)["payload"] == {"n": 3}

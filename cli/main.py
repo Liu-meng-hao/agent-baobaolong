@@ -557,9 +557,10 @@ def _freeze(result, clock) -> str:
     所以推送那一刻必须把渲染结果存下来，之后数据变了也不改它。
     """
     storage = Storage(settings, clock)
-    snapshot_id = clock.snapshot_id()
-    storage.save_snapshot(
-        snapshot_id=snapshot_id,
+    # 必须用返回值：同一分钟内重复冻结时，存储层会给 id 补 `-2/-3` 序号，
+    # 忽略返回值会导致审计里记的 id 与实际落库 id 对不上，事后查不到快照。
+    snapshot_id = storage.save_snapshot(
+        snapshot_id=clock.snapshot_id(),
         kind=result.kind,
         business_date=clock.business_date(),
         payload=result.to_dict(),

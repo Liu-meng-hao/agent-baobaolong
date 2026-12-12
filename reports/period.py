@@ -100,7 +100,10 @@ def build_period_report(
         filters={"line_id": line} if line else {},
     )
 
-    values, _, evidence = ctx.compiler.run(spec, ctx.engine)
+    # 必须把 policy 传进编译器：报表路径同样要执行行级过滤（如绑线身份的
+    # line_id 收窄）。缺了它，policy.row_filter 不进 WHERE，行过滤在报表路径
+    # 形同虚设（产线此前靠 _resolve_line + filters 兜住，但那是补救不是机制）。
+    values, _, evidence = ctx.compiler.run(spec, ctx.engine, policy=ctx.policy)
     by_id = {v.metric_id: v for v in values}
 
     sections = [
@@ -302,11 +305,17 @@ def _partial_flag(
     """
     approved = _value_of(by_id, "approved_reports")
     required = _value_of(by_id, "required_days")
-    note = (
-        f"已通过 {int(approved)} / 应报 {int(required)}，报表标注部分数据"
-        if partial and approved is not None and required is not None
-        else "应报项已全部通过审核，数据完整"
-    )
+    # 「数据完整」只在「确有应报项且全部过审」时才成立。
+    # 应报 0 的周期（如尚未有日报的月份）不是「完整」，而是「无应报项」——
+    # 把一个啥都没有的月份盖章「数据完整」会误导读者。
+    if approved is None or required is None:
+        note = "覆盖数据不可用"
+    elif required == 0:
+        note = "本期无应报项（应报日历 required=true 为 0），不涉及完整性判定"
+    elif partial:
+        note = f"已通过 {int(approved)} / 应报 {int(required)}，报表标注部分数据"
+    else:
+        note = "应报项已全部通过审核，数据完整"
     return MetricValue(
         metric_id="partial_data",
         name="部分数据",

@@ -18,6 +18,8 @@
 metrics:
   # ============ MES 实绩：四项数量 ============
   - id: planned_qty
+    # 无数据周期（无 approved 日报）保持 None，不补 0：None=「无数据」，0=「产量为零」
+    null_if_empty: true
     name: 计划量
     entity: mes.产线日报与应报日历
     unit: 件
@@ -34,6 +36,7 @@ metrics:
     rule_doc: 计划量以件计；周报月报只统计期内审核通过的日报。自然周为周一至周日，跨月取整周。
 
   - id: completed_qty
+    null_if_empty: true
     name: 完工量
     entity: mes.产线日报与应报日历
     unit: 件
@@ -50,6 +53,7 @@ metrics:
     rule_doc: 完工量以件计，允许超出计划量；只统计期内审核通过的日报。
 
   - id: inspected_qty
+    null_if_empty: true
     name: 检验量
     entity: mes.产线日报与应报日历
     unit: 件
@@ -66,6 +70,7 @@ metrics:
     rule_doc: 检验量以件计，至多为完工量；只统计期内审核通过的日报。
 
   - id: qualified_qty
+    null_if_empty: true
     name: 合格量
     entity: mes.产线日报与应报日历
     unit: 件
@@ -149,6 +154,7 @@ metrics:
     rule_doc: 按交期与产线统计本期有效工单数；取消工单排除；与 MES 数量分列。
 
   - id: erp_active_order_qty
+    null_if_empty: true
     name: 有效到期工单量
     entity: erp.ERP工单计划
     unit: 件
@@ -190,14 +196,21 @@ metrics:
     scope: report.read
     window: none
     params: [period_start, period_end]
+    # 只数「应报日」的已通过日报：免报日（required=false）即便有 approved 日报
+    # 也不计入——否则 已通过+未过审+未报 会超出应报数，覆盖恒等式被打破。
+    # 与 required_days / missing_reports 一样把口径锚在应报日历上。
     formula: >
       COUNT(*) FILTER
       (WHERE status = 'approved'
-         AND date BETWEEN $period_start AND $period_end)
+         AND date BETWEEN $period_start AND $period_end
+         AND EXISTS (
+           SELECT 1 FROM cal_产线日报与应报日历 AS c
+           WHERE c.date = daily.date AND c.line_id = daily.line_id
+             AND c.required = true))
     group: 覆盖
     order: 20
     rule_id: KN-01.1.3
-    rule_doc: 已通过审核的日报条数；小于应报数时报表标注「部分数据」。
+    rule_doc: 应报日内已通过审核的日报条数（免报日不计入）；小于应报数时报表标注「部分数据」。
 
   - id: unapproved_reports
     name: 未通过审核数
@@ -206,14 +219,19 @@ metrics:
     scope: report.read
     window: none
     params: [period_start, period_end]
+    # 同 approved_reports：只数应报日，保证覆盖恒等式成立。
     formula: >
       COUNT(*) FILTER
       (WHERE status IN ('submitted', 'returned')
-         AND date BETWEEN $period_start AND $period_end)
+         AND date BETWEEN $period_start AND $period_end
+         AND EXISTS (
+           SELECT 1 FROM cal_产线日报与应报日历 AS c
+           WHERE c.date = daily.date AND c.line_id = daily.line_id
+             AND c.required = true))
     group: 覆盖
     order: 30
     rule_id: KN-01.1.3
-    rule_doc: 已提交待审或退回待改计为「未通过审核」，不纳入实绩。
+    rule_doc: 应报日内已提交待审或退回待改计为「未通过审核」（免报日不计入），不纳入实绩。
 
   - id: missing_reports
     name: 未报数

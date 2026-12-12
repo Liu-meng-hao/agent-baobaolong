@@ -54,3 +54,17 @@ def test_monotonic_advance() -> None:
         now = clock.advance(minutes=1)
         assert now == prev + timedelta(minutes=1)
         prev = now
+
+
+def test_build_clock_rejects_invalid_value() -> None:
+    """非法 BUSINESS_NOW 必须 fail-fast，不能静默回落系统时间（违反禁墙钟铁律）。"""
+    import pytest
+
+    with pytest.raises(ValueError, match="BUSINESS_NOW"):
+        build_clock("not-a-date")
+
+
+def test_build_clock_blank_uses_system_seed() -> None:
+    """只有「未配置」（None / 空白串）才用系统时间作种子（本地开发态）。"""
+    assert build_clock(None).now() is not None
+    assert build_clock("   ").now() is not None

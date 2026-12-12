@@ -19,15 +19,21 @@ pytest.importorskip("httpx")
 
 
 @pytest.fixture()
-def client(monkeypatch) -> TestClient:
+def client(monkeypatch, tmp_path) -> TestClient:
     """本层测的是 default 包的身份体系（manager / employee）。
 
     显式钉住 pack：`PACK=wx` 是演示现场的 .env 设置，不该把这一组用例带红。
     需要 wx 包的用例自己再 monkeypatch 覆盖。
+
+    同时钉住 db_path 到临时库：.env 的 DB_PATH 指向演示库 var/agent.db，
+    不隔离的话，写入类用例（OA 待办、日报补报）会污染演示数据，
+    统计类用例又会被演示库里已有的审批记录带偏（approved_reports 8 → 10）。
     """
     from core.config import get_settings
 
-    monkeypatch.setattr(get_settings(), "pack", "default")
+    settings = get_settings()
+    monkeypatch.setattr(settings, "pack", "default")
+    monkeypatch.setattr(settings, "db_path", str(tmp_path / "web_test.db"))
     return TestClient(app)
 
 

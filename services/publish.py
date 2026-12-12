@@ -29,6 +29,7 @@ from core.storage import Storage
 from reports.base import ReportResult
 from reports.period import build_period_report, period_key, window_for
 from semantic.policy import PermissionDenied
+from services.oa_route import require_route
 
 PUBLISH_SCOPE = "report.write"
 READ_SCOPE = "report.read"
@@ -41,6 +42,16 @@ class NotPublished(LookupError):
 def _payload_hash(payload: dict[str, Any]) -> str:
     text = json.dumps(payload, ensure_ascii=False, sort_keys=True, default=str)
     return hashlib.sha256(text.encode("utf-8")).hexdigest()[:32]
+
+
+def _scoped_key(base: str, line: str | None) -> str:
+    """发布业务键必须含统计范围（题面「版本含统计范围」）。
+
+    两线合计沿用周期键本身（`2026-W49`，兼容既有发布记录）；
+    单线追加 `:A` / `:B`。否则单线发布与两线合计共用同一键，
+    A 线一发布就把合计的最新版顶掉——管理者会读到「A 线」而不是合计。
+    """
+    return f"{base}:{line}" if line else base
 
 
 class Publisher:
@@ -63,12 +74,20 @@ class Publisher:
     ) -> dict[str, Any]:
         """生成并冻结一个正式版。返回 {version, created, ...}。"""
         self.policy.require(PUBLISH_SCOPE)
+        # 题面「主管按题给配置签发」：发布动作必须在 OA 流程路由内
+        # （publish / supervisor / weekly|monthly）。无 OA 配置的包不强制。
+        require_route(
+            self.ctx.engine,
+            self.policy,
+            action="publish",
+            object_type="weekly" if kind in ("week", "weekly") else "monthly",
+        )
 
         result = build_period_report(
             self.ctx, kind=kind, period_value=period_value, line=line, detail_limit=0
         )
         window = window_for(self.ctx, kind, period_value)
-        key = period_key(kind, window)
+        key = _scoped_key(period_key(kind, window), line)
         payload = result.to_dict()
         payload_hash = _payload_hash(payload)
 
@@ -134,13 +153,17 @@ class Publisher:
         kind: str,
         period_value: str,
         version: int | None = None,
+        line: str | None = None,
     ) -> ReportResult:
-        """读正式版（不重算）。没有发布过就抛 NotPublished。"""
+        """读正式版（不重算）。没有发布过就抛 NotPublished。
+
+        line 缺省读两线合计；传 "A"/"B" 读该线的正式版（与发布键同口径）。
+        """
         self.policy.require(READ_SCOPE)
         window_kind = "week" if kind in ("week", "weekly") else "month"
         stored_kind = "weekly" if window_kind == "week" else "monthly"
         window = window_for(self.ctx, window_kind, period_value)
-        key = period_key(window_kind, window)
+        key = _scoped_key(period_key(window_kind, window), line)
         if version is None:
             row = self.storage.latest_publication(self.pack, stored_kind, key)
         else:

@@ -81,10 +81,22 @@ class BusinessClock:
 
 
 def build_clock(business_now: str | None) -> BusinessClock:
-    """按配置构造时钟；解析失败时退回系统时间并保留可观测性。"""
-    if business_now:
-        try:
-            return BusinessClock(datetime.fromisoformat(business_now))
-        except ValueError:
-            pass
-    return BusinessClock()
+    """按配置构造时钟。
+
+    配置了但解析失败 → fail-fast 抛 ValueError。业务时点是全系统的时间基准，
+    静默退回 `datetime.now()` 会让「业务时点」变成真实墙钟——而静态检查
+    （test_no_wallclock）只扫字面量，抓不到这种经异常吞掉的回落。
+    配置错了就必须当场暴露，不能用错的时间继续算。
+
+    只有「未配置」（None / 空白串）才用系统时间作种子（本地开发态）。
+    """
+    if business_now is None or not str(business_now).strip():
+        return BusinessClock()
+    try:
+        return BusinessClock(datetime.fromisoformat(business_now))
+    except ValueError as exc:
+        raise ValueError(
+            f"BUSINESS_NOW 配置非法：{business_now!r}"
+            "（需 ISO 格式，如 2026-12-06T23:59:59+08:00）。"
+            "已中止而非回落系统时间——业务时点必须显式、可复现。"
+        ) from exc
