@@ -36,9 +36,14 @@ if hasattr(sys.stdout, "reconfigure"):
 ROOT = Path(__file__).resolve().parent.parent
 OUT_DIR = ROOT / "var" / "viz"
 
-# 架构图里 mermaid 用的节点 id 不能带下划线以外的特殊字符，
-# 这里把子 Agent 名映射成固定 id，避免中文/数字开头导致解析失败。
-_CLASS_NAMES = {"ops_analyst": "OPS", "approval_analyst": "APPR", "profit_analyst": "PROF"}
+# 架构图里 mermaid 用的节点 id 不能带下划线以外的特殊字符。
+# 查不到映射时回退 `name.upper()`（daily_analyst → DAILY_ANALYST），
+# 这样换包改了子 Agent 名也不用回来改这张表。
+_CLASS_NAMES = {
+    "ops_analyst": "OPS",
+    "approval_analyst": "APPR",
+    "profit_analyst": "PROF",
+}
 
 
 def main() -> int:

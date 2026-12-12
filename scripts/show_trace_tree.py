@@ -26,8 +26,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-# 子 Agent 名 —— 这些名字出现在 run 树里，就说明「子 Agent 调用可视化」成立
-SUBAGENTS = {"ops_analyst", "approval_analyst", "profit_analyst", "general-purpose"}
+# 子 Agent 名 —— 这些名字出现在 run 树里，就说明「子 Agent 调用可视化」成立。
+# 从 SUBAGENT_SPECS 派生而不是硬编码：换领域包改了子 Agent 名，
+# 这里会自动跟上；写死的话改一处漏三处，追踪脚本会静默认不出子 Agent。
+try:
+    from graph.agent import SUBAGENT_SPECS
+
+    SUBAGENTS = {spec["name"] for spec in SUBAGENT_SPECS} | {"general-purpose"}
+except Exception:  # noqa: BLE001 - 追踪脚本不该因为导入失败而跑不起来
+    SUBAGENTS = {"general-purpose"}
 
 
 def main() -> int:

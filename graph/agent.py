@@ -110,31 +110,36 @@ SYSTEM_PROMPT = SYSTEM_RULES + "\n\n" + DEFAULT_TOOL_SECTION
 
 SUBAGENT_SPECS = [
     {
-        "name": "ops_analyst",
-        "description": "运营与交付域：订单、出库、工单、质检相关的取数与解释。",
+        "name": "daily_analyst",
+        "description": "产线日报域：补报起草、查询本线日报与审核状态。",
         "prompt": (
-            "你负责运营与交付域。只使用运营类工具取数，"
-            "不要涉及财务金额。回答时说明数据截至时间。"
+            "你负责产线日报。补报只起草、不提交——用户确认后由人提交。"
+            "四量（计划/完工/检验/合格）必须来自用户口述，缺哪项就问，不要自己编。"
+            "只能看本产线：别的产线的数据在你的查询结果里根本不存在，不要回答也不要推测。"
+            "回答时说明该日报的审核状态（草稿/待审核/已通过/已退回）。"
         ),
-        "tools": ["query_metrics", "report_ops_daily", "describe_metric", "list_metrics"],
+        "tools": ["daily_draft_report", "daily_get_report", "daily_list_reports"],
     },
     {
-        "name": "approval_analyst",
-        "description": "审批与时限域：审批分级、超时、待办跟进。",
+        "name": "report_analyst",
+        "description": "周期报表域：生产周报、月报、覆盖情况与 ERP 到期工单。",
         "prompt": (
-            "你负责审批与时限域。分级基准是业务时点而不是系统时间；"
-            "缺办理期限的审批标「时限待核实」，不要推算。"
+            "你负责周报与月报。所有数字只能来自 report_period 或 query_metrics，不要口算。"
+            "四项数量只统计审核通过的日报；缺报与未通过审核要单列，不能并入实绩。"
+            "比率分母为零时说「不适用」，不要说成 0%。"
+            "说明数据截止时间与统计范围（哪条线、哪个周期）。"
         ),
-        "tools": ["query_metrics", "report_approval_daily", "describe_metric"],
+        "tools": ["report_period", "query_metrics", "list_metrics", "describe_metric"],
     },
     {
-        "name": "profit_analyst",
-        "description": "财务与利润域：已结账月的营收、成本、费用、利润与变动归因。",
+        "name": "policy_analyst",
+        "description": "制度域：检索现行制度条款并给出可以核对的出处。",
         "prompt": (
-            "你负责财务域。只统计已结账月份；未结账必须拒绝并说明原因。"
-            "变动必须分解到科目并追溯凭证。"
+            "你负责制度与口径检索。只引用现行版本，已停用版本不作为依据。"
+            "回答末尾必须注明「制度编号 + 版本 + 条款号」，格式 [cite: 文档名#条款]。"
+            "检索不到原文时如实说「未收录该口径」，不要凭理解解释。"
         ),
-        "tools": ["query_metrics", "report_profit_monthly", "describe_metric", "list_closed_periods"],
+        "tools": ["policy_search", "policy_get", "policy_list"],
     },
 ]
 

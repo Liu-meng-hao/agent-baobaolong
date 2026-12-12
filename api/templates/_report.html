@@ -25,6 +25,20 @@
       {% if sec.note %}<div class="fine">{{ sec.note }}</div>{% endif %}
       <div class="stats">
         {% for m in sec.metrics %}
+        {% if m.metric_id == "partial_data" %}
+        {# 这是对整张报表可信度的标注，不是一个取数结果：显示成徽标而不是「0.00 bool」 #}
+        <div class="stat">
+          <div class="n">
+            {% if m.value %}部分数据{% else %}数据完整{% endif %}
+          </div>
+          <div class="l">
+            <span class="badge {% if m.value %}deny{% else %}ok{% endif %}">
+              {{ m.name }}
+            </span>
+          </div>
+          {% if m.note %}<div class="fine">{{ m.note }}</div>{% endif %}
+        </div>
+        {% else %}
         <div class="stat {% if m.status != 'ok' %}miss{% endif %}">
           <div class="n">
             {% if m.value is none %}—{% else %}{{ "{:,.2f}".format(m.value) }}{% endif %}
@@ -35,6 +49,7 @@
           </div>
           {% if m.note %}<div class="fine">{{ m.note }}</div>{% endif %}
         </div>
+        {% endif %}
         {% endfor %}
       </div>
     </div>
