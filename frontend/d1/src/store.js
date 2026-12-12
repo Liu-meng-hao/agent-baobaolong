@@ -45,10 +45,15 @@ export function convNode(n) {
 
 export async function boot() {
   try {
-    const s = await api.session();
+    const b = await api.bootstrap(state.identity);
+    const s = b.session;
     if (s.role === 'guest') { set({ logged: false, role: 'guest', error: null }); return; }
-    set({ logged: true, role: s.role, identity: s.role, label: s.label, scopes: s.scopes || [], error: null });
-    await loadSessions();
+    const nodes = (b.tree.nodes || []).map(convNode);
+    set({
+      logged: true, role: s.role, identity: s.role, label: s.label, scopes: s.scopes || [],
+      sid: b.tree.session_id, nodes, sel: nodes.length ? nodes[nodes.length - 1].id : null,
+      error: null,
+    });
   } catch (e) {
     set({ logged: false, error: '服务不可达:' + e.message });
   }
@@ -108,10 +113,10 @@ export async function loadTab() {
       const p = await api.policyList();
       set({ kn: p.items || [], error: null });
     } else if (tab === 'settings') {
-      const [si, mo, cl, ro, ac] = await Promise.all([
-        api.session(), api.models(), api.clock(), api.roles(), api.agentCfg(),
+      const [si, mo, cl, ro, ac, mc] = await Promise.all([
+        api.session(), api.models(), api.clock(), api.roles(), api.agentCfg(), api.modelCustom(),
       ]);
-      set({ settings: { session: si, models: mo, clock: cl, roles: ro, ac }, error: null });
+      set({ settings: { session: si, models: mo, clock: cl, roles: ro, ac, mc }, error: null });
     }
   } catch (e) {
     set({ error: e.message });
@@ -119,11 +124,20 @@ export async function loadTab() {
 }
 
 export async function send(text) {
-  const r = await api.send({ session_id: state.sid, parent_node_id: state.sel, text });
-  const n = convNode(r.node);
-  n.trace = r.trace;
-  set({ nodes: [...state.nodes, n], sel: n.id });
-  return n;
+  // 乐观渲染:用户消息立即上屏,响应回来后替换为真实节点
+  const tmpId = 'tmp-' + Math.random().toString(36).slice(2, 8);
+  const tmp = { id: tmpId, parent: state.sel, kind: 'fill', title: text.slice(0, 10), time: '--:--', dataTime: '', q: text, html: '', tools: [], refs: [], pending: true };
+  set({ nodes: [...state.nodes, tmp], sel: tmpId });
+  try {
+    const r = await api.send({ session_id: state.sid, parent_node_id: tmp.parent, text });
+    const n = convNode(r.node);
+    n.trace = r.trace;
+    set({ nodes: state.nodes.map((x) => x.id === tmpId ? n : x), sel: n.id });
+    return n;
+  } catch (e) {
+    set({ nodes: state.nodes.filter((x) => x.id !== tmpId), sel: tmp.parent });
+    throw e;
+  }
 }
 
 const S = (seq, t, tool, desc, ms, params, result, deny) => ({ seq, t, tool, desc, ms, params: params || {}, result: result || {}, deny: !!deny });

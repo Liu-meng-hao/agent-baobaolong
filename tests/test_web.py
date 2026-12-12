@@ -39,7 +39,7 @@ def test_health(client):
 
 
 def test_dashboard_renders(client):
-    r = client.get("/")
+    r = client.get("/legacy")
     assert r.status_code == 200
     assert "制造企业经营智能体" in r.text
     assert "报表（" in r.text
@@ -139,7 +139,7 @@ def test_manager_report_ok(client):
 
 def test_employee_dashboard_renders_without_reports(client):
     as_role(client, "employee", "刘洋")
-    r = client.get("/")
+    r = client.get("/legacy")
     assert r.status_code == 200
     assert "无可访问的报表" in r.text
 
@@ -373,7 +373,7 @@ def test_ui_role_employee_shows_actor(client):
         "/ui/role", data={"role": "employee", "actor": "刘洋"}, follow_redirects=False
     )
     assert r.status_code == 303
-    page = client.get("/")
+    page = client.get("/legacy")
     assert "普通员工" in page.text
     assert "· 刘洋" in page.text
 
@@ -385,7 +385,7 @@ def test_ui_role_rejects_unknown_role(client):
     assert r.status_code == 303
     assert "role_error=unknown_role" in r.headers["location"]
     assert client.cookies.get("role") == before
-    assert "身份未切换" in client.get("/?role_error=unknown_role").text
+    assert "身份未切换" in client.get("/legacy?role_error=unknown_role").text
 
 
 def test_ui_role_employee_requires_actor(client):
@@ -404,7 +404,7 @@ def test_ui_role_manager_clears_actor(client):
     client.post("/ui/role", data={"role": "employee", "actor": "刘洋"}, follow_redirects=False)
     client.post("/ui/role", data={"role": "manager", "actor": "刘洋"}, follow_redirects=False)
     assert not client.cookies.get("actor")
-    assert "· 刘洋" not in client.get("/").text
+    assert "· 刘洋" not in client.get("/legacy").text
 
 
 def test_api_role_employee_requires_actor(client):
@@ -509,7 +509,7 @@ def test_wx_daily_form_flow(client, monkeypatch, tmp_path):
     monkeypatch.setattr(settings, "db_path", tmp_path / "wx_web.db")
 
     as_role(client, "line_a")
-    page = client.get("/")
+    page = client.get("/legacy")
     assert "日报补报与审签" in page.text
     assert "补报草稿" in page.text
     assert "审核通过" not in page.text  # 填报员没有审核权限，按钮也不出现

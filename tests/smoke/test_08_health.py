@@ -50,7 +50,9 @@ def test_index_page_renders() -> None:
 
     r = TestClient(app).get("/")
     assert r.status_code == 200
-    assert "制造企业经营智能体" in r.text
+    # 根路由现为正式模块化前端(旧 htmx 界面在 /legacy)
+    assert "src/main.js" in r.text
+    assert "万新电气" in r.text
 
 
 def test_models_endpoint_shape() -> None:

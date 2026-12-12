@@ -59,7 +59,6 @@ def open_session(
 
     # 语义层基线 + 运行时口径覆盖（口径只有一处真相：都在语义层）
     registry = MetricRegistry.from_pack(pack, overrides=proposals.active_overrides())
-
     engine = DataEngine(pack)
     # 源文件只读：补报/审核结论落在写入层，报表读「源视图 + 写入层」的叠加视图。
     # 写入层为空时该调用直接返回 0，不改变任何基线数字。

@@ -42,6 +42,46 @@ templates = Jinja2Templates(directory=str(settings.root / "api" / "templates"))
 
 app = FastAPI(title="Agent Base", version="1.0.0")
 
+
+@app.middleware("http")
+async def _no_store_frontend(request, call_next):
+    """前端模块不缓存:保证改代码后刷新即生效(避免浏览器拿旧 ES module)。"""
+    resp = await call_next(request)
+    if request.url.path.startswith("/d1static") or request.url.path in ("/", "/d1"):
+        resp.headers["Cache-Control"] = "no-store"
+    return resp
+
+
+@app.on_event("startup")
+def _import_source_daily() -> None:
+    """启动时把给定素材日报导入写入层(幂等):前端日报页即刻有全量数据。"""
+    try:
+        from data.overlay import BASE_VIEW
+
+        s = open_session(role_id="supervisor")
+        try:
+            if s.ctx.storage is None or s.ctx.storage.list_daily_reports(limit=1):
+                return
+            cols = ["report_id", "date", "line_id", "planned_qty", "completed_qty",
+                    "inspected_qty", "qualified_qty", "note", "status"]
+            rows = s.engine.query(
+                "SELECT report_id, date, line_id, planned_qty, completed_qty, "
+                f"inspected_qty, qualified_qty, note, status FROM {BASE_VIEW}"
+            )
+            n = 0
+            for r in rows:
+                d = dict(zip(cols, r))
+                if hasattr(d.get("date"), "isoformat"):
+                    d["date"] = d["date"].isoformat()
+                d["created_by"] = "import"
+                s.ctx.storage.save_daily_report(d)
+                n += 1
+            log.info("startup.import.daily", rows=n)
+        finally:
+            s.close()
+    except Exception as exc:  # noqa: BLE001 - 导入失败不挡服务启动
+        log.warning("startup.import.skipped", error=str(exc))
+
 # 静态资源本地化：断网也能跑，不依赖 CDN
 _static_dir = settings.root / "api" / "static"
 if _static_dir.is_dir():
@@ -690,7 +730,7 @@ def api_daily_get(date: str, line: str, session: Session = Depends(current_sessi
 @app.get("/api/daily")
 def api_daily_list(
     status: str = "",
-    limit: int = 20,
+    limit: int = 60,
     session: Session = Depends(current_session),
 ):
     try:
@@ -798,7 +838,7 @@ def ui_role(role: str = Form(...), actor: str = Form("")):
     if code:
         return RedirectResponse(url=f"/?role_error={code}", status_code=303)
 
-    resp = RedirectResponse(url="/", status_code=303)
+    resp = RedirectResponse(url="/legacy", status_code=303)
     resp.set_cookie(ROLE_COOKIE, role, httponly=True, samesite="lax")
     _write_actor_cookie(resp, actor)
     return resp

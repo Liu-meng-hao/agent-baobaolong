@@ -47,6 +47,7 @@ KIND_BY_INTENT = {
     "approve": "oa",
     "publish": "oa",
     "policy": "kn",
+    "help": "sys",
     "denied": "deny",
     "fallback": "sys",
 }
@@ -260,6 +261,8 @@ def _intent(text: str) -> tuple[str, dict[str, Any]]:
         return "versions", params
     if re.search(r"日报|补报情况|审核状态", t):
         return "daily", params
+    if re.search(r"干嘛|能做什么|帮助|你好| capabilities", t):
+        return "help", params
     if re.search(r"制度|口径|怎么算|合格率|完成率|退回|KN-", t):
         return "policy", params
     return "fallback", params
@@ -455,20 +458,28 @@ def send(
             if getattr(policy, "line", None) and line and line != policy.line:
                 raise PermissionDenied("daily.read.other_line", policy.role_id)
             t1 = time.perf_counter()
-            sql = (
-                f"SELECT report_id, date, line_id, planned_qty, completed_qty, inspected_qty, "
-                f"qualified_qty, status FROM {BASE_VIEW} "
-                + ("WHERE line_id = $line " if line else "")
-                + "ORDER BY date DESC LIMIT 8"
-            )
-            rows = session.engine.query(sql, {"line": line} if line else {})
-            step("查日报", "get_daily", "源视图+写入层叠加;行过滤按身份产线",
+            rows = ctx.storage.list_daily_reports(limit=8) if ctx.storage is not None else []
+            if line:
+                rows = [r for r in rows if r.get("line_id") == line]
+            step("查日报", "get_daily", "写入层(启动时已导入给定素材);行过滤按身份产线",
                  (time.perf_counter() - t1) * 1000, {"line": line}, {"count": len(rows)})
             md = "**日报(最近8条)**\n\n| 编号 | 日期 | 线 | 计划 | 完工 | 检验 | 合格 | 状态 |\n|---|---|---|---|---|---|---|---|\n" + "\n".join(
                 f"| {r['report_id']} | {r['date']} | {r['line_id']} | {r['planned_qty']} | {r['completed_qty']} | {r['inspected_qty']} | {r['qualified_qty']} | {r['status']} |"
                 for r in rows
             )
             refs = [r["report_id"] for r in rows[:4]]
+        elif intent == "help":
+            md = ("**我可以做这些**(按当前身份权限):\n\n"
+                  "- 补报:「补报 12 月 2 日的生产情况」→ 补齐四量 → 确认提交\n"
+                  "- 查日报:「本线日报」/「B 线日报」(越权会被拒)\n"
+                  "- 周报/月报:「统一周报 2026-12-02」/「11 月月报」\n"
+                  "- 覆盖:「缺报覆盖」/「哪几天没报」\n"
+                  "- 制度:「计划完成率怎么算」(带条款出处)\n"
+                  "- 审核/签发(主管):「审核 2026-12-03 A 线」/「签发周报」\n"
+                  "- 正式版(管理人员):「正式周报」\n\n"
+                  "每条回答都附调用链与数据时间;数字来自工具,模型不改数。")
+            kind = "sys"
+            step("能力说明", None, "按身份列出可用确定性问法", 0.3, {}, {})
         elif intent == "policy":
             t1 = time.perf_counter()
             ktools = {t.name: t for t in build_knowledge_tools(ctx, policy)}

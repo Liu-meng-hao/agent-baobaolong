@@ -39,6 +39,24 @@ class AppendBody(BaseModel):
 def build_router(current_session) -> APIRouter:
     r = APIRouter()
 
+    @r.get("/api/chat/bootstrap")
+    def bootstrap(identity: str = "", session: Session = Depends(current_session)):
+        """一次往返返回 会话信息+会话列表+当前树,减少首屏串行请求。"""
+        ident = identity or session.policy.role_id
+        items = cs.list_sessions(ident, session)
+        sid = items[0]["session_id"]
+        tree = cs.get_tree(sid)
+        return {
+            "session": {
+                "role": session.policy.role_id, "label": session.policy.label,
+                "scopes": sorted(session.policy.scopes), "pack": session.pack.name,
+                "as_of": session.ctx.as_of, "stat_date": session.ctx.stat_date,
+                "data_time": session.ctx.engine.data_time(),
+            },
+            "sessions": items,
+            "tree": tree,
+        }
+
     @r.get("/api/chat/sessions")
     def sessions(identity: str = "", new: int = 0, session: Session = Depends(current_session)):
         ident = identity or session.policy.role_id
@@ -162,6 +180,39 @@ def build_router(current_session) -> APIRouter:
         resp.delete_cookie("role")
         resp.delete_cookie("actor")
         return resp
+
+    @r.get("/api/model/custom")
+    def model_custom_get(session: Session = Depends(current_session)):
+        from core.llm import _load_override
+
+        ov = _load_override()
+        return {"base_url": ov.get("base_url", ""), "model": ov.get("model", ""),
+                "has_key": bool(ov.get("api_key"))}
+
+    @r.post("/api/model/custom")
+    def model_custom_set(body: dict, session: Session = Depends(current_session)):
+        """开放给所有登录用户自配模型端点(题面允许合法 AI 工具,如实说明)。"""
+        import json
+
+        base_url = (body.get("base_url") or "").strip()
+        model = (body.get("model") or "").strip()
+        api_key = (body.get("api_key") or "").strip()
+        if not base_url or not model:
+            return JSONResponse({"error": "base_url 与 model 必填"}, status_code=400)
+        p = Path(get_settings().root) / "var" / "llm_override.json"
+        p.parent.mkdir(parents=True, exist_ok=True)
+        cur = {}
+        if p.exists():
+            cur = json.loads(p.read_text(encoding="utf-8"))
+        cur.update({"base_url": base_url, "model": model})
+        if api_key:
+            cur["api_key"] = api_key
+        p.write_text(json.dumps(cur, ensure_ascii=False, indent=1), encoding="utf-8")
+        if session.ctx.storage is not None:
+            session.ctx.storage.log_audit("model.custom.changed", actor=session.policy.role_id,
+                                          role=session.policy.role_id, decision="ok",
+                                          detail={"base_url": base_url, "model": model})
+        return {"base_url": base_url, "model": model, "has_key": bool(cur.get("api_key"))}
 
     @r.get("/api/roles")
     def roles(session: Session = Depends(current_session)):

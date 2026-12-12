@@ -1,5 +1,5 @@
 /* 入口:路由 + shell 渲染 + 订阅状态。无 mock,全真数据。 */
-import { state, set, subscribe, boot, loadTab, tabsFor, TABNAME, IDS, switchIdentity, logout } from './store.js';
+import { state, set, subscribe, boot, loadTab, tabsFor, TABNAME, IDS, switchIdentity, logout, login } from './store.js';
 import { $, toast } from './ui.js';
 import { chatView, bindChat, graphView, bindGraph, traceView, bindTrace, fit } from './views/chat.js';
 import { dailyView, reportView, oaView, knView, bindData } from './views/data.js';
@@ -60,4 +60,12 @@ document.addEventListener('click', (e) => {
   const pop = document.querySelector('.pathpop');
   if (pop && !pop.contains(e.target) && e.target.id !== 'pell') pop.remove();
 });
-boot();
+/* 演示/录屏快捷入口:#as=<身份> 自动登录(等价于登录页选身份点进入) */
+const m = location.hash.match(/as=([a-z_]+)/);
+const mt = location.hash.match(/tab=([a-z]+)/);
+if (m && IDS.some((i) => i.id === m[1])) {
+  boot().then(() => { if (!state.logged) return login(m[1], '', ''); })
+    .then(() => { if (mt && tabsFor().includes(mt[1])) set({ tab: mt[1], loadedKey: null }); });
+} else {
+  boot();
+}

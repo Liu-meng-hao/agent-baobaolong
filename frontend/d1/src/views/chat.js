@@ -19,6 +19,9 @@ export function chatView() {
       ${n.confirm ? `<div class="row"><button class="pill" data-cf="${n.confirm}" data-n="${n.id}">确认${n.confirm === 'submit_daily' ? '提交' : n.confirm === 'approve' ? '审核通过' : '签发'}</button><button class="ghost" data-cancel="1">取消</button></div>` : ''}
     </div></div>`;
   }
+  if (path.length && path[path.length - 1].pending) {
+    h += `<div class="msg a"><div class="avatar">⚙</div><div class="ac"><div class="t">思考中…</div><div class="meta">正在按当前身份取数/检索,数字来自工具返回</div></div></div>`;
+  }
   h += `</div><div class="inputbar"><div class="anchor">⚓ 锚定:${esc(path.length ? path[path.length - 1].title : '无')}</div><input id="cin" placeholder="接着这个节点追问…(回车发送)"><button class="pill" id="csend">发送</button></div></div>`;
   return h;
 }
