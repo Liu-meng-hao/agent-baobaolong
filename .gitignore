@@ -7,6 +7,9 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 
+# DuckDB 扩展缓存：若把 HOME/TMP 指向工作区，LOAD 扩展时会建在这里
+.duckdb/
+
 # pip / pytest 在工作区留下的临时目录
 # 成因：搭建环境时把 TMP 指向了工作区（避免系统临时目录权限问题），
 # 而 pip 被中断时不会清理自己建的临时目录。用 `.gitignore` 兜住，避免误提交。

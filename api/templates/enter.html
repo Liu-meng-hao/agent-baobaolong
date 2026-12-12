@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block head %}
+<style>
+  .enter { flex: 1; display: flex; align-items: center; justify-content: center; padding: 24px; overflow-y: auto; }
+  .enter-card {
+    width: 100%; max-width: 520px; background: var(--band); border-radius: 16px;
+    box-shadow: var(--shp); padding: 26px 28px;
+  }
+  .enter-card .logo { font-size: 15px; margin-bottom: 4px; }
+  .enter-card h1 { font-size: 20px; font-weight: 600; margin: 14px 0 4px; }
+  .enter-card .lead { font-size: 13px; color: var(--ink2); }
+  .rolegrid { margin-top: 14px; }
+  .rolecard {
+    display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--line);
+    border-radius: 10px; padding: 10px 14px; cursor: pointer; margin-top: 8px;
+  }
+  .rolecard:hover { border-color: var(--ink3); }
+  .rolecard:has(input:checked) { border-color: var(--brand); background: var(--brand-soft); }
+  .rolecard input { margin-top: 4px; accent-color: var(--brand); }
+  .rolecard .rl { display: block; font-size: 14px; font-weight: 600; }
+  .rolecard .rh { display: block; font-size: 12px; color: var(--ink2); }
+  .rolecard .badge { margin-left: 8px; vertical-align: 1px; }
+  .enter-card .actinput { width: 100%; margin-top: 12px; }
+  .enter-card .pill { width: 100%; justify-content: center; margin-top: 16px; padding: 10px 16px; font-size: 13px; }
+</style>
+{% endblock %}
+
+{% block body %}
+{% set any_active = roles | selectattr("active") | list | length > 0 %}
+<div class="enter">
+  <div class="enter-card">
+    <div class="logo"><span class="mark">⚙</span>{{ info.pack_display or "制造企业经营智能体" }}</div>
+    <div class="meta">
+      业务时点 {{ info.as_of[:16] }} · 数据截至 {{ info.data_time or "—" }} · 数据版本 {{ info.data_version }}
+    </div>
+
+    <h1>{% if any_active %}切换身份{% else %}选择身份进入{% endif %}</h1>
+    <div class="lead">
+      身份决定能看到哪些数据、能做哪些动作。换身份后对话上下文与待确认清空，
+      权限由服务端判定，页面与接口共用同一套规则。
+    </div>
+
+    {% if role_error %}
+    <div class="notice warn">{{ role_error }}</div>
+    {% endif %}
+
+    <form method="post" action="/ui/role">
+      <input type="hidden" name="next" value="{{ next_url }}" />
+      <div class="rolegrid">
+        {% for r in roles %}
+        <label class="rolecard">
+          <input type="radio" name="role" value="{{ r.id }}"
+                 {% if r.active or (not any_active and loop.first) %}checked{% endif %} required />
+          <span style="flex: 1">
+            <span class="rl">{{ r.label }}{% if r.active %}<span class="badge ok">上次选择</span>{% endif %}</span>
+            <span class="rh">{{ r.hint }}</span>
+          </span>
+        </label>
+        {% endfor %}
+      </div>
+
+      {% if show_actor %}
+      <input class="actinput" name="actor" value="{{ actor }}"
+             placeholder="姓名（需要署名的身份必填，如 刘洋）" />
+      {% endif %}
+
+      <button class="pill" type="submit">进入</button>
+    </form>
+
+    <div class="fine">
+      未选择身份时接口按零权限处理；进入后可随时在顶栏切换身份。
+    </div>
+  </div>
+</div>
+{% endblock %}

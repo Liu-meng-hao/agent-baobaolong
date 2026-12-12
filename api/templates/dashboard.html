@@ -2,126 +2,98 @@
 {% block body %}
 {% include "_header.html" %}
 
-<main class="grid">
+<main class="main">
   {% if role_error %}
-  <div class="notice notice-warn">
+  <div class="notice warn" style="max-width: 1180px; margin: 0 auto 12px">
     <strong>身份未切换：</strong>{{ role_error }}
   </div>
   {% endif %}
 
-  <!-- ============ 报表区 ============ -->
-  <section class="card">
-    <h2>报表（{{ reports|length }} 张）</h2>
-
-    {% if reports %}
-    <div class="tabs">
-      {% for r in reports %}
-      <button hx-get="/ui/report/{{ r.kind }}"
-              hx-target="#report-panel" hx-swap="innerHTML"
-              hx-indicator="#report-loading">
-        {{ r.label }}
-      </button>
-      {% endfor %}
-      <span id="report-loading" class="htmx-indicator muted small">生成中…</span>
-    </div>
-    <div id="report-panel">
-      <p class="muted small">选择上方报表查看。每张报表都附带口径依据与数据截至时间。</p>
-    </div>
-    {% else %}
-    <div class="notice notice-warn">
-      当前角色 <code>{{ info.label }}</code> 无可访问的报表。
-      运营、审批、利润三张报表分别需要 <code>ops.read</code> /
-      <code>approval.read</code> / <code>profit.read</code> 权限。
-    </div>
-    {% endif %}
-  </section>
-
-  <!-- ============ 日报区（补报 / 审签） ============ -->
-  <section class="card">
-    <h2>日报补报与审签</h2>
-    {% if can_daily_read %}
-      {% include "_daily.html" %}
-    {% else %}
-    <div class="notice notice-warn">
-      当前角色 <code>{{ info.label }}</code> 无权访问日报（需要 <code>daily.read</code>）。
-      填报员可补报/提交本线日报，主管可审核/退回。
-    </div>
-    {% endif %}
-  </section>
-
-  <div class="grid grid-2">
-    <!-- ============ 提问区 ============ -->
-    <section class="card">
-      <h2>自然语言追问</h2>
-      <form hx-post="/ui/ask" hx-target="#answer-panel" hx-swap="innerHTML"
-            hx-indicator="#ask-loading">
-        <textarea name="question" rows="2"
-          placeholder="例：昨天的发货情况    ·    8月利润为什么比7月少    ·    我有什么待办"></textarea>
-        <div class="row" style="margin-top: 10px">
-          <button class="primary" type="submit">提问</button>
-          <span id="ask-loading" class="htmx-indicator muted small">推理中，可能需要十几秒…</span>
-        </div>
-      </form>
-      <div class="row small muted" style="margin-top: 8px">
-        <span>快车道命中时零模型调用（秒级）；追问与归因交给 Agent（十秒级）。</span>
-      </div>
-      <div id="answer-panel" style="margin-top: 12px"></div>
-    </section>
-
-    <!-- ============ 待办区 ============ -->
-    <section class="card">
-      <h2>OA 跟进待办</h2>
-      {% if can_write %}
-      <form hx-post="/ui/todo/draft" hx-target="#todo-panel" hx-swap="innerHTML">
-        <div class="row">
-          <input name="title" placeholder="待办标题" style="flex:1; min-width: 160px" required />
-          <input name="owner" placeholder="负责人" style="width: 110px" required />
-        </div>
-        <div class="row" style="margin-top: 8px">
-          <input name="due_at" placeholder="期限 2026-09-18T18:00:00+08:00"
-                 style="flex:1; min-width: 200px" required />
-          <input name="related_no" placeholder="关联单号" style="width: 150px" />
-        </div>
-        <textarea name="requirement" rows="2" placeholder="处理要求：要对方做什么、交付什么"
-                  style="margin-top: 8px" required></textarea>
-        <div class="row" style="margin-top: 10px">
-          <button class="primary" type="submit">起草（不会立即写入）</button>
-          <span class="muted small">起草后必须点「确认创建」才写入</span>
-        </div>
-      </form>
-      {% else %}
-      <div class="notice">
-        当前角色无权创建待办（需要 <code>oa.write</code>）。
-        普通员工可以查看自己的待办，但不能写入。
-      </div>
-      {% endif %}
-      <div id="todo-panel" style="margin-top: 12px"></div>
-    </section>
-  </div>
-
-  <!-- ============ 能力边界说明 ============ -->
-  <section class="card">
-    <h2>当前角色的能力边界</h2>
-    <div class="row small">
-      {% for s in info.scopes %}
-      <span class="tag tag-ok">{{ s }}</span>
-      {% else %}
-      <span class="tag">（无数据权限）</span>
-      {% endfor %}
-    </div>
-    <p class="muted small" style="margin-top: 10px">
-      页面、接口、智能体共用同一套权限判定：这里看不到的报表，
-      直接调 <code>/api/report</code> 同样会被拒绝。
-      换角色后整个页面会重建，不会出现「隐藏了按钮但数据仍可取」的情况。
-    </p>
-    <details style="margin-top: 8px">
-      <summary>接口自检</summary>
-      <p class="small muted">
-        <a href="/api/session" target="_blank">/api/session</a> ·
-        <a href="/api/reports" target="_blank">/api/reports</a> ·
-        <a href="/health" target="_blank">/health</a>
-      </p>
-    </details>
-  </section>
+  {% if tab == "chat" %}
+    {% include "_chat.html" %}
+  {% elif tab == "daily" %}
+    <div class="page">{% include "_daily.html" %}</div>
+  {% elif tab == "report" %}
+    {% include "_report_center.html" %}
+  {% elif tab == "oa" %}
+    {% include "_oa.html" %}
+  {% elif tab == "kn" %}
+    {% include "_kn.html" %}
+  {% endif %}
 </main>
+
+<script>
+  // 追问的即时反馈：问题先落到消息区、输入框立刻清空，回答到了再追加。
+  // 之前是「等回答返回才一起渲染问题」，推理十几秒里输入框还留着原文，看着像没发出去。
+  (function () {
+    var chatHistory = [];      // 已完成的轮次，随每次提问回传（仅用于理解指代）
+    var pendingQuestion = '';  // 本轮问题，回答落地后与回答一起入历史
+
+    function pushQuestion(text) {
+      var msgs = document.getElementById('msgs');
+      if (!msgs || !text) { return; }
+
+      var asked = document.createElement('div');
+      asked.className = 'msg q';
+      var bubble = document.createElement('div');
+      bubble.className = 'qb';
+      bubble.textContent = text;   // 用 textContent：问题里带 <script> 也不会被当 HTML
+      asked.appendChild(bubble);
+      msgs.appendChild(asked);
+
+      var pending = document.createElement('div');
+      pending.className = 'msg a';
+      pending.id = 'ask-pending';
+      pending.innerHTML = '<div class="avatar">⚙</div><div class="ac">'
+        + '<div class="t">推理中…</div>'
+        + '<div class="meta">命中快车道时秒级返回；追问与归因走 Agent，稍等</div></div>';
+      msgs.appendChild(pending);
+
+      msgs.scrollTop = msgs.scrollHeight;
+    }
+
+    function isAsk(el) {
+      return !!(el && el.getAttribute && el.getAttribute('hx-post') === '/ui/ask');
+    }
+
+    document.body.addEventListener('htmx:beforeRequest', function (e) {
+      var el = e.detail.elt;
+      if (!isAsk(el)) { return; }
+      var input = el.querySelector ? el.querySelector('input[name="question"]') : null;
+      var question = input ? input.value.trim() : (el.getAttribute('data-q') || '');
+      // 参数在此前已经收集完毕，这里清空不影响本次请求
+      if (input) { input.value = ''; }
+      pendingQuestion = question;
+      pushQuestion(question);
+    });
+
+    // 多轮上下文：把此前轮次一并提交，Agent 才知道「那 B 线呢」「为什么」指的是什么。
+    // 历史只用于理解指代，数字仍要求重新取数（后端提示词已约束），
+    // 且后端会按角色白名单与长度上限再清洗一遍。
+    document.body.addEventListener('htmx:configRequest', function (e) {
+      if (!isAsk(e.detail.elt)) { return; }
+      e.detail.parameters['history'] = JSON.stringify(chatHistory.slice(-8));
+    });
+
+    document.body.addEventListener('htmx:afterRequest', function () {
+      var pending = document.getElementById('ask-pending');
+      if (pending) { pending.remove(); }
+    });
+
+    // 回答是追加的：追加后滚到底，并把这一轮记进历史
+    document.body.addEventListener('htmx:afterSwap', function (e) {
+      var msgs = document.getElementById('msgs');
+      if (!msgs) { return; }
+      msgs.scrollTop = msgs.scrollHeight;
+      // 目标不是消息区（如日报/报表表单）时不记历史
+      if (e.detail.target && e.detail.target.id !== 'msgs') { return; }
+      var last = msgs.lastElementChild;
+      if (!pendingQuestion || !last || !last.classList.contains('a')) { return; }
+      var text = (last.textContent || '').trim().slice(0, 800);
+      chatHistory.push({ role: 'user', content: pendingQuestion });
+      if (text) { chatHistory.push({ role: 'assistant', content: text }); }
+      pendingQuestion = '';
+    });
+  })();
+</script>
 {% endblock %}

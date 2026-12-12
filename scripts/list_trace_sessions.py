@@ -18,7 +18,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-SUBAGENTS = {"ops_analyst", "approval_analyst", "profit_analyst", "general-purpose"}
+# 子 Agent 名从 SUBAGENT_SPECS 派生（理由见 show_trace_tree.py）
+try:
+    from graph.agent import SUBAGENT_SPECS
+
+    SUBAGENTS = {spec["name"] for spec in SUBAGENT_SPECS} | {"general-purpose"}
+except Exception:  # noqa: BLE001
+    SUBAGENTS = {"general-purpose"}
 
 
 def main() -> int:

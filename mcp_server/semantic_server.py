@@ -56,6 +56,24 @@ def build_server(role_id: str = "manager", actor: str | None = None) -> FastMCP:
             return f"越权：当前服务端身份 {policy.role_id} 无权访问 {scope}"
         return None
 
+    def _provides(scope: str) -> bool:
+        """本领域包是否提供这类能力。
+
+        判据是「包里有没有任何角色被声明过该 scope」，而不是当前角色有没有：
+        当前角色没有是**越权**（工具应存在并拒绝），包里谁都没有则是**本包没这能力**
+        （工具不该出现）。混为一谈会让 wx 包下的 ops_daily_report 返回「越权」，
+        把「万新没有运营日报」说成「你没权限看」——与 pack.yaml 的注释同一条教训。
+        """
+        return any(scope in r.scopes for r in getattr(ctx.pack, "roles", []))
+
+    registered: list[str] = []
+
+    def _register(fn, scope: str) -> None:
+        """按包能力注册工具：包里没有任何角色被声明过该 scope，就不暴露它。"""
+        if _provides(scope):
+            mcp.tool()(fn)
+            registered.append(fn.__name__)
+
     @mcp.tool()
     def list_metrics() -> str:
         """列出当前身份可用的指标（id、中文名、单位、权限域）。"""
@@ -126,7 +144,6 @@ def build_server(role_id: str = "manager", actor: str | None = None) -> FastMCP:
             ensure_ascii=False,
         )
 
-    @mcp.tool()
     def ops_daily_report(date: str | None = None, detail_limit: int = 0) -> str:
         """企业运营日报：计划发货 / 已发货 / 当完工过检 / 当前可发货 / 待核实。"""
         from reports.ops_daily import build_ops_daily
@@ -137,7 +154,8 @@ def build_server(role_id: str = "manager", actor: str | None = None) -> FastMCP:
         rep = build_ops_daily(ctx, stat_date=date, detail_limit=detail_limit)
         return json.dumps(rep.to_dict(), ensure_ascii=False)
 
-    @mcp.tool()
+    _register(ops_daily_report, "ops.read")
+
     def approval_daily_report(date: str | None = None, detail_limit: int = 0) -> str:
         """企业审批监控日报：当日新增/完成、待审批、即将超时、已超时、时限待核实。"""
         from reports.approval_daily import build_approval_daily
@@ -148,7 +166,8 @@ def build_server(role_id: str = "manager", actor: str | None = None) -> FastMCP:
         rep = build_approval_daily(ctx, stat_date=date, detail_limit=detail_limit)
         return json.dumps(rep.to_dict(), ensure_ascii=False)
 
-    @mcp.tool()
+    _register(approval_daily_report, "approval.read")
+
     def profit_monthly_report(period: str | None = None) -> str:
         """企业利润月报：最近已结账月的营收/成本/费用/利润，含科目级变动归因。
 
@@ -165,12 +184,48 @@ def build_server(role_id: str = "manager", actor: str | None = None) -> FastMCP:
             return json.dumps({"error": str(exc), "kind": "unclosed_period"}, ensure_ascii=False)
         return json.dumps(rep.to_dict(), ensure_ascii=False)
 
+    _register(profit_monthly_report, "profit.read")
+
+    def period_report(
+        kind: str,
+        period_value: str,
+        line: str | None = None,
+        detail_limit: int = 0,
+    ) -> str:
+        """周期报表（周报 / 月报）：MES 实绩 + ERP 到期工单 + 覆盖情况。
+
+        kind = "week"  周报，period_value 为周内任意一天 YYYY-MM-DD（自动归到该周周一）
+             = "month" 月报，period_value 为 YYYY-MM
+        line 缺省为两线合计，"A"/"B" 为单线。
+        主管看实时数；管理者读正式版（未发布则明确提示「待主管发布」，不回落实时数）。
+        报表数字一律来自本工具返回，不得自行推算。
+        """
+        from services.publish import NotPublished, Publisher
+
+        err = _guard("report.read")
+        if err:
+            return json.dumps({"error": err}, ensure_ascii=False)
+        try:
+            rep = Publisher(ctx).view(
+                kind=kind, period_value=period_value, line=line, detail_limit=detail_limit
+            )
+        except NotPublished as exc:
+            return json.dumps({"error": str(exc), "kind": "not_published"}, ensure_ascii=False)
+        except Exception as exc:  # noqa: BLE001 - 指标未定义/越权/窗口错配都返回可读 error
+            return json.dumps(
+                {"error": str(exc), "kind": type(exc).__name__}, ensure_ascii=False
+            )
+        return json.dumps(rep.to_dict(), ensure_ascii=False)
+
+    _register(period_report, "report.read")
+
     @mcp.tool()
     def session_info() -> str:
         """当前服务端的身份、业务时点与数据版本（用于核对口径）。"""
         return json.dumps(describe_session(session), ensure_ascii=False)
 
-    log.info("mcp.server.built", role=policy.role_id, tools=7)
+    # 4 个通用工具（指标目录 / 描述 / 取数 / 会话），其余按包能力裁剪
+    log.info("mcp.server.built", role=policy.role_id, tools=4 + len(registered))
     return mcp
 
 

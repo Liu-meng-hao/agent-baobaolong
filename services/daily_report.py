@@ -35,6 +35,7 @@ from core.clock import BusinessClock
 from core.logging import get_logger
 from core.storage import Storage
 from semantic.policy import PermissionDenied, RoleContext
+from services.oa_route import require_route
 
 log = get_logger("services.daily_report")
 
@@ -311,6 +312,9 @@ class DailyReportWriter:
     def submit(self, *, date: str, line_id: str = "") -> DailyReceipt:
         """草稿 / 已退回 → 待审核。重复提交幂等（不报错、不改时间戳）。"""
         self.policy.require(WRITE_SCOPE)
+        # OA 流程路由：提交/重提日报须在配置内（submit|resubmit / filler / daily）。
+        # submit 与 resubmit 对填报员族均授权、权限等价，此处统一按 submit 校验。
+        require_route(self.engine, self.policy, action="submit", object_type="daily")
         day = self._own_date(date, line_id)
         line = self._own_line(line_id)
 
@@ -345,6 +349,8 @@ class DailyReportWriter:
     def approve(self, *, date: str, line_id: str = "") -> DailyReceipt:
         """待审核 → 已通过（锁定，进入实绩）。重复审核幂等。"""
         self.policy.require(AUDIT_SCOPE)
+        # OA 流程路由：审核日报须在配置内（approve / supervisor / daily）。
+        require_route(self.engine, self.policy, action="approve", object_type="daily")
         day = _parse_date(date)
         line = _check_line_value(line_id)
 
@@ -390,6 +396,8 @@ class DailyReportWriter:
     def return_back(self, *, date: str, reason: str, line_id: str = "") -> DailyReceipt:
         """待审核 → 已退回（必须写理由）。退回后沿用原 report_id。"""
         self.policy.require(AUDIT_SCOPE)
+        # OA 流程路由：退回日报须在配置内（return / supervisor / daily）。
+        require_route(self.engine, self.policy, action="return", object_type="daily")
         day = _parse_date(date)
         line = _check_line_value(line_id)
         reason = (reason or "").strip()

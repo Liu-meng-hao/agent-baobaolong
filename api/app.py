@@ -14,12 +14,13 @@
 from __future__ import annotations
 
 import html
+import json
 import re
 from collections.abc import Iterator
 from importlib.metadata import PackageNotFoundError
 from importlib.metadata import version as pkg_version
 from typing import Any
-from urllib.parse import quote, unquote
+from urllib.parse import quote, unquote, urlencode
 
 from fastapi import Depends, FastAPI, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
@@ -522,6 +523,40 @@ def allowed_reports(policy) -> list[dict[str, str]]:
 class AskBody(BaseModel):
     question: str
     with_agent: bool = True
+    history: list[dict[str, Any]] = []
+
+
+MAX_HISTORY_TURNS = 8
+MAX_HISTORY_CHARS = 800
+
+
+def _clean_history(raw: Any) -> list[dict[str, str]]:
+    """清洗对话历史：只留 user/assistant、限条数与长度、非字符串一律丢弃。
+
+    历史来自客户端，**不可信**：它只用来让 Agent 理解「那 B 线呢」这类指代，
+    绝不作为数字依据（提示词要求重新取数）。这里做长度与角色白名单，
+    避免有人塞超长内容把上下文撑爆，或用 system 角色改写规则。
+    """
+    if isinstance(raw, str):
+        try:
+            raw = json.loads(raw or "[]")
+        except (ValueError, TypeError):
+            return []
+    if not isinstance(raw, list):
+        return []
+
+    turns: list[dict[str, str]] = []
+    for item in raw[-MAX_HISTORY_TURNS:]:
+        if not isinstance(item, dict):
+            continue
+        role = item.get("role")
+        content = item.get("content")
+        if role not in ("user", "assistant") or not isinstance(content, str):
+            continue
+        text = content.strip()[:MAX_HISTORY_CHARS]
+        if text:
+            turns.append({"role": role, "content": text})
+    return turns
 
 
 @app.post("/api/ask")
@@ -529,7 +564,11 @@ def api_ask(body: AskBody, session: Session = Depends(current_session)) -> dict[
     # user_id 必须传：不传则记忆注入与记忆类工具全部失效（写了等于没写）。
     # 身份即用户：声明了 needs_actor 的角色用姓名，否则退到 role_id。
     ans = answer_question(
-        session, body.question, with_agent=body.with_agent, user_id=_actor_of(session)
+        session,
+        body.question,
+        with_agent=body.with_agent,
+        user_id=_actor_of(session),
+        history=_clean_history(body.history),
     )
     payload = {
         "question": ans.question,
@@ -766,6 +805,15 @@ def api_daily_revise(body: DailyReviseBody, session: Session = Depends(current_s
 # ---------- 页面 ----------
 
 
+TAB_LABELS = {
+    "chat": "对话",
+    "daily": "日报",
+    "report": "报表中心",
+    "oa": "办理记录",
+    "kn": "制度",
+}
+
+
 @app.get("/", response_class=HTMLResponse)
 def page_product() -> HTMLResponse:
     """正式产品前端:frontend/web(完整业务工作台,全真数据)。旧版 d1 保留在 /d1。"""
@@ -780,12 +828,44 @@ def page_dashboard(request: Request, session: Session = Depends(current_session)
     return templates.TemplateResponse(
         request=request,
         name="dashboard.html",
-        context=_page_context(session, request),
+        context=_page_context(
+            session, request, tab=tab, period=period, period_value=date
+        ),
     )
 
 
+@app.get("/enter", response_class=HTMLResponse)
+def page_enter(request: Request, session: Session = Depends(current_session)):
+    """身份选择页。已选身份时也允许进来重新选（演示时频繁切换）。"""
+    return templates.TemplateResponse(
+        request=request,
+        name="enter.html",
+        context=_page_context(session, request) | {"next_url": _next_url(request)},
+    )
+
+
+def _next_url(request: Request) -> str:
+    """选择身份后回到原来的页签，只认 tab/period/date 三个参数。
+
+    不直接回显整段 query：`role_error` 之类的提示参数带着走会让人以为又错了，
+    也让「登录后跳转」的入口可以塞任意参数。
+    """
+    keep = {
+        k: v
+        for k, v in request.query_params.items()
+        if k in ("tab", "period", "date") and v
+    }
+    return "/" + (f"?{urlencode(keep)}" if keep else "")
+
+
 def _page_context(
-    session: Session, request: Request, *, as_of: str | None = None
+    session: Session,
+    request: Request,
+    *,
+    as_of: str | None = None,
+    tab: str = "chat",
+    period: str = "week",
+    period_value: str | None = None,
 ) -> dict[str, Any]:
     """页面上下文。
 
@@ -795,29 +875,325 @@ def _page_context(
     info = _session_info(session)
     if as_of:
         info["as_of"] = as_of
+
+    can = session.policy.can
+    reports = allowed_reports(session.policy)
+    kn_docs = _knowledge_docs(session)
+    can_daily_read = can("daily.read")
+
+    tabs = _tabs_for(session, reports, kn_docs)
+    if tab not in {t["key"] for t in tabs}:
+        tab = tabs[0]["key"]
+
     daily_rows: list[dict[str, Any]] = []
-    if session.policy.can("daily.read") and session.ctx.storage is not None:
+    if can_daily_read and session.ctx.storage is not None:
         # 填报员只看本线（policy.line），主管看两线
         daily_rows = session.ctx.storage.list_daily_reports(
             line_id=session.policy.line, limit=10
         )
+
+    period = "month" if period == "month" else "week"
+    stat_date = session.ctx.stat_date or info["as_of"][:10]
+    period_value = (period_value or "").strip() or (
+        stat_date if period == "week" else _previous_month(stat_date)
+    )
+
+    report: dict[str, Any] | None = None
+    report_error = ""
+    versions: list[dict[str, Any]] = []
+    if tab == "report":
+        report, report_error = _report_for(session, period, period_value)
+        versions = _versions(session, "weekly" if period == "week" else "monthly")
+
     return {
         "info": info,
+        "tab": tab,
+        "tabs": tabs,
         "actor": str(session.policy.row_params.get("actor") or ""),
         "role_error": _ROLE_ERRORS.get(request.query_params.get("role_error", ""), ""),
-        "reports": allowed_reports(session.policy),
-        "roles": [(r.id, r.label) for r in session.pack.roles],
+        "reports": reports,
+        "roles": [
+            {
+                "id": r.id,
+                "label": r.label,
+                "needs_actor": r.needs_actor,
+                "hint": _role_hint(r),
+                "active": r.id == info["role"],
+            }
+            for r in session.pack.roles
+        ],
+        "show_actor": any(r.needs_actor for r in session.pack.roles),
+        # 绑定产线的身份不许在表单里自选线，页面直接锁成本线
+        "my_line": session.policy.line,
         "models": get_registry().list_models(),
         "primary_model": get_registry().resolve("primary"),
-        "can_write": session.policy.can("oa.write"),
-        "can_daily_read": session.policy.can("daily.read"),
-        "can_daily_write": session.policy.can("daily.write"),
-        "can_daily_audit": session.policy.can("daily.audit"),
+        "scope_hint": _scope_hint(session),
+        "can_write": can("oa.write"),
+        "can_daily_read": can_daily_read,
+        "can_daily_write": can("daily.write"),
+        "can_daily_audit": can("daily.audit"),
         # 签发正式版要 report.write（主管）；管理人员只有 report.read，页面上不出现按钮
-        "can_publish": session.policy.can("report.write"),
+        "can_publish": can("report.write"),
         "daily_rows": daily_rows,
+        "pending_rows": _daily_pending(session) if can_daily_read else [],
         "daily_message": "",
+        "period": period,
+        "period_value": period_value,
+        "report": report,
+        "report_error": report_error,
+        "versions": versions,
+        "oa_rows": _oa_rows(session) if tab == "oa" else [],
+        "todo_rows": _todo_rows(session) if can("oa.write") else [],
+        "kn_docs": kn_docs,
     }
+
+
+def _role_hint(spec: Any) -> str:
+    """身份能看什么。由包里声明的 scopes 推导，不写死角色名。"""
+    scopes = set(spec.scopes or [])
+    parts: list[str] = []
+    if spec.line:
+        parts.append(f"{spec.line} 线日报与补报")
+    elif "daily.read" in scopes:
+        parts.append("两线日报")
+    if "daily.audit" in scopes:
+        parts.append("审核/退回")
+    if "report.write" in scopes:
+        parts.append("签发正式版")
+    elif "report.read" in scopes:
+        parts.append("正式报表")
+    if "policy.read.lead" in scopes:
+        parts.append("主管专用制度")
+    elif "policy.read" in scopes:
+        parts.append("公开制度")
+    if "oa.write" in scopes:
+        parts.append("待办写入")
+    elif "todo.read.self" in scopes:
+        parts.append("本人待办")
+    return " · ".join(parts) or "仅公开信息"
+
+
+def _tabs_for(
+    session: Session, reports: list[dict[str, str]], kn_docs: list[dict[str, Any]]
+) -> list[dict[str, str]]:
+    """可见页签。
+
+    与 mockup 的四身份页签一致，但按**权限**而不是角色名推导：
+    filler=对话/日报/制度、主管=对话/日报/报表/办理/制度、管理=对话/报表/制度。
+    """
+    can = session.policy.can
+    keys = ["chat"]
+    if can("daily.read"):
+        keys.append("daily")
+    if reports:
+        keys.append("report")
+    if can("oa.write") or can("daily.audit") or can("report.write"):
+        keys.append("oa")
+    if kn_docs:
+        keys.append("kn")
+    return [{"key": k, "label": TAB_LABELS[k]} for k in keys]
+
+
+def _scope_hint(session: Session) -> str:
+    """页头那行「当前身份 · 能看什么」，与 KN-03 §3.1 的角色边界对应。"""
+    policy = session.policy
+    if policy.line:
+        return f"{policy.line} 线 · 仅本线日报、退回意见与公开制度"
+    if policy.can("daily.audit"):
+        return "两线 · 审核/退回/预览/签发与主管专用制度"
+    if policy.can("report.read"):
+        return "正式报表 · 已发布周报/月报与公开制度"
+    return "仅本人待办与公开信息"
+
+
+def _previous_month(stat_date: str) -> str:
+    """月报默认取上一自然月：未过完的月份拿来说「月报」只会得到部分数据。"""
+    from datetime import date as _date
+    from datetime import timedelta
+
+    try:
+        anchor = _date.fromisoformat(stat_date[:10])
+    except ValueError:
+        return stat_date[:7]
+    return (anchor.replace(day=1) - timedelta(days=1)).strftime("%Y-%m")
+
+
+def _report_for(
+    session: Session, period: str, period_value: str
+) -> tuple[dict[str, Any] | None, str]:
+    """报表页签的数据。越权/未发布/参数错都落成一句可读提示，不抛 500。"""
+    from services.publish import NotPublished
+
+    kind = "week" if period == "week" else "month"
+    try:
+        data = build_report(
+            session,
+            kind,
+            date=period_value if kind == "week" else None,
+            period=period_value if kind == "month" else None,
+            detail_limit=8,
+        )
+    except PermissionDenied as exc:
+        _audit_denied(session, exc, "report.tab")
+        return None, f"当前角色无权查看该报表：{exc}"
+    except NotPublished as exc:
+        return None, f"暂无正式版：{exc}"
+    except ValueError as exc:
+        return None, _friendly_error(exc)
+    return data, ""
+
+
+def _versions(session: Session, kind: str) -> list[dict[str, Any]]:
+    """正式版本库。拿不到就空列表——版本库读不到不该拖垮整页。"""
+    from services.publish import Publisher
+
+    try:
+        return Publisher(session.ctx).publications(kind=kind, limit=10)
+    except PermissionDenied:
+        return []
+
+
+def _daily_pending(session: Session) -> list[dict[str, Any]]:
+    """待审核队列：写入层 + 源数据里 status=submitted 的日报。
+
+    页面明细只列写入层（本队碰过的），源里已提交未审的日报不出现，
+    主管会误以为「没有可审核的日报」。这里复用 `list_mine(include_source=True)`，
+    审核时服务层会把源行抄进写入层再改状态，源文件本身不动。
+    """
+    if session.ctx.storage is None:
+        return []
+    from services.daily_report import DailyReportWriter
+
+    writer = DailyReportWriter(
+        session.ctx.storage, session.ctx.clock, session.policy, session.engine
+    )
+    try:
+        return writer.list_mine(status="submitted", limit=10, include_source=True)
+    except PermissionDenied:
+        return []
+
+
+def _oa_rows(session: Session) -> list[dict[str, Any]]:
+    """办理留痕：日报提交/审核 + 报表签发，按时间倒序。
+
+    数据全部来自写入层（daily_reports / report_publications），
+    不做「操作流水」的二次存储：状态变化本身就是留痕。
+    """
+    rows: list[dict[str, Any]] = []
+    storage = session.ctx.storage
+    if storage is None:
+        return rows
+
+    action_label = {"approved": "approve", "returned": "return", "submitted": "submit"}
+    if session.policy.can("daily.read"):
+        for r in storage.list_daily_reports(line_id=session.policy.line, limit=30):
+            if r.get("submitted_at"):
+                rows.append(
+                    {
+                        "at": r["submitted_at"],
+                        "actor": r.get("created_by") or "—",
+                        "action": "submit",
+                        "obj": f"daily {r.get('report_id')}",
+                        "chg": "draft→submitted",
+                        "result": "生效",
+                    }
+                )
+            if r.get("audited_at"):
+                status = r.get("status") or ""
+                rows.append(
+                    {
+                        "at": r["audited_at"],
+                        "actor": r.get("audited_by") or "—",
+                        "action": action_label.get(status, status),
+                        "obj": f"daily {r.get('report_id')}",
+                        "chg": f"submitted→{status}",
+                        "result": "生效" if status in ("approved", "returned") else status,
+                    }
+                )
+
+    for p in _versions_all(session):
+        rows.append(
+            {
+                "at": p["published_at"],
+                "actor": p["publisher"],
+                "action": "publish",
+                "obj": f"{p['kind']} {p['period_key']} v{p['version']}",
+                "chg": "预览→正式",
+                "result": "生效·快照定格",
+            }
+        )
+
+    rows.sort(key=lambda r: str(r["at"] or ""), reverse=True)
+    return rows[:40]
+
+
+def _versions_all(session: Session) -> list[dict[str, Any]]:
+    from services.publish import Publisher
+
+    try:
+        return Publisher(session.ctx).publications(limit=20)
+    except PermissionDenied:
+        return []
+
+
+def _todo_rows(session: Session) -> list[dict[str, Any]]:
+    if session.ctx.storage is None:
+        return []
+    return session.ctx.storage.list_written_todos(limit=10)
+
+
+def _knowledge_docs(session: Session) -> list[dict[str, Any]]:
+    """制度页签：按文档聚合并按身份收窄（公开 / 主管专用）。
+
+    停用版也列出来但标注「已停用·不参与检索」——演示时要能说明
+    「旧口径为什么不能用」，藏起来反而像没有这回事。
+    """
+    if not session.policy.can("policy.read"):
+        return []
+    from data.knowledge import load
+
+    audiences = {"public"}
+    if session.policy.can("policy.read.lead"):
+        audiences.add("lead")
+
+    grouped: dict[tuple[str, str, str], dict[str, Any]] = {}
+    for clause in load(session.pack).clauses:
+        if clause.audience not in audiences:
+            continue
+        key = (clause.doc_id, clause.version, clause.status)
+        doc = grouped.setdefault(
+            key,
+            {
+                "doc_id": clause.doc_id,
+                "title": clause.title,
+                "version": clause.version,
+                "status": clause.status,
+                "status_label": clause.status_label,
+                "audience": clause.audience,
+                "clauses": [],
+            },
+        )
+        doc["clauses"].append(clause)
+
+    return sorted(
+        grouped.values(),
+        key=lambda d: (d["status"] != "current", d["doc_id"], d["version"]),
+    )
+
+
+@app.get("/ui/versions", response_class=HTMLResponse)
+def ui_versions(
+    request: Request,
+    kind: str = "weekly",
+    session: Session = Depends(current_session),
+):
+    """签发后刷新版本库卡片（htmx 局部替换）。"""
+    stored = "weekly" if kind in ("weekly", "week") else "monthly"
+    return templates.TemplateResponse(
+        request=request,
+        name="_versions.html",
+        context={"versions": _versions(session, stored)},
+    )
 
 
 @app.get("/ui/header", response_class=HTMLResponse)
@@ -852,21 +1228,33 @@ def ui_clock(
 
 
 @app.post("/ui/role")
-def ui_role(role: str = Form(...), actor: str = Form("")):
-    """切换身份。
+def ui_role(
+    role: str = Form(...),
+    actor: str = Form(""),
+    next: str = Form(""),
+):
+    """选择 / 切换身份。
 
-    非法角色或员工缺姓名时**不写 cookie**，带着提示回到首页——
+    非法角色或员工缺姓名时**不写 cookie**，带着提示回到身份选择页——
     静默写一个非法值会让每个后续请求都走一次「回落最小权限」的异常分支，
     页面看着像切换成功了，实际身份和 cookie 已经不一致。
     """
     role, actor, code = _validate_role(role, actor)
     if code:
-        return RedirectResponse(url=f"/?role_error={code}", status_code=303)
+        return RedirectResponse(url=f"/enter?role_error={code}", status_code=303)
 
     resp = RedirectResponse(url="/legacy", status_code=303)
     resp.set_cookie(ROLE_COOKIE, role, httponly=True, samesite="lax")
     _write_actor_cookie(resp, actor)
     return resp
+
+
+def _safe_next(url: str) -> str:
+    """只接受站内路径，避免 `next=//evil.com` 变成开放重定向。"""
+    url = (url or "").strip()
+    if url.startswith("/") and not url.startswith("//") and "\\" not in url:
+        return url
+    return "/"
 
 
 @app.post("/ui/model", response_class=HTMLResponse)
@@ -982,9 +1370,15 @@ def ui_publish(
 def ui_ask(
     request: Request,
     question: str = Form(...),
+    history: str = Form("[]"),
     session: Session = Depends(current_session),
 ):
-    ans = answer_question(session, question, user_id=_actor_of(session))
+    ans = answer_question(
+        session,
+        question,
+        user_id=_actor_of(session),
+        history=_clean_history(history),
+    )
     return templates.TemplateResponse(
         request=request, name="_answer.html", context={"ans": ans}
     )

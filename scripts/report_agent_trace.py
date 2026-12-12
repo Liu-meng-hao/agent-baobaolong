@@ -38,12 +38,17 @@ if hasattr(sys.stdout, "reconfigure"):
 
 ROOT = Path(__file__).resolve().parent.parent
 
-# 三个业务子 Agent（deepagents 的 general-purpose 是隐式追加的，单独统计）
-SUBAGENTS = {
-    "ops_analyst": ("运营与交付", "query_metrics / report_ops_daily / describe_metric / list_metrics"),
-    "approval_analyst": ("审批与时限", "query_metrics / report_approval_daily / describe_metric"),
-    "profit_analyst": ("财务与利润", "query_metrics / report_profit_monthly / describe_metric / list_closed_periods"),
-}
+# 业务子 Agent 的展示信息（deepagents 的 general-purpose 是隐式追加的，单独统计）。
+# 名称与工具都从 SUBAGENT_SPECS 派生：换领域包后这里自动对齐，不用二次维护。
+try:
+    from graph.agent import SUBAGENT_SPECS
+
+    SUBAGENTS = {
+        spec["name"]: (spec["description"].split("：")[0], " / ".join(spec["tools"]))
+        for spec in SUBAGENT_SPECS
+    }
+except Exception:  # noqa: BLE001 - 追踪脚本不该因导入失败而无法运行
+    SUBAGENTS = {}
 IMPLICIT = "general-purpose"
 
 

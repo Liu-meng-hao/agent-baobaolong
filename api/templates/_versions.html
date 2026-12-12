@@ -1,0 +1,24 @@
+{% if versions %}
+<div class="tablewrap">
+  <table>
+    <thead>
+      <tr><th>版本</th><th>类型</th><th>周期</th><th>发布人</th><th>发布于</th><th>数据版本</th></tr>
+    </thead>
+    <tbody>
+      {% for v in versions %}
+      <tr>
+        <td><span class="tag">v{{ v.version }}</span></td>
+        <td>{% if v.kind == "weekly" %}周报{% else %}月报{% endif %}</td>
+        <td>{{ v.period_key }}</td>
+        <td>{{ v.publisher }}</td>
+        <td class="meta">{{ v.published_at[:16] }}</td>
+        <td class="meta">{{ v.data_version or "—" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<div class="fine">历史版本保留原统计；同一周期重发才产生新版本，数字没变则不发新版本。</div>
+{% else %}
+<div class="meta">还没有正式版。主管在报表中心签发后，这里会出现版本记录。</div>
+{% endif %}

@@ -1,0 +1,61 @@
+<div class="page">
+  <div class="scope">当前身份 <b>{{ info.label }}</b> · {{ scope_hint }}</div>
+
+  <div class="rhead row tight" style="margin-top: 0">
+    <div class="seg">
+      <a href="/?tab=report&period=week" class="{% if period == 'week' %}on{% endif %}">周报</a>
+      <a href="/?tab=report&period=month" class="{% if period == 'month' %}on{% endif %}">月报</a>
+    </div>
+    <form class="row tight" method="get" action="/">
+      <input type="hidden" name="tab" value="report" />
+      <input type="hidden" name="period" value="{{ period }}" />
+      {% if period == "week" %}
+      <input type="date" name="date" value="{{ period_value }}" />
+      {% else %}
+      <input type="month" name="date" value="{{ period_value }}" />
+      {% endif %}
+      <button class="ghost" type="submit">查看</button>
+    </form>
+    <span class="spacer"></span>
+    {% if can_publish %}
+    <span class="badge brand">预览 · 实时口径</span>
+    {% else %}
+    <span class="badge ok">正式版 · 发布时快照</span>
+    {% endif %}
+  </div>
+
+  {% if can_publish %}
+  <div class="card">
+    <h3>签发正式版</h3>
+    <div class="row" style="margin-top: 0">
+      <form hx-post="/ui/publish/weekly" hx-target="#report-body" hx-swap="innerHTML"
+            hx-on::after-request="htmx.ajax('GET', '/ui/versions?kind=weekly', '#version-list')">
+        <input type="hidden" name="date" value="{{ info.as_of[:10] }}" />
+        <button class="pill" type="submit">签发周报（正式版）</button>
+      </form>
+      <form hx-post="/ui/publish/monthly" hx-target="#report-body" hx-swap="innerHTML"
+            hx-on::after-request="htmx.ajax('GET', '/ui/versions?kind=monthly', '#version-list')">
+        <input type="hidden" name="period"
+               value="{% if period == 'month' %}{{ period_value }}{% else %}{{ info.as_of[:7] }}{% endif %}" />
+        <button class="ghost" type="submit">签发月报（正式版）</button>
+      </form>
+    </div>
+    <div class="fine">
+      签发即冻结当期已审核统计：此后补报/审核不改动本版数字，管理人员回查拿到的就是这一版。
+    </div>
+  </div>
+  {% endif %}
+
+  <div id="report-body">
+    {% if report %}
+      {% include "_report.html" %}
+    {% else %}
+      <div class="notice warn">{{ report_error or "暂无可展示的报表" }}</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h3>正式版本库 <span class="badge">只追加，不覆盖</span></h3>
+    <div id="version-list">{% include "_versions.html" %}</div>
+  </div>
+</div>

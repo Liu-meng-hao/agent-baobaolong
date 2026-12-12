@@ -195,6 +195,21 @@ def validate_spec(spec: QuerySpec, registry) -> list[str]:
                     errors.append(
                         f"指标 {mid} 需要 {required_param}，窗口必须是 month/period/week"
                     )
+
+    # 窗口语义匹配（反向校验）：按日指标（window=day）的公式写死「统计日 = $biz_date」，
+    # 给它 month/week/period 这类「区间聚合」窗口并不会按区间求和，只会算业务时点
+    # 当天——返回一个看似合理却错误的数（或 0）。必须在编译前拦下，而不是静默算错。
+    # day/all 窗口放行：那两种是「看当天 / 不按区间聚合」的合法用法（如按维度分组）。
+    # 反向（周期指标配 day 窗口）已被上方「指标需要 period 参数」的校验覆盖，不重复。
+    for mid in spec.metrics:
+        if mid not in registry:
+            continue
+        mw = getattr(registry.get(mid), "window", "none")
+        if mw == "day" and spec.window.kind in {"month", "period", "week"}:
+            errors.append(
+                f"指标 {mid} 是按日指标（window=day），公式只取统计日当天，"
+                f"无法按 {spec.window.kind} 区间聚合；请改用 day/all 窗口，或改用周期指标"
+            )
     return errors
 
 

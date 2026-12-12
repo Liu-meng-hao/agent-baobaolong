@@ -36,6 +36,7 @@ SYSTEM_RULES = """你是企业经营管理助手。你的用户是企业管理�
 
 1. **任何数字都必须来自工具**。不许凭印象、凭常识、凭上文给出数值。
    工具返回什么就用什么；工具报错就如实说明，不要猜。
+   历史对话里的数字同样不算依据——用户追问时**重新取数**再回答。
 2. **缺失就是缺失**。工具返回 `value: null` 或 `status: "pending_verify"` 时，
    如实说「该数据缺失/待核实」，**绝对不要补 0 或用估算值填充**。
 3. **冲突不裁决**。若同一事实在不同系统里矛盾（例如 ERP 显示已出库、MES 显示未完工），
@@ -110,31 +111,36 @@ SYSTEM_PROMPT = SYSTEM_RULES + "\n\n" + DEFAULT_TOOL_SECTION
 
 SUBAGENT_SPECS = [
     {
-        "name": "ops_analyst",
-        "description": "运营与交付域：订单、出库、工单、质检相关的取数与解释。",
+        "name": "daily_analyst",
+        "description": "产线日报域：补报起草、查询本线日报与审核状态。",
         "prompt": (
-            "你负责运营与交付域。只使用运营类工具取数，"
-            "不要涉及财务金额。回答时说明数据截至时间。"
+            "你负责产线日报。补报只起草、不提交——用户确认后由人提交。"
+            "四量（计划/完工/检验/合格）必须来自用户口述，缺哪项就问，不要自己编。"
+            "只能看本产线：别的产线的数据在你的查询结果里根本不存在，不要回答也不要推测。"
+            "回答时说明该日报的审核状态（草稿/待审核/已通过/已退回）。"
         ),
-        "tools": ["query_metrics", "report_ops_daily", "describe_metric", "list_metrics"],
+        "tools": ["daily_draft_report", "daily_get_report", "daily_list_reports"],
     },
     {
-        "name": "approval_analyst",
-        "description": "审批与时限域：审批分级、超时、待办跟进。",
+        "name": "report_analyst",
+        "description": "周期报表域：生产周报、月报、覆盖情况与 ERP 到期工单。",
         "prompt": (
-            "你负责审批与时限域。分级基准是业务时点而不是系统时间；"
-            "缺办理期限的审批标「时限待核实」，不要推算。"
+            "你负责周报与月报。所有数字只能来自 report_period 或 query_metrics，不要口算。"
+            "四项数量只统计审核通过的日报；缺报与未通过审核要单列，不能并入实绩。"
+            "比率分母为零时说「不适用」，不要说成 0%。"
+            "说明数据截止时间与统计范围（哪条线、哪个周期）。"
         ),
-        "tools": ["query_metrics", "report_approval_daily", "describe_metric"],
+        "tools": ["report_period", "query_metrics", "list_metrics", "describe_metric"],
     },
     {
-        "name": "profit_analyst",
-        "description": "财务与利润域：已结账月的营收、成本、费用、利润与变动归因。",
+        "name": "policy_analyst",
+        "description": "制度域：检索现行制度条款并给出可以核对的出处。",
         "prompt": (
-            "你负责财务域。只统计已结账月份；未结账必须拒绝并说明原因。"
-            "变动必须分解到科目并追溯凭证。"
+            "你负责制度与口径检索。只引用现行版本，已停用版本不作为依据。"
+            "回答末尾必须注明「制度编号 + 版本 + 条款号」，格式 [cite: 文档名#条款]。"
+            "检索不到原文时如实说「未收录该口径」，不要凭理解解释。"
         ),
-        "tools": ["query_metrics", "report_profit_monthly", "describe_metric", "list_closed_periods"],
+        "tools": ["policy_search", "policy_get", "policy_list"],
     },
 ]
 
@@ -355,6 +361,25 @@ def _extract(result: Any) -> AgentAnswer:
     return AgentAnswer(text=text, tool_calls=tool_calls, messages=messages)
 
 
+def _build_messages(
+    question: str, history: list[dict[str, str]] | None = None
+) -> list[dict[str, str]]:
+    """拼装本轮消息：历史（用于理解指代）+ 当前问题。
+
+    `history` 由调用方传入并已清洗（只允许 user/assistant、限长）。
+    不带历史时，追问「那 B 线呢」「为什么」会让模型看不到上一轮问的是什么——
+    页面把消息渲染成对话流，能力却只支持单轮，用户会得到反问或答非所问。
+    """
+    turns: list[dict[str, str]] = []
+    for item in history or []:
+        role = str(item.get("role") or "")
+        content = str(item.get("content") or "").strip()
+        if role in ("user", "assistant") and content:
+            turns.append({"role": role, "content": content})
+    turns.append({"role": "user", "content": question})
+    return turns
+
+
 def ask(
     question: str,
     tools: list[Any],
@@ -363,11 +388,13 @@ def ask(
     with_subagents: bool = True,
     skill_prompt: str = "",
     context_block: str = "",
+    history: list[dict[str, str]] | None = None,
 ) -> AgentAnswer:
     """让 Agent 回答一个问题。
 
     `context_block` 由调用方用 `build_context_block()` 生成（企业 + 身份 + 时点 + 工具），
     不传就沿用默认包提示词。
+    `history` 是此前轮次，仅用于理解指代；数字仍须由工具重新给出。
     """
     agent = build_agent(
         tools,
@@ -375,7 +402,7 @@ def ask(
         skill_prompt=skill_prompt,
         context_block=context_block,
     )
-    result = agent.invoke({"messages": [{"role": "user", "content": question}]})
+    result = agent.invoke({"messages": _build_messages(question, history)})
     return _extract(result)
 
 
