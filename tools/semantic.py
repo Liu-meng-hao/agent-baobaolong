@@ -67,6 +67,25 @@ class EmptyArgs(BaseModel):
     pass
 
 
+class PeriodReportArgs(BaseModel):
+    """生产运营周期报表参数。"""
+
+    kind: str = Field(
+        default="week",
+        description="week（自然周，周一~周日）或 month（自然月）",
+    )
+    period_value: str | None = Field(
+        default=None,
+        description="周：周内任意一天 YYYY-MM-DD；月：YYYY-MM。留空取业务时点所在周/月",
+    )
+    line: str | None = Field(
+        default=None, description="产线 A 或 B；留空表示两线合计"
+    )
+    detail_limit: int = Field(
+        default=0, description="附缺报与未通过审核明细的行数上限，0 表示不要明细"
+    )
+
+
 # 工具 → 所需权限域。None 表示「人人可用，但内容按角色裁剪」。
 TOOL_SCOPES: dict[str, str | None] = {
     "list_metrics": None,
@@ -82,6 +101,8 @@ TOOL_SCOPES: dict[str, str | None] = {
     "policy_search": "policy.read",
     "policy_get": "policy.read",
     "policy_list": "policy.read",
+    # 万新电气：生产运营周报/月报（题面要求 3、5、6）
+    "report_period": "report.read",
     "report_ops_daily": "ops.read",
     "report_approval_daily": "approval.read",
     "report_profit_monthly": "profit.read",
@@ -282,11 +303,53 @@ def _build_read_tools(ctx: ReportContext, policy: RoleContext) -> list[Any]:
         """列出已结账月份。用户问「哪几个月能出利润表」时用它。"""
         return {"closed_periods": closed_periods(ctx)}
 
+    @tool("report_period", args_schema=PeriodReportArgs)
+    def report_period(
+        kind: str = "week",
+        period_value: str | None = None,
+        line: str | None = None,
+        detail_limit: int = 0,
+    ) -> dict:
+        """生成生产运营周报或月报（MES 实绩 / ERP 到期工单 / 覆盖情况三段）。
+
+        用户问「出个周报」「11 月月报怎么样」「A 线本周产量」时用它。
+        - kind="week"：自然周，周一至周日，跨月取整周；
+        - kind="month"：自然月。
+        - line 留空为两线合计，填 A / B 为单线。
+        报表按身份分流：主管（report.write）看实时数并据此签发；
+        管理人员只有 report.read，读到的是**已签发的正式版**，
+        没有正式版时返回 not_published，要如实告诉用户「待主管签发」。
+        四项数量只统计审核通过的日报；缺报与未通过审核单列在覆盖情况里。
+        """
+        from services.publish import NotPublished, Publisher
+
+        if kind not in ("week", "month"):
+            return {"error": f"kind 只能是 week 或 month，收到 {kind!r}", "kind": "invalid"}
+        if ctx.storage is None or ctx.clock is None:
+            return {"error": "当前会话没有存储，无法出周期报表", "kind": "unavailable"}
+
+        value = period_value or (ctx.stat_date if kind == "week" else (ctx.as_of or "")[:7])
+        try:
+            rep = Publisher(ctx).view(
+                kind=kind,
+                period_value=value,
+                line=line or None,
+                detail_limit=max(0, min(int(detail_limit or 0), 50)),
+            )
+        except PermissionDenied as exc:
+            return {"error": f"越权：{exc}", "kind": "permission_denied"}
+        except NotPublished as exc:
+            return {"error": str(exc), "kind": "not_published"}
+        except ValueError as exc:
+            return {"error": str(exc), "kind": "invalid"}
+        return rep.to_dict()
+
     return [
         list_metrics,
         describe_metric,
         query_metrics,
         list_my_todos,
+        report_period,
         report_ops_daily,
         report_approval_daily,
         report_profit_monthly,

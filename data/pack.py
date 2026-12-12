@@ -147,6 +147,10 @@ class PackSpec:
     joins: list[JoinSpec] = field(default_factory=list)
     docs: list[DocSpec] = field(default_factory=list)
     metrics: dict[str, list[dict[str, Any]]] = field(default_factory=dict)
+    # 本包**实际具备**的快车道固定动作（L0/L1）。None = 不限制（默认包）；
+    # 空列表 = 全走 Agent。换包后某些意图在新包里没有对应工具，
+    # 若不过滤，会把「本包没这个能力」误报成「当前角色越权」。
+    fast_lane_intents: list[str] | None = None
     errors: list[str] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
 
@@ -204,6 +208,12 @@ class PackSpec:
 
         data_root = Path(meta.get("data_root", "./data"))
         spec.data_root = data_root if data_root.is_absolute() else (pack_dir / data_root)
+
+        # 快车道意图白名单：`agent.intents` 存在即启用限制（空列表 = 全走 Agent）。
+        # 不写这一项表示「不限制」，保持默认包的行为不变。
+        agent_meta = meta.get("agent") or {}
+        if "intents" in agent_meta:
+            spec.fast_lane_intents = [str(i) for i in (agent_meta.get("intents") or [])]
 
         spec.roles = [
             RoleSpec(

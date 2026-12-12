@@ -23,7 +23,14 @@ from tools.semantic import build_semantic_tools
 log = get_logger("graph.agent")
 
 
-SYSTEM_PROMPT = """你是「豫北筛分设备」的经营管理助手。你的用户是企业管理者或普通员工。
+#: 与领域包无关的硬约束。
+#:
+#: 这里**不写企业名、不写工具清单**。写死的后果是「提示词说 A、工具实际是 B」：
+#: 换成万新电气后，模型仍被告知「豫北筛分设备」和 ops/profit 三张报表，
+#: 于是只能靠猜——录屏第一段「补报 12 月 2 日的日报」被反问「2024 还是 2025」，
+#: 根因就是提示词声称「系统已给定业务时点」，而上下文里其实没给。
+#: 企业名、身份、时点、真实工具清单由 `build_context_block()` 每轮注入。
+SYSTEM_RULES = """你是企业经营管理助手。你的用户是企业管理者或普通员工。
 
 ## 铁律
 
@@ -39,8 +46,11 @@ SYSTEM_PROMPT = """你是「豫北筛分设备」的经营管理助手。你的�
 
 ## 时间
 
-- 系统已给定**业务时点**，不要把系统当前日期当作业务日期。
-- 用户说「今天/昨天/某月」时，换算成具体日期再传给工具。
+- **业务时点**见下方「当前会话」。不要把系统当前日期当作业务日期。
+- 用户说「今天/昨天/上周/某月」时，换算成具体日期再传给工具。
+- 用户说的日期**没写年份**时，取业务时点所在年份；若这样会落到业务时点之后，
+  说明指的是去年。例如业务时点是 2026 年，「12 月 2 日」就是 2026-12-02。
+  **不要因为这个再反问用户**。
 
 ## 写待办（最容易出事的一类）
 
@@ -65,7 +75,23 @@ SYSTEM_PROMPT = """你是「豫北筛分设备」的经营管理助手。你的�
 - 不要输出 SQL、不要输出内部表名、不要暴露工具实现细节。
 - 拿不准时问一句，而不是猜。
 
-## 你的工具
+## 口径问题
+
+- 用户问「怎么算的 / 口径是什么 / 制度怎么规定」时，先用制度检索工具
+  （`policy_search` / `policy_get`，本轮可用时）查原文，再回答。
+- 回答末尾标注出处：`[cite: 文档名#条款]`。没有工具或检索不到原文时，
+  如实说「未收录该口径」，不要凭理解解释。
+
+## 工具缺失
+
+- 只调用下方「当前会话」里列出的工具。清单里没有的能力，直接告诉用户
+  「当前身份/本场景不具备该能力」，并说明需要什么权限或找谁——不要编数字，
+  也不要假装调用。
+"""
+
+#: 默认包（豫北筛分设备）的工具说明。换包时这段不出现，
+#: 由 `build_context_block()` 按真实工具清单生成。
+DEFAULT_TOOL_SECTION = """## 你的工具
 
 - `list_metrics` / `describe_metric`：指标清单与口径原文（人人可用）
 - `query_metrics`：按指标取数（取任何数字的唯一入口）
@@ -78,6 +104,8 @@ SYSTEM_PROMPT = """你是「豫北筛分设备」的经营管理助手。你的�
 员工角色只能看到待办与公共指标；利润类工具不会出现在你的工具列表里。
 如果用户问到你看不到的数据，直接说明「当前角色无权查看」，并建议联系管理者。
 """
+
+SYSTEM_PROMPT = SYSTEM_RULES + "\n\n" + DEFAULT_TOOL_SECTION
 
 
 SUBAGENT_SPECS = [
@@ -111,6 +139,116 @@ SUBAGENT_SPECS = [
 ]
 
 
+#: 工具名 → 一句中文职责。只用于「当前会话」清单，缺失时按原名展示。
+TOOL_LABELS: dict[str, str] = {
+    "list_metrics": "可用指标清单",
+    "describe_metric": "指标口径原文",
+    "query_metrics": "按指标取数（取任何数字的唯一入口）",
+    "list_my_todos": "我的待办（行级过滤到本人）",
+    "oa_draft_todo": "起草待办（不写入）",
+    "oa_get_todo": "回查一条待办",
+    "oa_list_written_todos": "回查已写入的待办",
+    "daily_draft_report": "起草产线日报（只起草，不提交）",
+    "daily_get_report": "查一条产线日报",
+    "daily_list_reports": "列产线日报",
+    "policy_search": "制度检索（口径原文）",
+    "policy_get": "读取制度全文",
+    "policy_list": "制度清单",
+    "report_period": "生产运营周报/月报",
+    "load_skill": "加载技能完整说明",
+    "list_skills": "技能清单",
+    "report_ops_daily": "运营日报",
+    "report_approval_daily": "审批监控日报",
+    "report_profit_monthly": "利润月报（已结账月）",
+    "list_closed_periods": "已结账月份",
+}
+
+
+def build_context_block(pack: Any, policy: Any = None, as_of: str = "",
+                        tools: list[Any] | None = None) -> str:
+    """生成「当前会话」段：企业、身份、业务时点、**真实**工具清单与动作规则。
+
+    为什么必须每轮生成
+    -----------------
+    这四项全部来自运行时（领域包 + 角色 + 时钟 + 实际装配的工具）。
+    任何一项写进静态提示词，换包后就与事实不一致，模型只能猜——
+    这正是此前「补报 12 月 2 日」被反问「2024 还是 2025」的成因：
+    提示词说「系统已给定业务时点」，上下文里却从来没给过。
+
+    工具清单也一样：模型只能调清单里的工具，所以清单必须**等于**本轮真实装配结果，
+    而不是某个包的工具表。否则它会去调一个不存在的工具，然后编一个数字。
+    """
+    names = [getattr(t, "name", str(t)) for t in (tools or [])]
+    display = getattr(pack, "display_name", "") or getattr(pack, "name", "") or "本企业"
+    role_label = getattr(policy, "label", "") or "（未指定）"
+    role_id = getattr(policy, "role_id", "") or "guest"
+    line = getattr(policy, "line", None)
+
+    lines = [
+        "## 当前会话",
+        "",
+        f"- 企业：{display}",
+        f"- 当前身份：{role_label}（{role_id}）",
+    ]
+    if line:
+        lines.append(
+            f"- 产线范围：只允许 {line} 线。别的产线的数据在你的查询结果里根本不存在，"
+            "不要回答、也不要推测"
+        )
+    if as_of:
+        lines.append(f"- 业务时点：{as_of}（业务日期 {str(as_of)[:10]}）")
+
+    if names:
+        shown = "、".join(
+            f"`{n}`（{TOOL_LABELS[n]}）" if n in TOOL_LABELS else f"`{n}`" for n in sorted(names)
+        )
+        lines.append(f"- 本轮可用工具（**只能调这些**）：{shown}")
+    else:
+        lines.append("- 本轮没有任何可用工具：任何数字都说不了，如实说明即可")
+
+    available = set(names)
+    rules: list[str] = []
+
+    if "daily_draft_report" in available:
+        rules.append(
+            "- 用户说「补报 / 补填 / 录一下某天的日报」→ 调 `daily_draft_report`，"
+            "date 必须是 YYYY-MM-DD；只说了日、没写年份时补上业务时点所在年份。"
+            "**只起草、不提交**：把返回的确认卡原样展示，并说明「回复确认后才提交」。"
+        )
+    if "report_period" in available:
+        rules.append(
+            "- 用户问「周报 / 月报 / 上周 / 本月」的完成率、合格率、计划量 → 调 "
+            "`report_period`：kind=week 或 month；period_value 留空即业务时点所在周期；"
+            "问「A 线」就传 line=\"A\"。比率分母为零时如实说「不适用」，不要说成 0%。"
+        )
+    if {"report_ops_daily", "report_approval_daily", "report_profit_monthly"} & available:
+        rules.append(
+            "- 日/月报类问题直接用对应报表工具，不要自己用指标拼一张报表。"
+        )
+    if {"policy_search", "policy_get", "policy_list"} & available:
+        rules.append(
+            "- 用户问口径、制度、流程 → 先用 `policy_search` 检索原文再回答，"
+            "并在末尾附 `[cite: 文档名#条款]`。检索不到就说「未收录」，不要凭理解解释。"
+        )
+    if "query_metrics" in available:
+        rules.append("- 任何数量之前先取数（`query_metrics` 或报表工具），不许口算或沿用上文数字。")
+
+    rules.append(
+        "- 用户要「提交 / 审核通过 / 发布 / 盖章」这类写动作：你只有起草权。"
+        "如实说「已起草，等你确认」，不能说「已提交 / 已发布」。"
+    )
+    rules.append(
+        "- 用户要的东西不在上面的工具清单里：直接说「当前身份看不到这类数据」，"
+        "并说明需要哪个身份或找谁——不要编数字，也不要假装调用了工具。"
+    )
+
+    lines.append("")
+    lines.append("## 动作规则（按本会话真实可用的工具生成）")
+    lines.append("")
+    lines.extend(rules)
+    return "\n".join(lines)
+
+
 @dataclass
 class AgentAnswer:
     text: str
@@ -125,10 +263,12 @@ def _tool_by_name(tools: list[Any]) -> dict[str, Any]:
     return {t.name: t for t in tools}
 
 
-def build_subagents(tools: list[Any]) -> list[dict]:
+def build_subagents(tools: list[Any], *, context_block: str = "") -> list[dict]:
     """按「工具白名单」构造子 Agent。
 
     注意：子 Agent 只拿得到白名单里的工具。这不是提示词约束，是物理隔离。
+    `context_block` 会附到每个子 Agent 的提示词后面——否则问题被分派给子 Agent 时，
+    企业名、业务时点、产线范围就全丢了，而子 Agent 恰恰是真正取数的那一个。
     """
     by_name = _tool_by_name(tools)
     specs: list[dict] = []
@@ -136,11 +276,12 @@ def build_subagents(tools: list[Any]) -> list[dict]:
         allowed = [by_name[n] for n in spec["tools"] if n in by_name]
         if not allowed:
             continue
+        prompt = spec["prompt"] + (f"\n\n{context_block}" if context_block else "")
         specs.append(
             {
                 "name": spec["name"],
                 "description": spec["description"],
-                "prompt": spec["prompt"],
+                "prompt": prompt,
                 "tools": allowed,
             }
         )
@@ -153,16 +294,24 @@ def build_agent(
     with_subagents: bool = True,
     model_slot: str = "primary",
     skill_prompt: str = "",
+    context_block: str = "",
 ):
     """构造 deepagents 主 Agent。
 
     子 Agent 走 `subagents` 参数；若当前 deepagents 版本不支持某些键，
     退回「只有主 Agent」的模式——**宁可弱一点，不能起不来**。
+
+    `context_block` 为空时退回默认包提示词（豫北筛分设备），
+    这样只改包、不改调用方也能用；传了就用「规则 + 当前会话」拼装，
+    保证提示词里的企业名/身份/时点/工具清单与运行时一致。
     """
     from deepagents import create_deep_agent
 
     llm = get_registry().get_llm(model_slot)
-    system_prompt = SYSTEM_PROMPT + (f"\n\n{skill_prompt}" if skill_prompt else "")
+    base_prompt = (
+        SYSTEM_RULES + "\n\n" + context_block if context_block else SYSTEM_PROMPT
+    )
+    system_prompt = base_prompt + (f"\n\n{skill_prompt}" if skill_prompt else "")
     kwargs: dict[str, Any] = {
         "model": llm,
         "tools": tools,
@@ -170,7 +319,7 @@ def build_agent(
     }
 
     if with_subagents:
-        subagents = build_subagents(tools)
+        subagents = build_subagents(tools, context_block=context_block)
         if subagents:
             kwargs["subagents"] = subagents
 
@@ -213,9 +362,19 @@ def ask(
     policy: RoleContext | None = None,
     with_subagents: bool = True,
     skill_prompt: str = "",
+    context_block: str = "",
 ) -> AgentAnswer:
-    """让 Agent 回答一个问题。"""
-    agent = build_agent(tools, with_subagents=with_subagents, skill_prompt=skill_prompt)
+    """让 Agent 回答一个问题。
+
+    `context_block` 由调用方用 `build_context_block()` 生成（企业 + 身份 + 时点 + 工具），
+    不传就沿用默认包提示词。
+    """
+    agent = build_agent(
+        tools,
+        with_subagents=with_subagents,
+        skill_prompt=skill_prompt,
+        context_block=context_block,
+    )
     result = agent.invoke({"messages": [{"role": "user", "content": question}]})
     return _extract(result)
 

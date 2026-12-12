@@ -23,6 +23,13 @@ from datetime import date, datetime, timedelta
 # ---------- 意图关键词 ----------
 # 每个意图一组强信号词。命中即进入快车道候选。
 INTENT_KEYWORDS: dict[str, list[str]] = {
+    # 万新电气：生产运营周报/月报（题面要求 3、5、6）。
+    # 放在最高优先级：这些是本题的核心动作，且必须零模型调用、结果确定。
+    "period_report": [
+        "生产周报", "生产月报", "周报", "月报",
+        "本周生产", "上周生产", "本月生产", "上月生产",
+        "这周产量", "上周产量", "本周产量", "缺报情况",
+    ],
     "ops_daily": [
         "运营日报", "运营情况", "发货情况", "发货怎么样", "发了多少",
         "计划发货", "可发货", "待核实", "交付情况",
@@ -135,13 +142,34 @@ def parse_period(text: str, as_of: str) -> str | None:
     return None
 
 
+def parse_period_report(text: str, as_of: str) -> dict:
+    """周报/月报的槽位：kind + period_value（业务时点所在周期为默认值）。
+
+    「上周」在业务时点是周日 23:59 时就是**当周**（周一~周日已走完），
+    与题面「统一周报 = 2026-11-30 ~ 12-06」一致：周期报表按自然周切，
+    不按「昨天往前数七天」切，否则跨月周会被切成两个半周。
+    """
+    month_sig = any(k in text for k in ("月报", "本月", "这个月", "上个月", "上月"))
+    if month_sig:
+        return {
+            "kind": "month",
+            "period_value": parse_period(text, as_of) or as_of[:7],
+        }
+    return {"kind": "week", "period_value": parse_date(text, as_of) or as_of[:10]}
+
+
 # ---------- 路由 ----------
 
 
-def route(text: str, as_of: str) -> RouteDecision:
+def route(text: str, as_of: str, allowed_intents: set[str] | None = None) -> RouteDecision:
     """四级漏斗的前两级（L0/L1）与 L3 判定。
 
     L2 需要模型，放在 `graph/classifier.py`，由 agent 模块按需调用。
+
+    `allowed_intents` 是本领域包**实际具备**的固定动作集合（None = 全量）。
+    命中关键词但包里没有这个能力时必须退回 L3 交给 Agent，而不是报「越权」：
+    「我的待办」在万新包里根本没有待办工具，那是**本包没有该能力**，
+    与「这个身份没权限」是两回事——混在一起会把正常提问说成越权，非常难解释。
     """
     raw = (text or "").strip()
     if not raw:
@@ -172,8 +200,27 @@ def route(text: str, as_of: str) -> RouteDecision:
     if not hits:
         return RouteDecision(intent="agent", level="L3", reason="未命中任何固定动作")
 
-    # 多个意图同时命中时按优先级取（利润 > 审批 > 运营 > 其他）
-    priority = ["profit_monthly", "approval_daily", "ops_daily", "my_todos", "list_metrics"]
+    if allowed_intents is not None:
+        unsupported = sorted(set(hits) - set(allowed_intents))
+        hits = {i: w for i, w in hits.items() if i in allowed_intents}
+        if not hits:
+            return RouteDecision(
+                intent="agent",
+                level="L3",
+                keywords=[w for words in (INTENT_KEYWORDS[i] for i in unsupported) for w in words
+                          if w in raw],
+                reason=f"命中 {unsupported}，但当前领域包没有该能力，交 Agent 处理",
+            )
+
+    # 多个意图同时命中时按优先级取（周期报表 > 利润 > 审批 > 运营 > 其他）
+    priority = [
+        "profit_monthly",
+        "period_report",
+        "approval_daily",
+        "ops_daily",
+        "my_todos",
+        "list_metrics",
+    ]
     intent = next(i for i in priority if i in hits)
     words = hits[intent]
 
@@ -186,6 +233,8 @@ def route(text: str, as_of: str) -> RouteDecision:
         period = parse_period(raw, as_of)
         if period:
             params["period"] = period
+    if intent == "period_report":
+        params.update(parse_period_report(raw, as_of))
 
     # L0 = 纯关键词无槽位；L1 = 关键词 + 解析出的日期槽位
     level = "L1" if params else "L0"

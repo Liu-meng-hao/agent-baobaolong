@@ -110,11 +110,16 @@ def build_daily_tools(writer: DailyReportWriter, policy: Any) -> list[Any]:
 
     @tool("daily_list_reports", args_schema=DailyListArgs)
     def daily_list_reports(status: str | None = None, limit: int = 20) -> dict:
-        """列出本线（填报员）或全部（主管）写入层的日报，可按状态过滤。"""
+        """列出本线（填报员）或全部（主管）的日报，可按状态过滤。
+
+        除了本队补报/审核过的记录，也会带上**源数据里**同状态的日报——
+        用户问「哪一条线还有日报没通过审核」时，答案在源数据里（共 9 条
+        submitted），只看写入层会漏掉。每条都带 source_layer 标明来源。
+        """
         from semantic.policy import PermissionDenied
 
         try:
-            items = writer.list_mine(status=status, limit=limit)
+            items = writer.list_mine(status=status, limit=limit, include_source=True)
         except PermissionDenied as exc:
             return {"error": f"越权：{exc}", "kind": "permission_denied"}
         return {"count": len(items), "items": items}

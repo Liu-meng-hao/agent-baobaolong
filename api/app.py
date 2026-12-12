@@ -477,7 +477,11 @@ class AskBody(BaseModel):
 
 @app.post("/api/ask")
 def api_ask(body: AskBody, session: Session = Depends(current_session)) -> dict[str, Any]:
-    ans = answer_question(session, body.question, with_agent=body.with_agent)
+    # user_id 必须传：不传则记忆注入与记忆类工具全部失效（写了等于没写）。
+    # 身份即用户：声明了 needs_actor 的角色用姓名，否则退到 role_id。
+    ans = answer_question(
+        session, body.question, with_agent=body.with_agent, user_id=_actor_of(session)
+    )
     payload = {
         "question": ans.question,
         "route": ans.route_dict(),
@@ -825,7 +829,7 @@ def ui_ask(
     question: str = Form(...),
     session: Session = Depends(current_session),
 ):
-    ans = answer_question(session, question)
+    ans = answer_question(session, question, user_id=_actor_of(session))
     return templates.TemplateResponse(
         request=request, name="_answer.html", context={"ans": ans}
     )

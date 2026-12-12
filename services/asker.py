@@ -30,7 +30,21 @@ FAST_LANE_PLAN = {
     "profit_monthly": ("report_profit_monthly", lambda p: {"period": p.get("period")}),
     "my_todos": ("list_my_todos", lambda p: {}),
     "list_metrics": ("list_metrics", lambda p: {}),
+    "period_report": (
+        "report_period",
+        lambda p: {
+            "kind": p.get("kind") or "week",
+            "period_value": p.get("period_value"),
+            "detail_limit": 10,
+        },
+    ),
 }
+
+
+def _allowed_intents(session: Session) -> set[str] | None:
+    """本领域包实际具备的快车道意图；None 表示不限制。"""
+    intents = getattr(session.pack, "fast_lane_intents", None)
+    return None if intents is None else set(intents)
 
 
 @dataclass
@@ -69,7 +83,9 @@ def answer_question(
 
     ctx = session.ctx
     policy = session.policy
-    decision = route(question, ctx.as_of)
+    decision = route(
+        question, ctx.as_of, allowed_intents=_allowed_intents(session)
+    )
 
     base = Answer(
         question=question,
@@ -101,21 +117,41 @@ def answer_question(
 
             name, args_fn = plan
             if name not in tools:
-                # 工具被角色裁剪 → 这是越权，不是「需要 Agent」
                 from tools.semantic import TOOL_SCOPES
+                from tools.semantic import _allowed as scope_allows
 
-                raise PermissionDenied(TOOL_SCOPES.get(name) or "unknown", policy.role_id)
+                if not scope_allows(name, policy):
+                    # 工具存在但被角色裁剪 → 这是越权，不是「需要 Agent」
+                    raise PermissionDenied(TOOL_SCOPES.get(name) or "unknown", policy.role_id)
 
-            result = tools[name].invoke(args_fn(decision.params))
-            if isinstance(result, dict) and result.get("error"):
-                base.lane = "error"
-                base.error = str(result["error"])
+                # 本包根本没有这个工具（例如万新包没有待办）：降级给 Agent，
+                # 让它如实说明「当前场景不具备该能力」，而不是报成越权。
+                base.reason = f"{base.reason}；本包无该工具，降级 Agent"
+            else:
+                result = tools[name].invoke(args_fn(decision.params))
+                if isinstance(result, dict) and result.get("error"):
+                    # 「还没有正式版」是业务状态，不是故障：管理人员本来就只读已签发版本。
+                    # 按错误抛出会让页面/接口把它渲染成失败（422 / 红字），
+                    # 而正确答案恰恰是「暂无正式版，请主管先发布」。
+                    if result.get("kind") == "not_published":
+                        base.text = str(result["error"])
+                        _audit(
+                            ctx,
+                            "ask.fastlane",
+                            policy,
+                            "not_published",
+                            {"intent": decision.intent},
+                        )
+                        return base
+
+                    base.lane = "error"
+                    base.error = str(result["error"])
+                    return base
+
+                base.data = result if isinstance(result, dict) else {"items": result}
+                base.text = _fast_lane_text(decision.intent, base.data)
+                _audit(ctx, "ask.fastlane", policy, "ok", {"intent": decision.intent})
                 return base
-
-            base.data = result if isinstance(result, dict) else {"items": result}
-            base.text = _fast_lane_text(decision.intent, base.data)
-            _audit(ctx, "ask.fastlane", policy, "ok", {"intent": decision.intent})
-            return base
 
         # ---------- Agent ----------
         if not with_agent:
@@ -124,6 +160,7 @@ def answer_question(
             return base
 
         from graph.agent import ask as agent_ask
+        from graph.agent import build_context_block
         from tools.skills import build_skill_tools
 
         agent_tools = list(tools.values())
@@ -164,7 +201,16 @@ def answer_question(
                 log.warning("memory.tools.failed", error=str(exc))
 
         skill_prompt = "\n\n".join(p for p in prompts if p)
-        result = agent_ask(question, agent_tools, policy=policy, skill_prompt=skill_prompt)
+        # 企业名 / 身份 / 业务时点 / 真实工具清单：每轮从运行时注入，
+        # 不写死在提示词里——写死就必然与换包后的实际工具对不上。
+        context_block = build_context_block(session.pack, policy, ctx.as_of, agent_tools)
+        result = agent_ask(
+            question,
+            agent_tools,
+            policy=policy,
+            skill_prompt=skill_prompt,
+            context_block=context_block,
+        )
         base.text = result.text
         base.tool_calls = result.tool_calls
         base.lane = "agent"
@@ -192,7 +238,7 @@ def answer_question(
 
 def _fast_lane_text(intent: str, data: dict[str, Any]) -> str:
     """给快车道结果补一句人读摘要（页面直接用）。"""
-    if intent in {"ops_daily", "approval_daily", "profit_monthly"}:
+    if intent in {"ops_daily", "approval_daily", "profit_monthly", "period_report"}:
         return str(data.get("title") or "")
     if intent == "my_todos":
         items = data.get("items", [])
