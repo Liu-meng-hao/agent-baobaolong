@@ -705,6 +705,12 @@ def api_daily_list(
 
 
 @app.get("/", response_class=HTMLResponse)
+def page_product() -> HTMLResponse:
+    """正式产品前端:frontend/d1(对话图/调用链/非线性追问,全真数据)。"""
+    return HTMLResponse((_d1_dir / "index.html").read_text(encoding="utf-8"))
+
+
+@app.get("/legacy", response_class=HTMLResponse)
 def page_dashboard(request: Request, session: Session = Depends(current_session)):
     return templates.TemplateResponse(
         request=request,

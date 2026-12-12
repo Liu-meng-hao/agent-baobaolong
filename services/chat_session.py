@@ -78,6 +78,25 @@ def _path() -> Path:
     return p
 
 
+def agent_config() -> dict[str, Any]:
+    p = Path(get_settings().root) / "var" / "agent_config.json"
+    cfg = {"with_agent": True, "with_skills": True, "with_memory": True}
+    if p.exists():
+        cfg.update(json.loads(p.read_text(encoding="utf-8")))
+    return cfg
+
+
+def set_agent_config(cfg: dict[str, Any]) -> dict[str, Any]:
+    cur = agent_config()
+    for k in ("with_agent", "with_skills", "with_memory"):
+        if k in cfg:
+            cur[k] = bool(cfg[k])
+    p = Path(get_settings().root) / "var" / "agent_config.json"
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps(cur, ensure_ascii=False, indent=1), encoding="utf-8")
+    return cur
+
+
 def _load() -> dict[str, Any]:
     p = _path()
     if not p.exists():
@@ -468,7 +487,13 @@ def send(
             from services.asker import answer_question
             t1 = time.perf_counter()
             try:
-                ans = answer_question(session, text, with_agent=True)
+                cfg = agent_config()
+                ans = answer_question(
+                    session, text,
+                    with_agent=cfg["with_agent"],
+                    with_skills=cfg["with_skills"],
+                    with_memory=cfg["with_memory"],
+                )
             except Exception as exc:  # noqa: BLE001 - 无模型/网络时诚实降级,不 500
                 step("通用问答", "answer_question", f"不可用:{type(exc).__name__},诚实说明缺口",
                      (time.perf_counter() - t1) * 1000, {}, {"error": type(exc).__name__})

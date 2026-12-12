@@ -5,12 +5,14 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
+from core.config import get_settings
 from services import chat_session as cs
 from services.session import Session
 
@@ -76,5 +78,113 @@ def build_router(current_session) -> APIRouter:
         if t is None:
             return JSONResponse({"error": "trace 不存在"}, status_code=404)
         return t
+
+    @r.post("/api/policy/search")
+    def policy_search(body: dict, session: Session = Depends(current_session)):
+        from tools.knowledge import build_knowledge_tools
+
+        tools = {t.name: t for t in build_knowledge_tools(session.ctx, session.policy)}
+        return tools["policy_search"].invoke(
+            {"query": body.get("query", ""), "top_k": int(body.get("top_k", 3))}
+        )
+
+    @r.get("/api/policy/list")
+    def policy_list(session: Session = Depends(current_session)):
+        from tools.knowledge import build_knowledge_tools
+
+        tools = {t.name: t for t in build_knowledge_tools(session.ctx, session.policy)}
+        return tools["policy_list"].invoke({})
+
+    @r.get("/api/audit")
+    def audit(limit: int = 40, session: Session = Depends(current_session)):
+        import sqlite3
+        from pathlib import Path
+
+        if not session.policy.can("daily.audit"):
+            return JSONResponse({"error": "越权:办理记录仅主管可查"}, status_code=403)
+        db = Path(get_settings().root) / "var" / f"agent.{session.pack.name}.db"
+        if not db.exists():
+            db = Path(get_settings().root) / "var" / "agent.db"
+        if not db.exists():
+            return {"count": 0, "items": []}
+        conn = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+        conn.row_factory = sqlite3.Row
+        rows = conn.execute(
+            "SELECT ts, event, actor, role, decision, tool, detail FROM audit_log ORDER BY id DESC LIMIT ?",
+            (limit,),
+        ).fetchall()
+        conn.close()
+        return {"count": len(rows), "items": [dict(r) for r in rows]}
+
+    @r.post("/api/auth/login")
+    def auth_login(body: dict):
+        """演示身份登录:题面允许无真实密码;若配置了 demo 密码则校验。留痕 auth.login。"""
+        from urllib.parse import quote
+
+        from data.pack import PackSpec
+        from services.session import open_session
+
+        role = (body.get("role") or "").strip()
+        actor = (body.get("actor") or "").strip()
+        password = body.get("password") or ""
+        pk = PackSpec.load(get_settings().pack_dir)
+        spec = next((x for x in pk.roles if x.id == role), None)
+        if spec is None:
+            return JSONResponse({"error": "未知身份"}, status_code=400)
+        if getattr(spec, "needs_actor", False) and not actor:
+            return JSONResponse({"error": "该身份需要署名"}, status_code=400)
+        pw_file = Path(get_settings().root) / "var" / "demo_passwords.json"
+        if pw_file.exists():
+            import json as _json
+
+            pws = _json.loads(pw_file.read_text(encoding="utf-8"))
+            if role in pws and pws[role] != password:
+                return JSONResponse({"error": "密码不正确"}, status_code=401)
+        resp = JSONResponse({"role": role, "actor": actor, "label": spec.label})
+        resp.set_cookie("role", role, httponly=True, samesite="lax")
+        if actor:
+            resp.set_cookie("actor", quote(actor, safe=""), httponly=True, samesite="lax")
+        else:
+            resp.delete_cookie("actor")
+        try:
+            s = open_session(role_id=role, actor=actor)
+            if s.ctx.storage is not None:
+                s.ctx.storage.log_audit("auth.login", actor=actor or role, role=role,
+                                        decision="ok", detail={"label": spec.label})
+            s.close()
+        except Exception:  # noqa: BLE001 - 留痕失败不挡登录
+            pass
+        return resp
+
+    @r.post("/api/auth/logout")
+    def auth_logout():
+        resp = JSONResponse({"ok": True})
+        resp.delete_cookie("role")
+        resp.delete_cookie("actor")
+        return resp
+
+    @r.get("/api/roles")
+    def roles(session: Session = Depends(current_session)):
+        from data.pack import PackSpec
+
+        pk = PackSpec.load(get_settings().pack_dir)
+        return {
+            "pack": pk.name,
+            "roles": [
+                {"id": r.id, "label": r.label, "line": getattr(r, "line", None),
+                 "scopes": sorted(r.scopes), "needs_actor": bool(getattr(r, "needs_actor", False))}
+                for r in pk.roles
+            ],
+        }
+
+    @r.get("/api/agent/config")
+    def agent_config_get(session: Session = Depends(current_session)):
+        return cs.agent_config()
+
+    @r.post("/api/agent/config")
+    def agent_config_set(body: dict, session: Session = Depends(current_session)):
+        if not session.policy.can("daily.audit"):
+            return JSONResponse({"error": "越权:Agent 配置仅主管可改"}, status_code=403)
+        return cs.set_agent_config(body)
 
     return r
