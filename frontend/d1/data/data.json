@@ -1,0 +1,5297 @@
+{
+ "snapshot_cutoff": "2026-12-06",
+ "daily": [
+  {
+   "report_id": "WX-A-20260601",
+   "date": "2026-06-01",
+   "line_id": "A",
+   "planned_qty": 390,
+   "completed_qty": 314,
+   "inspected_qty": 314,
+   "qualified_qty": 314,
+   "note": "按当日排产单投产",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20260601",
+   "date": "2026-06-01",
+   "line_id": "B",
+   "planned_qty": 859,
+   "completed_qty": 826,
+   "inspected_qty": 803,
+   "qualified_qty": 786,
+   "note": "检验记录已汇总",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20260602",
+   "date": "2026-06-02",
+   "line_id": "A",
+   "planned_qty": 781,
+   "completed_qty": 732,
+   "inspected_qty": 701,
+   "qualified_qty": 688,
+   "note": "交接时核对产出数量",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20260602",
+   "date": "2026-06-02",
+   "line_id": "B",
+   "planned_qty": 813,
+   "completed_qty": 807,
+   "inspected_qty": 800,
+   "qualified_qty": 796,
+   "note": "开线前完成工装确认",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20260603",
+   "date": "2026-06-03",
+   "line_id": "A",
+   "planned_qty": 735,
+   "completed_qty": 713,
+   "inspected_qty": 698,
+   "qualified_qty": 698,
+   "note": "复点成品数量",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20260603",
+   "date": "2026-06-03",
+   "line_id": "B",
+   "planned_qty": 767,
+   "completed_qty": 788,
+   "inspected_qty": 750,
+   "qualified_qty": 733,
+   "note": "按当日排产单投产",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20260604",
+   "date": "2026-06-04",
+   "line_id": "A",
+   "planned_qty": 689,
+   "completed_qty": 694,
+   "inspected_qty": 648,
+   "qualified_qty": 635,
+   "note": "按批记录抽检结果",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20260604",
+   "date": "2026-06-04",
+   "line_id": "B",
+   "planned_qty": 721,
+   "completed_qty": 769,
+   "inspected_qty": 747,
+   "qualified_qty": 743,
+   "note": "交接时核对产出数量",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20260605",
+   "date": "2026-06-05",
+   "line_id": "A",
+   "planned_qty": 643,
+   "completed_qty": 675,
+   "inspected_qty": 645,
+   "qualified_qty": 645,
+   "note": "完成当班巡检",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20260605",
+   "date": "2026-06-05",
+   "line_id": "B",
+   "planned_qty": 675,
+   "completed_qty": 623,
+   "inspected_qty": 617,
+   "qualified_qty": 600,
+   "note": "复点成品数量",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20260608",
+   "date": "2026-06-08",
+   "line_id": "A",
+   "planned_qty": 712,
+   "completed_qty": 709,
+   "inspected_qty": 673,
+   "qualified_qty": 656,
+   "note": "按批记录抽检结果",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20260608",
+   "date": "2026-06-08",
+   "line_id": "B",
+   "planned_qty": 744,
+   "completed_qty": 784,
+   "inspected_qty": 772,
+   "qualified_qty": 764,
+   "note": "交接时核对产出数量",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20260609",
+   "date": "2026-06-09",
+   "line_id": "A",
+   "planned_qty": 666,
+   "completed_qty": 690,
+   "inspected_qty": 670,
+   "qualified_qty": 666,
+   "note": "完成当班巡检",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20260609",
+   "date": "2026-06-09",
+   "line_id": "B",
+   "planned_qty": 698,
+   "completed_qty": 638,
+   "inspected_qty": 595,
+   "qualified_qty": 574,
+   "note": "复点成品数量",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20260610",
+   "date": "2026-06-10",
+   "line_id": "A",
+   "planned_qty": 620,
+   "completed_qty": 544,
+   "inspected_qty": 540,
+   "qualified_qty": 523,
+   "note": "按工单完成换型",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20260610",
+   "date": "2026-06-10",
+   "line_id": "B",
+   "planned_qty": 652,
+   "completed_qty": 619,
+   "inspected_qty": 592,
+   "qualified_qty": 584,
+   "note": "按批记录抽检结果",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20260611",
+   "date": "2026-06-11",
+   "line_id": "A",
+   "planned_qty": 574,
+   "completed_qty": 525,
+   "inspected_qty": 490,
+   "qualified_qty": 486,
+   "note": "当班生产记录已归档",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20260611",
+   "date": "2026-06-11",
+   "line_id": "B",
+   "planned_qty": 606,
+   "completed_qty": 600,
+   "inspected_qty": 589,
+   "qualified_qty": 568,
+   "note": "完成当班巡检",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20260612",
+   "date": "2026-06-12",
+   "line_id": "A",
+   "planned_qty": 0,
+   "completed_qty": 0,
+   "inspected_qty": 0,
+   "qualified_qty": 0,
+   "note": "产线计划保养，当日无排产",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20260612",
+   "date": "2026-06-12",
+   "line_id": "B",
+   "planned_qty": 560,
+   "completed_qty": 581,
+   "inspected_qty": 539,
+   "qualified_qty": 531,
+   "note": "按工单完成换型",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20260615",
+   "date": "2026-06-15",
+   "line_id": "A",
+   "planned_qty": 597,
+   "completed_qty": 540,
+   "inspected_qty": 515,
+   "qualified_qty": 507,
+   "note": "当班生产记录已归档",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20260615",
+   "date": "2026-06-15",
+   "line_id": "B",
+   "planned_qty": 629,
+   "completed_qty": 615,
+   "inspected_qty": 614,
+   "qualified_qty": 589,
+   "note": "完成当班巡检",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20260616",
+   "date": "2026-06-16",
+   "line_id": "A",
+   "planned_qty": 551,
+   "completed_qty": 521,
+   "inspected_qty": 512,
+   "qualified_qty": 491,
+   "note": "交接时确认在制数量",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20260616",
+   "date": "2026-06-16",
+   "line_id": "B",
+   "planned_qty": 583,
+   "completed_qty": 596,
+   "inspected_qty": 564,
+   "qualified_qty": 552,
+   "note": "按工单完成换型",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20260617",
+   "date": "2026-06-17",
+   "line_id": "A",
+   "planned_qty": 505,
+   "completed_qty": 502,
+   "inspected_qty": 462,
+   "qualified_qty": 454,
+   "note": "末批完成抽样检验",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20260618",
+   "date": "2026-06-18",
+   "line_id": "A",
+   "planned_qty": 459,
+   "completed_qty": 483,
+   "inspected_qty": 459,
+   "qualified_qty": 438,
+   "note": "检验记录已汇总",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20260618",
+   "date": "2026-06-18",
+   "line_id": "B",
+   "planned_qty": 928,
+   "completed_qty": 868,
+   "inspected_qty": 868,
+   "qualified_qty": 856,
+   "note": "交接时确认在制数量",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20260619",
+   "date": "2026-06-19",
+   "line_id": "A",
+   "planned_qty": 413,
+   "completed_qty": 337,
+   "inspected_qty": 329,
+   "qualified_qty": 321,
+   "note": "开线前完成工装确认",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20260619",
+   "date": "2026-06-19",
+   "line_id": "B",
+   "planned_qty": 882,
+   "completed_qty": 849,
+   "inspected_qty": 818,
+   "qualified_qty": 793,
+   "note": "末批完成抽样检验",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20260622",
+   "date": "2026-06-22",
+   "line_id": "A",
+   "planned_qty": 482,
+   "completed_qty": 498,
+   "inspected_qty": 484,
+   "qualified_qty": 459,
+   "note": "检验记录已汇总",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20260622",
+   "date": "2026-06-22",
+   "line_id": "B",
+   "planned_qty": 951,
+   "completed_qty": 883,
+   "inspected_qty": 846,
+   "qualified_qty": 830,
+   "note": "交接时确认在制数量",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20260623",
+   "date": "2026-06-23",
+   "line_id": "A",
+   "planned_qty": 436,
+   "completed_qty": 479,
+   "inspected_qty": 434,
+   "qualified_qty": 422,
+   "note": "开线前完成工装确认",
+   "status": "submitted"
+  },
+  {
+   "report_id": "WX-B-20260623",
+   "date": "2026-06-23",
+   "line_id": "B",
+   "planned_qty": 905,
+   "completed_qty": 864,
+   "inspected_qty": 843,
+   "qualified_qty": 840,
+   "note": "末批完成抽样检验",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20260624",
+   "date": "2026-06-24",
+   "line_id": "A",
+   "planned_qty": 390,
+   "completed_qty": 333,
+   "inspected_qty": 304,
+   "qualified_qty": 279,
+   "note": "按当日排产单投产",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20260624",
+   "date": "2026-06-24",
+   "line_id": "B",
+   "planned_qty": 859,
+   "completed_qty": 845,
+   "inspected_qty": 840,
+   "qualified_qty": 824,
+   "note": "检验记录已汇总",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20260625",
+   "date": "2026-06-25",
+   "line_id": "A",
+   "planned_qty": 781,
+   "completed_qty": 751,
+   "inspected_qty": 738,
+   "qualified_qty": 726,
+   "note": "交接时核对产出数量",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20260625",
+   "date": "2026-06-25",
+   "line_id": "B",
+   "planned_qty": 813,
+   "completed_qty": 826,
+   "inspected_qty": 790,
+   "qualified_qty": 787,
+   "note": "开线前完成工装确认",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20260626",
+   "date": "2026-06-26",
+   "line_id": "A",
+   "planned_qty": 735,
+   "completed_qty": 732,
+   "inspected_qty": 688,
+   "qualified_qty": 663,
+   "note": "复点成品数量",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20260626",
+   "date": "2026-06-26",
+   "line_id": "B",
+   "planned_qty": 767,
+   "completed_qty": 807,
+   "inspected_qty": 787,
+   "qualified_qty": 771,
+   "note": "按当日排产单投产",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20260629",
+   "date": "2026-06-29",
+   "line_id": "A",
+   "planned_qty": 804,
+   "completed_qty": 766,
+   "inspected_qty": 763,
+   "qualified_qty": 747,
+   "note": "交接时核对产出数量",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20260629",
+   "date": "2026-06-29",
+   "line_id": "B",
+   "planned_qty": 836,
+   "completed_qty": 841,
+   "inspected_qty": 815,
+   "qualified_qty": 808,
+   "note": "开线前完成工装确认",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20260630",
+   "date": "2026-06-30",
+   "line_id": "B",
+   "planned_qty": 790,
+   "completed_qty": 822,
+   "inspected_qty": 812,
+   "qualified_qty": 792,
+   "note": "按当日排产单投产",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20260701",
+   "date": "2026-07-01",
+   "line_id": "A",
+   "planned_qty": 772,
+   "completed_qty": 788,
+   "inspected_qty": 770,
+   "qualified_qty": 754,
+   "note": "按批记录抽检结果",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20260701",
+   "date": "2026-07-01",
+   "line_id": "B",
+   "planned_qty": 804,
+   "completed_qty": 736,
+   "inspected_qty": 695,
+   "qualified_qty": 688,
+   "note": "交接时核对产出数量",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20260702",
+   "date": "2026-07-02",
+   "line_id": "A",
+   "planned_qty": 726,
+   "completed_qty": 769,
+   "inspected_qty": 767,
+   "qualified_qty": 764,
+   "note": "完成当班巡检",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20260702",
+   "date": "2026-07-02",
+   "line_id": "B",
+   "planned_qty": 758,
+   "completed_qty": 717,
+   "inspected_qty": 692,
+   "qualified_qty": 672,
+   "note": "复点成品数量",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20260703",
+   "date": "2026-07-03",
+   "line_id": "A",
+   "planned_qty": 680,
+   "completed_qty": 623,
+   "inspected_qty": 590,
+   "qualified_qty": 574,
+   "note": "按工单完成换型",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20260703",
+   "date": "2026-07-03",
+   "line_id": "B",
+   "planned_qty": 712,
+   "completed_qty": 698,
+   "inspected_qty": 689,
+   "qualified_qty": 682,
+   "note": "按批记录抽检结果",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20260706",
+   "date": "2026-07-06",
+   "line_id": "A",
+   "planned_qty": 749,
+   "completed_qty": 784,
+   "inspected_qty": 745,
+   "qualified_qty": 738,
+   "note": "完成当班巡检",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20260706",
+   "date": "2026-07-06",
+   "line_id": "B",
+   "planned_qty": 781,
+   "completed_qty": 732,
+   "inspected_qty": 717,
+   "qualified_qty": 693,
+   "note": "复点成品数量",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20260707",
+   "date": "2026-07-07",
+   "line_id": "A",
+   "planned_qty": 703,
+   "completed_qty": 638,
+   "inspected_qty": 615,
+   "qualified_qty": 595,
+   "note": "按工单完成换型",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20260707",
+   "date": "2026-07-07",
+   "line_id": "B",
+   "planned_qty": 735,
+   "completed_qty": 713,
+   "inspected_qty": 667,
+   "qualified_qty": 656,
+   "note": "按批记录抽检结果",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20260708",
+   "date": "2026-07-08",
+   "line_id": "A",
+   "planned_qty": 657,
+   "completed_qty": 619,
+   "inspected_qty": 612,
+   "qualified_qty": 605,
+   "note": "当班生产记录已归档",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20260708",
+   "date": "2026-07-08",
+   "line_id": "B",
+   "planned_qty": 715,
+   "completed_qty": 0,
+   "inspected_qty": 0,
+   "qualified_qty": 0,
+   "note": "工装待更换，当日未产出",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20260709",
+   "date": "2026-07-09",
+   "line_id": "A",
+   "planned_qty": 611,
+   "completed_qty": 600,
+   "inspected_qty": 562,
+   "qualified_qty": 542,
+   "note": "交接时确认在制数量",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20260709",
+   "date": "2026-07-09",
+   "line_id": "B",
+   "planned_qty": 643,
+   "completed_qty": 675,
+   "inspected_qty": 661,
+   "qualified_qty": 650,
+   "note": "按工单完成换型",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20260710",
+   "date": "2026-07-10",
+   "line_id": "B",
+   "planned_qty": 1034,
+   "completed_qty": 966,
+   "inspected_qty": 921,
+   "qualified_qty": 897,
+   "note": "当班生产记录已归档",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20260713",
+   "date": "2026-07-13",
+   "line_id": "A",
+   "planned_qty": 634,
+   "completed_qty": 615,
+   "inspected_qty": 587,
+   "qualified_qty": 563,
+   "note": "交接时确认在制数量",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20260713",
+   "date": "2026-07-13",
+   "line_id": "B",
+   "planned_qty": 666,
+   "completed_qty": 690,
+   "inspected_qty": 686,
+   "qualified_qty": 671,
+   "note": "按工单完成换型",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20260714",
+   "date": "2026-07-14",
+   "line_id": "A",
+   "planned_qty": 588,
+   "completed_qty": 596,
+   "inspected_qty": 584,
+   "qualified_qty": 573,
+   "note": "末批完成抽样检验",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20260714",
+   "date": "2026-07-14",
+   "line_id": "B",
+   "planned_qty": 620,
+   "completed_qty": 544,
+   "inspected_qty": 509,
+   "qualified_qty": 507,
+   "note": "当班生产记录已归档",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20260715",
+   "date": "2026-07-15",
+   "line_id": "A",
+   "planned_qty": 542,
+   "completed_qty": 577,
+   "inspected_qty": 534,
+   "qualified_qty": 510,
+   "note": "检验记录已汇总",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20260715",
+   "date": "2026-07-15",
+   "line_id": "B",
+   "planned_qty": 1011,
+   "completed_qty": 962,
+   "inspected_qty": 943,
+   "qualified_qty": 928,
+   "note": "交接时确认在制数量",
+   "status": "submitted"
+  },
+  {
+   "report_id": "WX-A-20260716",
+   "date": "2026-07-16",
+   "line_id": "A",
+   "planned_qty": 496,
+   "completed_qty": 431,
+   "inspected_qty": 404,
+   "qualified_qty": 393,
+   "note": "开线前完成工装确认",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20260716",
+   "date": "2026-07-16",
+   "line_id": "B",
+   "planned_qty": 965,
+   "completed_qty": 943,
+   "inspected_qty": 940,
+   "qualified_qty": 938,
+   "note": "末批完成抽样检验",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20260717",
+   "date": "2026-07-17",
+   "line_id": "A",
+   "planned_qty": 450,
+   "completed_qty": 412,
+   "inspected_qty": 401,
+   "qualified_qty": 377,
+   "note": "按当日排产单投产",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20260717",
+   "date": "2026-07-17",
+   "line_id": "B",
+   "planned_qty": 919,
+   "completed_qty": 924,
+   "inspected_qty": 890,
+   "qualified_qty": 875,
+   "note": "检验记录已汇总",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20260720",
+   "date": "2026-07-20",
+   "line_id": "A",
+   "planned_qty": 519,
+   "completed_qty": 446,
+   "inspected_qty": 429,
+   "qualified_qty": 414,
+   "note": "开线前完成工装确认",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20260720",
+   "date": "2026-07-20",
+   "line_id": "B",
+   "planned_qty": 988,
+   "completed_qty": 958,
+   "inspected_qty": 918,
+   "qualified_qty": 912,
+   "note": "末批完成抽样检验",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20260721",
+   "date": "2026-07-21",
+   "line_id": "A",
+   "planned_qty": 473,
+   "completed_qty": 427,
+   "inspected_qty": 426,
+   "qualified_qty": 424,
+   "note": "按当日排产单投产",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20260721",
+   "date": "2026-07-21",
+   "line_id": "B",
+   "planned_qty": 942,
+   "completed_qty": 939,
+   "inspected_qty": 915,
+   "qualified_qty": 896,
+   "note": "检验记录已汇总",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20260722",
+   "date": "2026-07-22",
+   "line_id": "A",
+   "planned_qty": 864,
+   "completed_qty": 845,
+   "inspected_qty": 813,
+   "qualified_qty": 798,
+   "note": "交接时核对产出数量",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20260723",
+   "date": "2026-07-23",
+   "line_id": "A",
+   "planned_qty": 818,
+   "completed_qty": 826,
+   "inspected_qty": 810,
+   "qualified_qty": 808,
+   "note": "复点成品数量",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20260723",
+   "date": "2026-07-23",
+   "line_id": "B",
+   "planned_qty": 850,
+   "completed_qty": 774,
+   "inspected_qty": 735,
+   "qualified_qty": 716,
+   "note": "按当日排产单投产",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20260724",
+   "date": "2026-07-24",
+   "line_id": "A",
+   "planned_qty": 772,
+   "completed_qty": 807,
+   "inspected_qty": 807,
+   "qualified_qty": 792,
+   "note": "按批记录抽检结果",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20260724",
+   "date": "2026-07-24",
+   "line_id": "B",
+   "planned_qty": 804,
+   "completed_qty": 755,
+   "inspected_qty": 732,
+   "qualified_qty": 726,
+   "note": "交接时核对产出数量",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20260727",
+   "date": "2026-07-27",
+   "line_id": "A",
+   "planned_qty": 841,
+   "completed_qty": 841,
+   "inspected_qty": 835,
+   "qualified_qty": 829,
+   "note": "复点成品数量",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20260727",
+   "date": "2026-07-27",
+   "line_id": "B",
+   "planned_qty": 873,
+   "completed_qty": 916,
+   "inspected_qty": 887,
+   "qualified_qty": 864,
+   "note": "按当日排产单投产",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20260728",
+   "date": "2026-07-28",
+   "line_id": "A",
+   "planned_qty": 795,
+   "completed_qty": 822,
+   "inspected_qty": 785,
+   "qualified_qty": 766,
+   "note": "按批记录抽检结果",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20260728",
+   "date": "2026-07-28",
+   "line_id": "B",
+   "planned_qty": 827,
+   "completed_qty": 770,
+   "inspected_qty": 757,
+   "qualified_qty": 747,
+   "note": "交接时核对产出数量",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20260729",
+   "date": "2026-07-29",
+   "line_id": "A",
+   "planned_qty": 749,
+   "completed_qty": 676,
+   "inspected_qty": 655,
+   "qualified_qty": 649,
+   "note": "完成当班巡检",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20260729",
+   "date": "2026-07-29",
+   "line_id": "B",
+   "planned_qty": 781,
+   "completed_qty": 751,
+   "inspected_qty": 707,
+   "qualified_qty": 684,
+   "note": "复点成品数量",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20260730",
+   "date": "2026-07-30",
+   "line_id": "A",
+   "planned_qty": 703,
+   "completed_qty": 657,
+   "inspected_qty": 652,
+   "qualified_qty": 633,
+   "note": "按工单完成换型",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20260730",
+   "date": "2026-07-30",
+   "line_id": "B",
+   "planned_qty": 735,
+   "completed_qty": 732,
+   "inspected_qty": 704,
+   "qualified_qty": 694,
+   "note": "按批记录抽检结果",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20260731",
+   "date": "2026-07-31",
+   "line_id": "A",
+   "planned_qty": 657,
+   "completed_qty": 638,
+   "inspected_qty": 602,
+   "qualified_qty": 596,
+   "note": "当班生产记录已归档",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20260731",
+   "date": "2026-07-31",
+   "line_id": "B",
+   "planned_qty": 689,
+   "completed_qty": 713,
+   "inspected_qty": 701,
+   "qualified_qty": 678,
+   "note": "完成当班巡检",
+   "status": "submitted"
+  },
+  {
+   "report_id": "WX-A-20260803",
+   "date": "2026-08-03",
+   "line_id": "A",
+   "planned_qty": 776,
+   "completed_qty": 722,
+   "inspected_qty": 680,
+   "qualified_qty": 657,
+   "note": "按工单完成换型",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20260803",
+   "date": "2026-08-03",
+   "line_id": "B",
+   "planned_qty": 808,
+   "completed_qty": 797,
+   "inspected_qty": 779,
+   "qualified_qty": 765,
+   "note": "按批记录抽检结果",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20260804",
+   "date": "2026-08-04",
+   "line_id": "A",
+   "planned_qty": 730,
+   "completed_qty": 703,
+   "inspected_qty": 677,
+   "qualified_qty": 667,
+   "note": "当班生产记录已归档",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20260804",
+   "date": "2026-08-04",
+   "line_id": "B",
+   "planned_qty": 762,
+   "completed_qty": 778,
+   "inspected_qty": 776,
+   "qualified_qty": 775,
+   "note": "完成当班巡检",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20260805",
+   "date": "2026-08-05",
+   "line_id": "A",
+   "planned_qty": 684,
+   "completed_qty": 684,
+   "inspected_qty": 674,
+   "qualified_qty": 651,
+   "note": "交接时确认在制数量",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20260805",
+   "date": "2026-08-05",
+   "line_id": "B",
+   "planned_qty": 716,
+   "completed_qty": 759,
+   "inspected_qty": 726,
+   "qualified_qty": 712,
+   "note": "按工单完成换型",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20260806",
+   "date": "2026-08-06",
+   "line_id": "A",
+   "planned_qty": 220,
+   "completed_qty": 191,
+   "inspected_qty": 177,
+   "qualified_qty": 151,
+   "note": "试制批次留置复检",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20260806",
+   "date": "2026-08-06",
+   "line_id": "B",
+   "planned_qty": 670,
+   "completed_qty": 613,
+   "inspected_qty": 596,
+   "qualified_qty": 595,
+   "note": "当班生产记录已归档",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20260807",
+   "date": "2026-08-07",
+   "line_id": "A",
+   "planned_qty": 592,
+   "completed_qty": 519,
+   "inspected_qty": 494,
+   "qualified_qty": 471,
+   "note": "检验记录已汇总",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20260807",
+   "date": "2026-08-07",
+   "line_id": "B",
+   "planned_qty": 1061,
+   "completed_qty": 1031,
+   "inspected_qty": 1030,
+   "qualified_qty": 1016,
+   "note": "交接时确认在制数量",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20260810",
+   "date": "2026-08-10",
+   "line_id": "A",
+   "planned_qty": 661,
+   "completed_qty": 680,
+   "inspected_qty": 649,
+   "qualified_qty": 635,
+   "note": "末批完成抽样检验",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20260810",
+   "date": "2026-08-10",
+   "line_id": "B",
+   "planned_qty": 693,
+   "completed_qty": 628,
+   "inspected_qty": 621,
+   "qualified_qty": 616,
+   "note": "当班生产记录已归档",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20260811",
+   "date": "2026-08-11",
+   "line_id": "A",
+   "planned_qty": 615,
+   "completed_qty": 661,
+   "inspected_qty": 646,
+   "qualified_qty": 645,
+   "note": "检验记录已汇总",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20260812",
+   "date": "2026-08-12",
+   "line_id": "A",
+   "planned_qty": 569,
+   "completed_qty": 515,
+   "inspected_qty": 469,
+   "qualified_qty": 455,
+   "note": "开线前完成工装确认",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20260812",
+   "date": "2026-08-12",
+   "line_id": "B",
+   "planned_qty": 1038,
+   "completed_qty": 1027,
+   "inspected_qty": 1005,
+   "qualified_qty": 1000,
+   "note": "末批完成抽样检验",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20260813",
+   "date": "2026-08-13",
+   "line_id": "A",
+   "planned_qty": 523,
+   "completed_qty": 496,
+   "inspected_qty": 466,
+   "qualified_qty": 465,
+   "note": "按当日排产单投产",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20260813",
+   "date": "2026-08-13",
+   "line_id": "B",
+   "planned_qty": 992,
+   "completed_qty": 1008,
+   "inspected_qty": 1002,
+   "qualified_qty": 984,
+   "note": "检验记录已汇总",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20260814",
+   "date": "2026-08-14",
+   "line_id": "A",
+   "planned_qty": 914,
+   "completed_qty": 914,
+   "inspected_qty": 900,
+   "qualified_qty": 886,
+   "note": "交接时核对产出数量",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20260814",
+   "date": "2026-08-14",
+   "line_id": "B",
+   "planned_qty": 946,
+   "completed_qty": 989,
+   "inspected_qty": 952,
+   "qualified_qty": 947,
+   "note": "开线前完成工装确认",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20260817",
+   "date": "2026-08-17",
+   "line_id": "A",
+   "planned_qty": 546,
+   "completed_qty": 511,
+   "inspected_qty": 491,
+   "qualified_qty": 486,
+   "note": "按当日排产单投产",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20260817",
+   "date": "2026-08-17",
+   "line_id": "B",
+   "planned_qty": 1015,
+   "completed_qty": 1023,
+   "inspected_qty": 980,
+   "qualified_qty": 958,
+   "note": "检验记录已汇总",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20260818",
+   "date": "2026-08-18",
+   "line_id": "A",
+   "planned_qty": 500,
+   "completed_qty": 492,
+   "inspected_qty": 488,
+   "qualified_qty": 470,
+   "note": "交接时核对产出数量",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20260818",
+   "date": "2026-08-18",
+   "line_id": "B",
+   "planned_qty": 969,
+   "completed_qty": 1004,
+   "inspected_qty": 977,
+   "qualified_qty": 968,
+   "note": "开线前完成工装确认",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20260819",
+   "date": "2026-08-19",
+   "line_id": "A",
+   "planned_qty": 891,
+   "completed_qty": 910,
+   "inspected_qty": 875,
+   "qualified_qty": 870,
+   "note": "复点成品数量",
+   "status": "submitted"
+  },
+  {
+   "report_id": "WX-B-20260819",
+   "date": "2026-08-19",
+   "line_id": "B",
+   "planned_qty": 923,
+   "completed_qty": 858,
+   "inspected_qty": 847,
+   "qualified_qty": 825,
+   "note": "按当日排产单投产",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20260820",
+   "date": "2026-08-20",
+   "line_id": "A",
+   "planned_qty": 845,
+   "completed_qty": 891,
+   "inspected_qty": 872,
+   "qualified_qty": 854,
+   "note": "按批记录抽检结果",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20260820",
+   "date": "2026-08-20",
+   "line_id": "B",
+   "planned_qty": 877,
+   "completed_qty": 839,
+   "inspected_qty": 797,
+   "qualified_qty": 788,
+   "note": "交接时核对产出数量",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20260821",
+   "date": "2026-08-21",
+   "line_id": "A",
+   "planned_qty": 799,
+   "completed_qty": 745,
+   "inspected_qty": 742,
+   "qualified_qty": 737,
+   "note": "完成当班巡检",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20260821",
+   "date": "2026-08-21",
+   "line_id": "B",
+   "planned_qty": 831,
+   "completed_qty": 820,
+   "inspected_qty": 794,
+   "qualified_qty": 772,
+   "note": "复点成品数量",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20260824",
+   "date": "2026-08-24",
+   "line_id": "A",
+   "planned_qty": 868,
+   "completed_qty": 906,
+   "inspected_qty": 897,
+   "qualified_qty": 875,
+   "note": "按批记录抽检结果",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20260824",
+   "date": "2026-08-24",
+   "line_id": "B",
+   "planned_qty": 900,
+   "completed_qty": 854,
+   "inspected_qty": 822,
+   "qualified_qty": 809,
+   "note": "交接时核对产出数量",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20260825",
+   "date": "2026-08-25",
+   "line_id": "A",
+   "planned_qty": 822,
+   "completed_qty": 760,
+   "inspected_qty": 720,
+   "qualified_qty": 711,
+   "note": "完成当班巡检",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20260825",
+   "date": "2026-08-25",
+   "line_id": "B",
+   "planned_qty": 854,
+   "completed_qty": 835,
+   "inspected_qty": 819,
+   "qualified_qty": 819,
+   "note": "复点成品数量",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20260826",
+   "date": "2026-08-26",
+   "line_id": "A",
+   "planned_qty": 776,
+   "completed_qty": 741,
+   "inspected_qty": 717,
+   "qualified_qty": 695,
+   "note": "按工单完成换型",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20260826",
+   "date": "2026-08-26",
+   "line_id": "B",
+   "planned_qty": 808,
+   "completed_qty": 816,
+   "inspected_qty": 816,
+   "qualified_qty": 803,
+   "note": "按批记录抽检结果",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20260827",
+   "date": "2026-08-27",
+   "line_id": "A",
+   "planned_qty": 730,
+   "completed_qty": 722,
+   "inspected_qty": 714,
+   "qualified_qty": 705,
+   "note": "当班生产记录已归档",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20260827",
+   "date": "2026-08-27",
+   "line_id": "B",
+   "planned_qty": 762,
+   "completed_qty": 797,
+   "inspected_qty": 766,
+   "qualified_qty": 766,
+   "note": "完成当班巡检",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20260828",
+   "date": "2026-08-28",
+   "line_id": "A",
+   "planned_qty": 684,
+   "completed_qty": 703,
+   "inspected_qty": 664,
+   "qualified_qty": 642,
+   "note": "交接时确认在制数量",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20260828",
+   "date": "2026-08-28",
+   "line_id": "B",
+   "planned_qty": 716,
+   "completed_qty": 651,
+   "inspected_qty": 636,
+   "qualified_qty": 623,
+   "note": "按工单完成换型",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20260831",
+   "date": "2026-08-31",
+   "line_id": "A",
+   "planned_qty": 753,
+   "completed_qty": 737,
+   "inspected_qty": 692,
+   "qualified_qty": 679,
+   "note": "当班生产记录已归档",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20260831",
+   "date": "2026-08-31",
+   "line_id": "B",
+   "planned_qty": 785,
+   "completed_qty": 812,
+   "inspected_qty": 791,
+   "qualified_qty": 787,
+   "note": "完成当班巡检",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20260901",
+   "date": "2026-09-01",
+   "line_id": "A",
+   "planned_qty": 682,
+   "completed_qty": 693,
+   "inspected_qty": 664,
+   "qualified_qty": 664,
+   "note": "交接时确认在制数量",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20260901",
+   "date": "2026-09-01",
+   "line_id": "B",
+   "planned_qty": 714,
+   "completed_qty": 641,
+   "inspected_qty": 636,
+   "qualified_qty": 619,
+   "note": "按工单完成换型",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20260902",
+   "date": "2026-09-02",
+   "line_id": "A",
+   "planned_qty": 636,
+   "completed_qty": 674,
+   "inspected_qty": 661,
+   "qualified_qty": 648,
+   "note": "末批完成抽样检验",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20260902",
+   "date": "2026-09-02",
+   "line_id": "B",
+   "planned_qty": 668,
+   "completed_qty": 622,
+   "inspected_qty": 586,
+   "qualified_qty": 582,
+   "note": "当班生产记录已归档",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20260903",
+   "date": "2026-09-03",
+   "line_id": "B",
+   "planned_qty": 1059,
+   "completed_qty": 1040,
+   "inspected_qty": 1020,
+   "qualified_qty": 1003,
+   "note": "交接时确认在制数量",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20260904",
+   "date": "2026-09-04",
+   "line_id": "A",
+   "planned_qty": 544,
+   "completed_qty": 509,
+   "inspected_qty": 481,
+   "qualified_qty": 468,
+   "note": "开线前完成工装确认",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20260904",
+   "date": "2026-09-04",
+   "line_id": "B",
+   "planned_qty": 1013,
+   "completed_qty": 1021,
+   "inspected_qty": 1017,
+   "qualified_qty": 1013,
+   "note": "末批完成抽样检验",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20260907",
+   "date": "2026-09-07",
+   "line_id": "A",
+   "planned_qty": 613,
+   "completed_qty": 543,
+   "inspected_qty": 509,
+   "qualified_qty": 505,
+   "note": "检验记录已汇总",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20260907",
+   "date": "2026-09-07",
+   "line_id": "B",
+   "planned_qty": 645,
+   "completed_qty": 618,
+   "inspected_qty": 608,
+   "qualified_qty": 587,
+   "note": "交接时确认在制数量",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20260908",
+   "date": "2026-09-08",
+   "line_id": "A",
+   "planned_qty": 567,
+   "completed_qty": 524,
+   "inspected_qty": 506,
+   "qualified_qty": 489,
+   "note": "开线前完成工装确认",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20260908",
+   "date": "2026-09-08",
+   "line_id": "B",
+   "planned_qty": 1036,
+   "completed_qty": 1036,
+   "inspected_qty": 995,
+   "qualified_qty": 987,
+   "note": "末批完成抽样检验",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20260909",
+   "date": "2026-09-09",
+   "line_id": "A",
+   "planned_qty": 521,
+   "completed_qty": 505,
+   "inspected_qty": 503,
+   "qualified_qty": 499,
+   "note": "按当日排产单投产",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20260909",
+   "date": "2026-09-09",
+   "line_id": "B",
+   "planned_qty": 990,
+   "completed_qty": 1017,
+   "inspected_qty": 992,
+   "qualified_qty": 971,
+   "note": "检验记录已汇总",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20260910",
+   "date": "2026-09-10",
+   "line_id": "A",
+   "planned_qty": 475,
+   "completed_qty": 486,
+   "inspected_qty": 453,
+   "qualified_qty": 436,
+   "note": "交接时核对产出数量",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20260910",
+   "date": "2026-09-10",
+   "line_id": "B",
+   "planned_qty": 944,
+   "completed_qty": 871,
+   "inspected_qty": 862,
+   "qualified_qty": 854,
+   "note": "开线前完成工装确认",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20260911",
+   "date": "2026-09-11",
+   "line_id": "A",
+   "planned_qty": 866,
+   "completed_qty": 904,
+   "inspected_qty": 887,
+   "qualified_qty": 883,
+   "note": "复点成品数量",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20260911",
+   "date": "2026-09-11",
+   "line_id": "B",
+   "planned_qty": 898,
+   "completed_qty": 852,
+   "inspected_qty": 812,
+   "qualified_qty": 791,
+   "note": "按当日排产单投产",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20260914",
+   "date": "2026-09-14",
+   "line_id": "A",
+   "planned_qty": 498,
+   "completed_qty": 501,
+   "inspected_qty": 478,
+   "qualified_qty": 457,
+   "note": "交接时核对产出数量",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20260914",
+   "date": "2026-09-14",
+   "line_id": "B",
+   "planned_qty": 967,
+   "completed_qty": 1013,
+   "inspected_qty": 967,
+   "qualified_qty": 955,
+   "note": "开线前完成工装确认",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20260915",
+   "date": "2026-09-15",
+   "line_id": "A",
+   "planned_qty": 889,
+   "completed_qty": 919,
+   "inspected_qty": 912,
+   "qualified_qty": 904,
+   "note": "复点成品数量",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20260915",
+   "date": "2026-09-15",
+   "line_id": "B",
+   "planned_qty": 921,
+   "completed_qty": 867,
+   "inspected_qty": 837,
+   "qualified_qty": 812,
+   "note": "按当日排产单投产",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20260916",
+   "date": "2026-09-16",
+   "line_id": "A",
+   "planned_qty": 843,
+   "completed_qty": 773,
+   "inspected_qty": 735,
+   "qualified_qty": 714,
+   "note": "按批记录抽检结果",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20260917",
+   "date": "2026-09-17",
+   "line_id": "A",
+   "planned_qty": 797,
+   "completed_qty": 754,
+   "inspected_qty": 732,
+   "qualified_qty": 724,
+   "note": "完成当班巡检",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20260917",
+   "date": "2026-09-17",
+   "line_id": "B",
+   "planned_qty": 829,
+   "completed_qty": 829,
+   "inspected_qty": 784,
+   "qualified_qty": 759,
+   "note": "复点成品数量",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20260918",
+   "date": "2026-09-18",
+   "line_id": "A",
+   "planned_qty": 751,
+   "completed_qty": 735,
+   "inspected_qty": 729,
+   "qualified_qty": 708,
+   "note": "按工单完成换型",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20260918",
+   "date": "2026-09-18",
+   "line_id": "B",
+   "planned_qty": 0,
+   "completed_qty": 0,
+   "inspected_qty": 0,
+   "qualified_qty": 0,
+   "note": "停线盘点，按日历报送",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20260921",
+   "date": "2026-09-21",
+   "line_id": "A",
+   "planned_qty": 820,
+   "completed_qty": 769,
+   "inspected_qty": 757,
+   "qualified_qty": 745,
+   "note": "完成当班巡检",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20260921",
+   "date": "2026-09-21",
+   "line_id": "B",
+   "planned_qty": 852,
+   "completed_qty": 844,
+   "inspected_qty": 809,
+   "qualified_qty": 806,
+   "note": "复点成品数量",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20260922",
+   "date": "2026-09-22",
+   "line_id": "A",
+   "planned_qty": 774,
+   "completed_qty": 750,
+   "inspected_qty": 707,
+   "qualified_qty": 682,
+   "note": "按工单完成换型",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20260922",
+   "date": "2026-09-22",
+   "line_id": "B",
+   "planned_qty": 806,
+   "completed_qty": 825,
+   "inspected_qty": 806,
+   "qualified_qty": 790,
+   "note": "按批记录抽检结果",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20260923",
+   "date": "2026-09-23",
+   "line_id": "A",
+   "planned_qty": 728,
+   "completed_qty": 731,
+   "inspected_qty": 704,
+   "qualified_qty": 692,
+   "note": "当班生产记录已归档",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20260923",
+   "date": "2026-09-23",
+   "line_id": "B",
+   "planned_qty": 760,
+   "completed_qty": 806,
+   "inspected_qty": 803,
+   "qualified_qty": 800,
+   "note": "完成当班巡检",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20260924",
+   "date": "2026-09-24",
+   "line_id": "A",
+   "planned_qty": 682,
+   "completed_qty": 712,
+   "inspected_qty": 701,
+   "qualified_qty": 676,
+   "note": "交接时确认在制数量",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20260924",
+   "date": "2026-09-24",
+   "line_id": "B",
+   "planned_qty": 714,
+   "completed_qty": 660,
+   "inspected_qty": 626,
+   "qualified_qty": 610,
+   "note": "按工单完成换型",
+   "status": "submitted"
+  },
+  {
+   "report_id": "WX-A-20260925",
+   "date": "2026-09-25",
+   "line_id": "A",
+   "planned_qty": 636,
+   "completed_qty": 566,
+   "inspected_qty": 524,
+   "qualified_qty": 512,
+   "note": "末批完成抽样检验",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20260925",
+   "date": "2026-09-25",
+   "line_id": "B",
+   "planned_qty": 668,
+   "completed_qty": 641,
+   "inspected_qty": 623,
+   "qualified_qty": 620,
+   "note": "当班生产记录已归档",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20260928",
+   "date": "2026-09-28",
+   "line_id": "A",
+   "planned_qty": 705,
+   "completed_qty": 727,
+   "inspected_qty": 726,
+   "qualified_qty": 723,
+   "note": "交接时确认在制数量",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20260928",
+   "date": "2026-09-28",
+   "line_id": "B",
+   "planned_qty": 737,
+   "completed_qty": 675,
+   "inspected_qty": 651,
+   "qualified_qty": 631,
+   "note": "按工单完成换型",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20260929",
+   "date": "2026-09-29",
+   "line_id": "A",
+   "planned_qty": 659,
+   "completed_qty": 708,
+   "inspected_qty": 676,
+   "qualified_qty": 660,
+   "note": "末批完成抽样检验",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20260929",
+   "date": "2026-09-29",
+   "line_id": "B",
+   "planned_qty": 691,
+   "completed_qty": 656,
+   "inspected_qty": 648,
+   "qualified_qty": 641,
+   "note": "当班生产记录已归档",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20260930",
+   "date": "2026-09-30",
+   "line_id": "A",
+   "planned_qty": 613,
+   "completed_qty": 562,
+   "inspected_qty": 546,
+   "qualified_qty": 543,
+   "note": "检验记录已汇总",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20260930",
+   "date": "2026-09-30",
+   "line_id": "B",
+   "planned_qty": 645,
+   "completed_qty": 637,
+   "inspected_qty": 598,
+   "qualified_qty": 578,
+   "note": "交接时确认在制数量",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20261001",
+   "date": "2026-10-01",
+   "line_id": "A",
+   "planned_qty": 522,
+   "completed_qty": 498,
+   "inspected_qty": 498,
+   "qualified_qty": 482,
+   "note": "开线前完成工装确认",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20261001",
+   "date": "2026-10-01",
+   "line_id": "B",
+   "planned_qty": 991,
+   "completed_qty": 1010,
+   "inspected_qty": 987,
+   "qualified_qty": 980,
+   "note": "末批完成抽样检验",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20261002",
+   "date": "2026-10-02",
+   "line_id": "A",
+   "planned_qty": 476,
+   "completed_qty": 479,
+   "inspected_qty": 448,
+   "qualified_qty": 445,
+   "note": "按当日排产单投产",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20261002",
+   "date": "2026-10-02",
+   "line_id": "B",
+   "planned_qty": 945,
+   "completed_qty": 991,
+   "inspected_qty": 984,
+   "qualified_qty": 964,
+   "note": "检验记录已汇总",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20261005",
+   "date": "2026-10-05",
+   "line_id": "A",
+   "planned_qty": 545,
+   "completed_qty": 513,
+   "inspected_qty": 476,
+   "qualified_qty": 456,
+   "note": "开线前完成工装确认",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20261005",
+   "date": "2026-10-05",
+   "line_id": "B",
+   "planned_qty": 1014,
+   "completed_qty": 1025,
+   "inspected_qty": 1012,
+   "qualified_qty": 1001,
+   "note": "末批完成抽样检验",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20261006",
+   "date": "2026-10-06",
+   "line_id": "A",
+   "planned_qty": 499,
+   "completed_qty": 494,
+   "inspected_qty": 473,
+   "qualified_qty": 466,
+   "note": "按当日排产单投产",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20261006",
+   "date": "2026-10-06",
+   "line_id": "B",
+   "planned_qty": 968,
+   "completed_qty": 1006,
+   "inspected_qty": 962,
+   "qualified_qty": 938,
+   "note": "检验记录已汇总",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20261007",
+   "date": "2026-10-07",
+   "line_id": "A",
+   "planned_qty": 453,
+   "completed_qty": 475,
+   "inspected_qty": 470,
+   "qualified_qty": 450,
+   "note": "交接时核对产出数量",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20261007",
+   "date": "2026-10-07",
+   "line_id": "B",
+   "planned_qty": 922,
+   "completed_qty": 860,
+   "inspected_qty": 832,
+   "qualified_qty": 821,
+   "note": "开线前完成工装确认",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20261008",
+   "date": "2026-10-08",
+   "line_id": "A",
+   "planned_qty": 844,
+   "completed_qty": 893,
+   "inspected_qty": 857,
+   "qualified_qty": 850,
+   "note": "复点成品数量",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20261008",
+   "date": "2026-10-08",
+   "line_id": "B",
+   "planned_qty": 876,
+   "completed_qty": 841,
+   "inspected_qty": 829,
+   "qualified_qty": 805,
+   "note": "按当日排产单投产",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20261009",
+   "date": "2026-10-09",
+   "line_id": "A",
+   "planned_qty": 798,
+   "completed_qty": 747,
+   "inspected_qty": 727,
+   "qualified_qty": 707,
+   "note": "按批记录抽检结果",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20261009",
+   "date": "2026-10-09",
+   "line_id": "B",
+   "planned_qty": 830,
+   "completed_qty": 822,
+   "inspected_qty": 779,
+   "qualified_qty": 768,
+   "note": "交接时核对产出数量",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20261012",
+   "date": "2026-10-12",
+   "line_id": "A",
+   "planned_qty": 430,
+   "completed_qty": 471,
+   "inspected_qty": 445,
+   "qualified_qty": 434,
+   "note": "复点成品数量",
+   "status": "submitted"
+  },
+  {
+   "report_id": "WX-B-20261012",
+   "date": "2026-10-12",
+   "line_id": "B",
+   "planned_qty": 899,
+   "completed_qty": 856,
+   "inspected_qty": 854,
+   "qualified_qty": 852,
+   "note": "按当日排产单投产",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20261013",
+   "date": "2026-10-13",
+   "line_id": "A",
+   "planned_qty": 821,
+   "completed_qty": 762,
+   "inspected_qty": 752,
+   "qualified_qty": 728,
+   "note": "按批记录抽检结果",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20261013",
+   "date": "2026-10-13",
+   "line_id": "B",
+   "planned_qty": 853,
+   "completed_qty": 837,
+   "inspected_qty": 804,
+   "qualified_qty": 789,
+   "note": "交接时核对产出数量",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20261014",
+   "date": "2026-10-14",
+   "line_id": "A",
+   "planned_qty": 775,
+   "completed_qty": 743,
+   "inspected_qty": 702,
+   "qualified_qty": 691,
+   "note": "完成当班巡检",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20261014",
+   "date": "2026-10-14",
+   "line_id": "B",
+   "planned_qty": 807,
+   "completed_qty": 818,
+   "inspected_qty": 801,
+   "qualified_qty": 799,
+   "note": "复点成品数量",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20261015",
+   "date": "2026-10-15",
+   "line_id": "A",
+   "planned_qty": 729,
+   "completed_qty": 724,
+   "inspected_qty": 699,
+   "qualified_qty": 675,
+   "note": "按工单完成换型",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20261015",
+   "date": "2026-10-15",
+   "line_id": "B",
+   "planned_qty": 761,
+   "completed_qty": 799,
+   "inspected_qty": 798,
+   "qualified_qty": 783,
+   "note": "按批记录抽检结果",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20261016",
+   "date": "2026-10-16",
+   "line_id": "B",
+   "planned_qty": 715,
+   "completed_qty": 653,
+   "inspected_qty": 621,
+   "qualified_qty": 619,
+   "note": "完成当班巡检",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20261019",
+   "date": "2026-10-19",
+   "line_id": "A",
+   "planned_qty": 752,
+   "completed_qty": 739,
+   "inspected_qty": 724,
+   "qualified_qty": 722,
+   "note": "按工单完成换型",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20261019",
+   "date": "2026-10-19",
+   "line_id": "B",
+   "planned_qty": 784,
+   "completed_qty": 814,
+   "inspected_qty": 776,
+   "qualified_qty": 757,
+   "note": "按批记录抽检结果",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20261020",
+   "date": "2026-10-20",
+   "line_id": "A",
+   "planned_qty": 706,
+   "completed_qty": 720,
+   "inspected_qty": 674,
+   "qualified_qty": 659,
+   "note": "当班生产记录已归档",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20261020",
+   "date": "2026-10-20",
+   "line_id": "B",
+   "planned_qty": 738,
+   "completed_qty": 668,
+   "inspected_qty": 646,
+   "qualified_qty": 640,
+   "note": "完成当班巡检",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20261021",
+   "date": "2026-10-21",
+   "line_id": "A",
+   "planned_qty": 375,
+   "completed_qty": 371,
+   "inspected_qty": 358,
+   "qualified_qty": 352,
+   "note": "缩短排班后按计划收尾",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20261021",
+   "date": "2026-10-21",
+   "line_id": "B",
+   "planned_qty": 692,
+   "completed_qty": 649,
+   "inspected_qty": 643,
+   "qualified_qty": 624,
+   "note": "按工单完成换型",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20261022",
+   "date": "2026-10-22",
+   "line_id": "A",
+   "planned_qty": 614,
+   "completed_qty": 555,
+   "inspected_qty": 541,
+   "qualified_qty": 526,
+   "note": "末批完成抽样检验",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20261022",
+   "date": "2026-10-22",
+   "line_id": "B",
+   "planned_qty": 646,
+   "completed_qty": 630,
+   "inspected_qty": 593,
+   "qualified_qty": 587,
+   "note": "当班生产记录已归档",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20261023",
+   "date": "2026-10-23",
+   "line_id": "A",
+   "planned_qty": 568,
+   "completed_qty": 536,
+   "inspected_qty": 491,
+   "qualified_qty": 489,
+   "note": "检验记录已汇总",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20261023",
+   "date": "2026-10-23",
+   "line_id": "B",
+   "planned_qty": 600,
+   "completed_qty": 611,
+   "inspected_qty": 590,
+   "qualified_qty": 571,
+   "note": "交接时确认在制数量",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20261026",
+   "date": "2026-10-26",
+   "line_id": "A",
+   "planned_qty": 637,
+   "completed_qty": 570,
+   "inspected_qty": 566,
+   "qualified_qty": 547,
+   "note": "末批完成抽样检验",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20261026",
+   "date": "2026-10-26",
+   "line_id": "B",
+   "planned_qty": 669,
+   "completed_qty": 645,
+   "inspected_qty": 618,
+   "qualified_qty": 608,
+   "note": "当班生产记录已归档",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20261027",
+   "date": "2026-10-27",
+   "line_id": "A",
+   "planned_qty": 591,
+   "completed_qty": 551,
+   "inspected_qty": 516,
+   "qualified_qty": 510,
+   "note": "检验记录已汇总",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20261027",
+   "date": "2026-10-27",
+   "line_id": "B",
+   "planned_qty": 623,
+   "completed_qty": 626,
+   "inspected_qty": 615,
+   "qualified_qty": 592,
+   "note": "交接时确认在制数量",
+   "status": "submitted"
+  },
+  {
+   "report_id": "WX-A-20261028",
+   "date": "2026-10-28",
+   "line_id": "A",
+   "planned_qty": 545,
+   "completed_qty": 532,
+   "inspected_qty": 513,
+   "qualified_qty": 494,
+   "note": "开线前完成工装确认",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20261028",
+   "date": "2026-10-28",
+   "line_id": "B",
+   "planned_qty": 1014,
+   "completed_qty": 1044,
+   "inspected_qty": 1002,
+   "qualified_qty": 992,
+   "note": "末批完成抽样检验",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20261029",
+   "date": "2026-10-29",
+   "line_id": "A",
+   "planned_qty": 499,
+   "completed_qty": 513,
+   "inspected_qty": 510,
+   "qualified_qty": 504,
+   "note": "按当日排产单投产",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20261029",
+   "date": "2026-10-29",
+   "line_id": "B",
+   "planned_qty": 968,
+   "completed_qty": 898,
+   "inspected_qty": 872,
+   "qualified_qty": 849,
+   "note": "检验记录已汇总",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20261030",
+   "date": "2026-10-30",
+   "line_id": "A",
+   "planned_qty": 453,
+   "completed_qty": 494,
+   "inspected_qty": 460,
+   "qualified_qty": 441,
+   "note": "交接时核对产出数量",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20261030",
+   "date": "2026-10-30",
+   "line_id": "B",
+   "planned_qty": 922,
+   "completed_qty": 879,
+   "inspected_qty": 869,
+   "qualified_qty": 859,
+   "note": "开线前完成工装确认",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20261102",
+   "date": "2026-11-02",
+   "line_id": "A",
+   "planned_qty": 703,
+   "completed_qty": 652,
+   "inspected_qty": 641,
+   "qualified_qty": 636,
+   "note": "交接时复核当班数量",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20261102",
+   "date": "2026-11-02",
+   "line_id": "B",
+   "planned_qty": 950,
+   "completed_qty": 940,
+   "inspected_qty": 910,
+   "qualified_qty": 892,
+   "note": "完成常规巡检",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20261103",
+   "date": "2026-11-03",
+   "line_id": "A",
+   "planned_qty": 587,
+   "completed_qty": 553,
+   "inspected_qty": 531,
+   "qualified_qty": 521,
+   "note": "当班数量已复点",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20261103",
+   "date": "2026-11-03",
+   "line_id": "B",
+   "planned_qty": 834,
+   "completed_qty": 841,
+   "inspected_qty": 800,
+   "qualified_qty": 799,
+   "note": "末批完成抽检",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20261104",
+   "date": "2026-11-04",
+   "line_id": "A",
+   "planned_qty": 790,
+   "completed_qty": 773,
+   "inspected_qty": 740,
+   "qualified_qty": 725,
+   "note": "完成常规巡检",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20261104",
+   "date": "2026-11-04",
+   "line_id": "B",
+   "planned_qty": 718,
+   "completed_qty": 742,
+   "inspected_qty": 733,
+   "qualified_qty": 727,
+   "note": "当班生产记录已汇总",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20261105",
+   "date": "2026-11-05",
+   "line_id": "A",
+   "planned_qty": 674,
+   "completed_qty": 674,
+   "inspected_qty": 673,
+   "qualified_qty": 653,
+   "note": "末批完成抽检",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20261105",
+   "date": "2026-11-05",
+   "line_id": "B",
+   "planned_qty": 921,
+   "completed_qty": 962,
+   "inspected_qty": 942,
+   "qualified_qty": 931,
+   "note": "按排产单组织生产",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20261106",
+   "date": "2026-11-06",
+   "line_id": "A",
+   "planned_qty": 558,
+   "completed_qty": 575,
+   "inspected_qty": 563,
+   "qualified_qty": 560,
+   "note": "当班生产记录已汇总",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20261106",
+   "date": "2026-11-06",
+   "line_id": "B",
+   "planned_qty": 805,
+   "completed_qty": 751,
+   "inspected_qty": 720,
+   "qualified_qty": 704,
+   "note": "交接时复核当班数量",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20261109",
+   "date": "2026-11-09",
+   "line_id": "A",
+   "planned_qty": 529,
+   "completed_qty": 485,
+   "inspected_qty": 483,
+   "qualified_qty": 465,
+   "note": "当班数量已复点",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20261109",
+   "date": "2026-11-09",
+   "line_id": "B",
+   "planned_qty": 690,
+   "completed_qty": 0,
+   "inspected_qty": 0,
+   "qualified_qty": 0,
+   "note": "设备例行检查超时，本日未产出",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20261110",
+   "date": "2026-11-10",
+   "line_id": "A",
+   "planned_qty": 732,
+   "completed_qty": 705,
+   "inspected_qty": 692,
+   "qualified_qty": 691,
+   "note": "完成常规巡检",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20261110",
+   "date": "2026-11-10",
+   "line_id": "B",
+   "planned_qty": 660,
+   "completed_qty": 674,
+   "inspected_qty": 642,
+   "qualified_qty": 628,
+   "note": "当班生产记录已汇总",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20261111",
+   "date": "2026-11-11",
+   "line_id": "A",
+   "planned_qty": 616,
+   "completed_qty": 606,
+   "inspected_qty": 582,
+   "qualified_qty": 576,
+   "note": "末批完成抽检",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20261111",
+   "date": "2026-11-11",
+   "line_id": "B",
+   "planned_qty": 863,
+   "completed_qty": 894,
+   "inspected_qty": 894,
+   "qualified_qty": 875,
+   "note": "按排产单组织生产",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20261112",
+   "date": "2026-11-12",
+   "line_id": "A",
+   "planned_qty": 500,
+   "completed_qty": 507,
+   "inspected_qty": 472,
+   "qualified_qty": 461,
+   "note": "当班生产记录已汇总",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20261113",
+   "date": "2026-11-13",
+   "line_id": "A",
+   "planned_qty": 703,
+   "completed_qty": 727,
+   "inspected_qty": 724,
+   "qualified_qty": 708,
+   "note": "按排产单组织生产",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20261113",
+   "date": "2026-11-13",
+   "line_id": "B",
+   "planned_qty": 950,
+   "completed_qty": 903,
+   "inspected_qty": 881,
+   "qualified_qty": 874,
+   "note": "当班数量已复点",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20261116",
+   "date": "2026-11-16",
+   "line_id": "A",
+   "planned_qty": 674,
+   "completed_qty": 637,
+   "inspected_qty": 601,
+   "qualified_qty": 592,
+   "note": "完成常规巡检",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20261116",
+   "date": "2026-11-16",
+   "line_id": "B",
+   "planned_qty": 921,
+   "completed_qty": 925,
+   "inspected_qty": 913,
+   "qualified_qty": 913,
+   "note": "当班生产记录已汇总",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20261117",
+   "date": "2026-11-17",
+   "line_id": "A",
+   "planned_qty": 558,
+   "completed_qty": 538,
+   "inspected_qty": 534,
+   "qualified_qty": 520,
+   "note": "末批完成抽检",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20261117",
+   "date": "2026-11-17",
+   "line_id": "B",
+   "planned_qty": 805,
+   "completed_qty": 826,
+   "inspected_qty": 803,
+   "qualified_qty": 798,
+   "note": "按排产单组织生产",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20261118",
+   "date": "2026-11-18",
+   "line_id": "A",
+   "planned_qty": 0,
+   "completed_qty": 0,
+   "inspected_qty": 0,
+   "qualified_qty": 0,
+   "note": "计划检修，按日历提交零值日报",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20261118",
+   "date": "2026-11-18",
+   "line_id": "B",
+   "planned_qty": 689,
+   "completed_qty": 727,
+   "inspected_qty": 693,
+   "qualified_qty": 683,
+   "note": "交接时复核当班数量",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20261119",
+   "date": "2026-11-19",
+   "line_id": "A",
+   "planned_qty": 645,
+   "completed_qty": 659,
+   "inspected_qty": 633,
+   "qualified_qty": 631,
+   "note": "按排产单组织生产",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20261119",
+   "date": "2026-11-19",
+   "line_id": "B",
+   "planned_qty": 892,
+   "completed_qty": 835,
+   "inspected_qty": 833,
+   "qualified_qty": 818,
+   "note": "当班数量已复点",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20261120",
+   "date": "2026-11-20",
+   "line_id": "A",
+   "planned_qty": 140,
+   "completed_qty": 133,
+   "inspected_qty": 117,
+   "qualified_qty": 106,
+   "note": "换线后完成小批试产",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20261120",
+   "date": "2026-11-20",
+   "line_id": "B",
+   "planned_qty": 776,
+   "completed_qty": 736,
+   "inspected_qty": 723,
+   "qualified_qty": 703,
+   "note": "完成常规巡检",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20261123",
+   "date": "2026-11-23",
+   "line_id": "A",
+   "planned_qty": 500,
+   "completed_qty": 470,
+   "inspected_qty": 443,
+   "qualified_qty": 443,
+   "note": "末批完成抽检",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20261123",
+   "date": "2026-11-23",
+   "line_id": "B",
+   "planned_qty": 747,
+   "completed_qty": 758,
+   "inspected_qty": 755,
+   "qualified_qty": 742,
+   "note": "按排产单组织生产",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20261124",
+   "date": "2026-11-24",
+   "line_id": "A",
+   "planned_qty": 703,
+   "completed_qty": 690,
+   "inspected_qty": 652,
+   "qualified_qty": 647,
+   "note": "当班生产记录已汇总",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20261124",
+   "date": "2026-11-24",
+   "line_id": "B",
+   "planned_qty": 950,
+   "completed_qty": 978,
+   "inspected_qty": 964,
+   "qualified_qty": 946,
+   "note": "交接时复核当班数量",
+   "status": "submitted"
+  },
+  {
+   "report_id": "WX-A-20261125",
+   "date": "2026-11-25",
+   "line_id": "A",
+   "planned_qty": 587,
+   "completed_qty": 591,
+   "inspected_qty": 585,
+   "qualified_qty": 575,
+   "note": "按排产单组织生产",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20261125",
+   "date": "2026-11-25",
+   "line_id": "B",
+   "planned_qty": 834,
+   "completed_qty": 767,
+   "inspected_qty": 742,
+   "qualified_qty": 741,
+   "note": "当班数量已复点",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20261126",
+   "date": "2026-11-26",
+   "line_id": "A",
+   "planned_qty": 790,
+   "completed_qty": 811,
+   "inspected_qty": 794,
+   "qualified_qty": 779,
+   "note": "交接时复核当班数量",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20261126",
+   "date": "2026-11-26",
+   "line_id": "B",
+   "planned_qty": 718,
+   "completed_qty": 668,
+   "inspected_qty": 632,
+   "qualified_qty": 626,
+   "note": "完成常规巡检",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20261127",
+   "date": "2026-11-27",
+   "line_id": "A",
+   "planned_qty": 674,
+   "completed_qty": 712,
+   "inspected_qty": 684,
+   "qualified_qty": 664,
+   "note": "当班数量已复点",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20261127",
+   "date": "2026-11-27",
+   "line_id": "B",
+   "planned_qty": 921,
+   "completed_qty": 888,
+   "inspected_qty": 884,
+   "qualified_qty": 873,
+   "note": "末批完成抽检",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20261130",
+   "date": "2026-11-30",
+   "line_id": "A",
+   "planned_qty": 645,
+   "completed_qty": 622,
+   "inspected_qty": 604,
+   "qualified_qty": 591,
+   "note": "当班生产记录已汇总",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20261130",
+   "date": "2026-11-30",
+   "line_id": "B",
+   "planned_qty": 892,
+   "completed_qty": 910,
+   "inspected_qty": 873,
+   "qualified_qty": 869,
+   "note": "交接时复核当班数量",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20261201",
+   "date": "2026-12-01",
+   "line_id": "A",
+   "planned_qty": 529,
+   "completed_qty": 523,
+   "inspected_qty": 494,
+   "qualified_qty": 476,
+   "note": "按排产单组织生产",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20261201",
+   "date": "2026-12-01",
+   "line_id": "B",
+   "planned_qty": 776,
+   "completed_qty": 811,
+   "inspected_qty": 806,
+   "qualified_qty": 797,
+   "note": "当班数量已复点",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20261202",
+   "date": "2026-12-02",
+   "line_id": "B",
+   "planned_qty": 660,
+   "completed_qty": 600,
+   "inspected_qty": 584,
+   "qualified_qty": 570,
+   "note": "完成常规巡检",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20261203",
+   "date": "2026-12-03",
+   "line_id": "A",
+   "planned_qty": 616,
+   "completed_qty": 644,
+   "inspected_qty": 636,
+   "qualified_qty": 630,
+   "note": "当班数量已复点",
+   "status": "submitted"
+  },
+  {
+   "report_id": "WX-B-20261203",
+   "date": "2026-12-03",
+   "line_id": "B",
+   "planned_qty": 863,
+   "completed_qty": 820,
+   "inspected_qty": 793,
+   "qualified_qty": 774,
+   "note": "末批完成抽检",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-A-20261204",
+   "date": "2026-12-04",
+   "line_id": "A",
+   "planned_qty": 500,
+   "completed_qty": 433,
+   "inspected_qty": 414,
+   "qualified_qty": 403,
+   "note": "完成常规巡检",
+   "status": "approved"
+  },
+  {
+   "report_id": "WX-B-20261204",
+   "date": "2026-12-04",
+   "line_id": "B",
+   "planned_qty": 0,
+   "completed_qty": 0,
+   "inspected_qty": 0,
+   "qualified_qty": 0,
+   "note": "产线保养，按日历提交零值日报",
+   "status": "approved"
+  }
+ ],
+ "calendar": [
+  {
+   "date": "2026-06-01",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-06-01",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-06-02",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-06-02",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-06-03",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-06-03",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-06-04",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-06-04",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-06-05",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-06-05",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-06-06",
+   "line_id": "A",
+   "required": false
+  },
+  {
+   "date": "2026-06-06",
+   "line_id": "B",
+   "required": false
+  },
+  {
+   "date": "2026-06-07",
+   "line_id": "A",
+   "required": false
+  },
+  {
+   "date": "2026-06-07",
+   "line_id": "B",
+   "required": false
+  },
+  {
+   "date": "2026-06-08",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-06-08",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-06-09",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-06-09",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-06-10",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-06-10",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-06-11",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-06-11",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-06-12",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-06-12",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-06-13",
+   "line_id": "A",
+   "required": false
+  },
+  {
+   "date": "2026-06-13",
+   "line_id": "B",
+   "required": false
+  },
+  {
+   "date": "2026-06-14",
+   "line_id": "A",
+   "required": false
+  },
+  {
+   "date": "2026-06-14",
+   "line_id": "B",
+   "required": false
+  },
+  {
+   "date": "2026-06-15",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-06-15",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-06-16",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-06-16",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-06-17",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-06-17",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-06-18",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-06-18",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-06-19",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-06-19",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-06-20",
+   "line_id": "A",
+   "required": false
+  },
+  {
+   "date": "2026-06-20",
+   "line_id": "B",
+   "required": false
+  },
+  {
+   "date": "2026-06-21",
+   "line_id": "A",
+   "required": false
+  },
+  {
+   "date": "2026-06-21",
+   "line_id": "B",
+   "required": false
+  },
+  {
+   "date": "2026-06-22",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-06-22",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-06-23",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-06-23",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-06-24",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-06-24",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-06-25",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-06-25",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-06-26",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-06-26",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-06-27",
+   "line_id": "A",
+   "required": false
+  },
+  {
+   "date": "2026-06-27",
+   "line_id": "B",
+   "required": false
+  },
+  {
+   "date": "2026-06-28",
+   "line_id": "A",
+   "required": false
+  },
+  {
+   "date": "2026-06-28",
+   "line_id": "B",
+   "required": false
+  },
+  {
+   "date": "2026-06-29",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-06-29",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-06-30",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-06-30",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-07-01",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-07-01",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-07-02",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-07-02",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-07-03",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-07-03",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-07-04",
+   "line_id": "A",
+   "required": false
+  },
+  {
+   "date": "2026-07-04",
+   "line_id": "B",
+   "required": false
+  },
+  {
+   "date": "2026-07-05",
+   "line_id": "A",
+   "required": false
+  },
+  {
+   "date": "2026-07-05",
+   "line_id": "B",
+   "required": false
+  },
+  {
+   "date": "2026-07-06",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-07-06",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-07-07",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-07-07",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-07-08",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-07-08",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-07-09",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-07-09",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-07-10",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-07-10",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-07-11",
+   "line_id": "A",
+   "required": false
+  },
+  {
+   "date": "2026-07-11",
+   "line_id": "B",
+   "required": false
+  },
+  {
+   "date": "2026-07-12",
+   "line_id": "A",
+   "required": false
+  },
+  {
+   "date": "2026-07-12",
+   "line_id": "B",
+   "required": false
+  },
+  {
+   "date": "2026-07-13",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-07-13",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-07-14",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-07-14",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-07-15",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-07-15",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-07-16",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-07-16",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-07-17",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-07-17",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-07-18",
+   "line_id": "A",
+   "required": false
+  },
+  {
+   "date": "2026-07-18",
+   "line_id": "B",
+   "required": false
+  },
+  {
+   "date": "2026-07-19",
+   "line_id": "A",
+   "required": false
+  },
+  {
+   "date": "2026-07-19",
+   "line_id": "B",
+   "required": false
+  },
+  {
+   "date": "2026-07-20",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-07-20",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-07-21",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-07-21",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-07-22",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-07-22",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-07-23",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-07-23",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-07-24",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-07-24",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-07-25",
+   "line_id": "A",
+   "required": false
+  },
+  {
+   "date": "2026-07-25",
+   "line_id": "B",
+   "required": false
+  },
+  {
+   "date": "2026-07-26",
+   "line_id": "A",
+   "required": false
+  },
+  {
+   "date": "2026-07-26",
+   "line_id": "B",
+   "required": false
+  },
+  {
+   "date": "2026-07-27",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-07-27",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-07-28",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-07-28",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-07-29",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-07-29",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-07-30",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-07-30",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-07-31",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-07-31",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-08-01",
+   "line_id": "A",
+   "required": false
+  },
+  {
+   "date": "2026-08-01",
+   "line_id": "B",
+   "required": false
+  },
+  {
+   "date": "2026-08-02",
+   "line_id": "A",
+   "required": false
+  },
+  {
+   "date": "2026-08-02",
+   "line_id": "B",
+   "required": false
+  },
+  {
+   "date": "2026-08-03",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-08-03",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-08-04",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-08-04",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-08-05",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-08-05",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-08-06",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-08-06",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-08-07",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-08-07",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-08-08",
+   "line_id": "A",
+   "required": false
+  },
+  {
+   "date": "2026-08-08",
+   "line_id": "B",
+   "required": false
+  },
+  {
+   "date": "2026-08-09",
+   "line_id": "A",
+   "required": false
+  },
+  {
+   "date": "2026-08-09",
+   "line_id": "B",
+   "required": false
+  },
+  {
+   "date": "2026-08-10",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-08-10",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-08-11",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-08-11",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-08-12",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-08-12",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-08-13",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-08-13",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-08-14",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-08-14",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-08-15",
+   "line_id": "A",
+   "required": false
+  },
+  {
+   "date": "2026-08-15",
+   "line_id": "B",
+   "required": false
+  },
+  {
+   "date": "2026-08-16",
+   "line_id": "A",
+   "required": false
+  },
+  {
+   "date": "2026-08-16",
+   "line_id": "B",
+   "required": false
+  },
+  {
+   "date": "2026-08-17",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-08-17",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-08-18",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-08-18",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-08-19",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-08-19",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-08-20",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-08-20",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-08-21",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-08-21",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-08-22",
+   "line_id": "A",
+   "required": false
+  },
+  {
+   "date": "2026-08-22",
+   "line_id": "B",
+   "required": false
+  },
+  {
+   "date": "2026-08-23",
+   "line_id": "A",
+   "required": false
+  },
+  {
+   "date": "2026-08-23",
+   "line_id": "B",
+   "required": false
+  },
+  {
+   "date": "2026-08-24",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-08-24",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-08-25",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-08-25",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-08-26",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-08-26",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-08-27",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-08-27",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-08-28",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-08-28",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-08-29",
+   "line_id": "A",
+   "required": false
+  },
+  {
+   "date": "2026-08-29",
+   "line_id": "B",
+   "required": false
+  },
+  {
+   "date": "2026-08-30",
+   "line_id": "A",
+   "required": false
+  },
+  {
+   "date": "2026-08-30",
+   "line_id": "B",
+   "required": false
+  },
+  {
+   "date": "2026-08-31",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-08-31",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-09-01",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-09-01",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-09-02",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-09-02",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-09-03",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-09-03",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-09-04",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-09-04",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-09-05",
+   "line_id": "A",
+   "required": false
+  },
+  {
+   "date": "2026-09-05",
+   "line_id": "B",
+   "required": false
+  },
+  {
+   "date": "2026-09-06",
+   "line_id": "A",
+   "required": false
+  },
+  {
+   "date": "2026-09-06",
+   "line_id": "B",
+   "required": false
+  },
+  {
+   "date": "2026-09-07",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-09-07",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-09-08",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-09-08",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-09-09",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-09-09",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-09-10",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-09-10",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-09-11",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-09-11",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-09-12",
+   "line_id": "A",
+   "required": false
+  },
+  {
+   "date": "2026-09-12",
+   "line_id": "B",
+   "required": false
+  },
+  {
+   "date": "2026-09-13",
+   "line_id": "A",
+   "required": false
+  },
+  {
+   "date": "2026-09-13",
+   "line_id": "B",
+   "required": false
+  },
+  {
+   "date": "2026-09-14",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-09-14",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-09-15",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-09-15",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-09-16",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-09-16",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-09-17",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-09-17",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-09-18",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-09-18",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-09-19",
+   "line_id": "A",
+   "required": false
+  },
+  {
+   "date": "2026-09-19",
+   "line_id": "B",
+   "required": false
+  },
+  {
+   "date": "2026-09-20",
+   "line_id": "A",
+   "required": false
+  },
+  {
+   "date": "2026-09-20",
+   "line_id": "B",
+   "required": false
+  },
+  {
+   "date": "2026-09-21",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-09-21",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-09-22",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-09-22",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-09-23",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-09-23",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-09-24",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-09-24",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-09-25",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-09-25",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-09-26",
+   "line_id": "A",
+   "required": false
+  },
+  {
+   "date": "2026-09-26",
+   "line_id": "B",
+   "required": false
+  },
+  {
+   "date": "2026-09-27",
+   "line_id": "A",
+   "required": false
+  },
+  {
+   "date": "2026-09-27",
+   "line_id": "B",
+   "required": false
+  },
+  {
+   "date": "2026-09-28",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-09-28",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-09-29",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-09-29",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-09-30",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-09-30",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-10-01",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-10-01",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-10-02",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-10-02",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-10-03",
+   "line_id": "A",
+   "required": false
+  },
+  {
+   "date": "2026-10-03",
+   "line_id": "B",
+   "required": false
+  },
+  {
+   "date": "2026-10-04",
+   "line_id": "A",
+   "required": false
+  },
+  {
+   "date": "2026-10-04",
+   "line_id": "B",
+   "required": false
+  },
+  {
+   "date": "2026-10-05",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-10-05",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-10-06",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-10-06",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-10-07",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-10-07",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-10-08",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-10-08",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-10-09",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-10-09",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-10-10",
+   "line_id": "A",
+   "required": false
+  },
+  {
+   "date": "2026-10-10",
+   "line_id": "B",
+   "required": false
+  },
+  {
+   "date": "2026-10-11",
+   "line_id": "A",
+   "required": false
+  },
+  {
+   "date": "2026-10-11",
+   "line_id": "B",
+   "required": false
+  },
+  {
+   "date": "2026-10-12",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-10-12",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-10-13",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-10-13",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-10-14",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-10-14",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-10-15",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-10-15",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-10-16",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-10-16",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-10-17",
+   "line_id": "A",
+   "required": false
+  },
+  {
+   "date": "2026-10-17",
+   "line_id": "B",
+   "required": false
+  },
+  {
+   "date": "2026-10-18",
+   "line_id": "A",
+   "required": false
+  },
+  {
+   "date": "2026-10-18",
+   "line_id": "B",
+   "required": false
+  },
+  {
+   "date": "2026-10-19",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-10-19",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-10-20",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-10-20",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-10-21",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-10-21",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-10-22",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-10-22",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-10-23",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-10-23",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-10-24",
+   "line_id": "A",
+   "required": false
+  },
+  {
+   "date": "2026-10-24",
+   "line_id": "B",
+   "required": false
+  },
+  {
+   "date": "2026-10-25",
+   "line_id": "A",
+   "required": false
+  },
+  {
+   "date": "2026-10-25",
+   "line_id": "B",
+   "required": false
+  },
+  {
+   "date": "2026-10-26",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-10-26",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-10-27",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-10-27",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-10-28",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-10-28",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-10-29",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-10-29",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-10-30",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-10-30",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-10-31",
+   "line_id": "A",
+   "required": false
+  },
+  {
+   "date": "2026-10-31",
+   "line_id": "B",
+   "required": false
+  },
+  {
+   "date": "2026-11-01",
+   "line_id": "A",
+   "required": false
+  },
+  {
+   "date": "2026-11-01",
+   "line_id": "B",
+   "required": false
+  },
+  {
+   "date": "2026-11-02",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-11-02",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-11-03",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-11-03",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-11-04",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-11-04",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-11-05",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-11-05",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-11-06",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-11-06",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-11-07",
+   "line_id": "A",
+   "required": false
+  },
+  {
+   "date": "2026-11-07",
+   "line_id": "B",
+   "required": false
+  },
+  {
+   "date": "2026-11-08",
+   "line_id": "A",
+   "required": false
+  },
+  {
+   "date": "2026-11-08",
+   "line_id": "B",
+   "required": false
+  },
+  {
+   "date": "2026-11-09",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-11-09",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-11-10",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-11-10",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-11-11",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-11-11",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-11-12",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-11-12",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-11-13",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-11-13",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-11-14",
+   "line_id": "A",
+   "required": false
+  },
+  {
+   "date": "2026-11-14",
+   "line_id": "B",
+   "required": false
+  },
+  {
+   "date": "2026-11-15",
+   "line_id": "A",
+   "required": false
+  },
+  {
+   "date": "2026-11-15",
+   "line_id": "B",
+   "required": false
+  },
+  {
+   "date": "2026-11-16",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-11-16",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-11-17",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-11-17",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-11-18",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-11-18",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-11-19",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-11-19",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-11-20",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-11-20",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-11-21",
+   "line_id": "A",
+   "required": false
+  },
+  {
+   "date": "2026-11-21",
+   "line_id": "B",
+   "required": false
+  },
+  {
+   "date": "2026-11-22",
+   "line_id": "A",
+   "required": false
+  },
+  {
+   "date": "2026-11-22",
+   "line_id": "B",
+   "required": false
+  },
+  {
+   "date": "2026-11-23",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-11-23",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-11-24",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-11-24",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-11-25",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-11-25",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-11-26",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-11-26",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-11-27",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-11-27",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-11-28",
+   "line_id": "A",
+   "required": false
+  },
+  {
+   "date": "2026-11-28",
+   "line_id": "B",
+   "required": false
+  },
+  {
+   "date": "2026-11-29",
+   "line_id": "A",
+   "required": false
+  },
+  {
+   "date": "2026-11-29",
+   "line_id": "B",
+   "required": false
+  },
+  {
+   "date": "2026-11-30",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-11-30",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-12-01",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-12-01",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-12-02",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-12-02",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-12-03",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-12-03",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-12-04",
+   "line_id": "A",
+   "required": true
+  },
+  {
+   "date": "2026-12-04",
+   "line_id": "B",
+   "required": true
+  },
+  {
+   "date": "2026-12-05",
+   "line_id": "A",
+   "required": false
+  },
+  {
+   "date": "2026-12-05",
+   "line_id": "B",
+   "required": false
+  },
+  {
+   "date": "2026-12-06",
+   "line_id": "A",
+   "required": false
+  },
+  {
+   "date": "2026-12-06",
+   "line_id": "B",
+   "required": false
+  }
+ ],
+ "erp": [
+  {
+   "order_id": "ERP-WX-0001",
+   "line_id": "A",
+   "due_date": "2026-06-02",
+   "order_qty": 465,
+   "status": "active"
+  },
+  {
+   "order_id": "ERP-WX-0002",
+   "line_id": "B",
+   "due_date": "2026-06-05",
+   "order_qty": 830,
+   "status": "active"
+  },
+  {
+   "order_id": "ERP-WX-0003",
+   "line_id": "B",
+   "due_date": "2026-06-09",
+   "order_qty": 375,
+   "status": "active"
+  },
+  {
+   "order_id": "ERP-WX-0004",
+   "line_id": "A",
+   "due_date": "2026-06-12",
+   "order_qty": 620,
+   "status": "active"
+  },
+  {
+   "order_id": "ERP-WX-0005",
+   "line_id": "A",
+   "due_date": "2026-06-16",
+   "order_qty": 290,
+   "status": "cancelled"
+  },
+  {
+   "order_id": "ERP-WX-0006",
+   "line_id": "B",
+   "due_date": "2026-06-19",
+   "order_qty": 505,
+   "status": "active"
+  },
+  {
+   "order_id": "ERP-WX-0007",
+   "line_id": "A",
+   "due_date": "2026-06-23",
+   "order_qty": 740,
+   "status": "active"
+  },
+  {
+   "order_id": "ERP-WX-0008",
+   "line_id": "B",
+   "due_date": "2026-06-26",
+   "order_qty": 960,
+   "status": "active"
+  },
+  {
+   "order_id": "ERP-WX-0009",
+   "line_id": "A",
+   "due_date": "2026-06-30",
+   "order_qty": 315,
+   "status": "active"
+  },
+  {
+   "order_id": "ERP-WX-0010",
+   "line_id": "B",
+   "due_date": "2026-07-01",
+   "order_qty": 520,
+   "status": "active"
+  },
+  {
+   "order_id": "ERP-WX-0011",
+   "line_id": "A",
+   "due_date": "2026-07-03",
+   "order_qty": 380,
+   "status": "active"
+  },
+  {
+   "order_id": "ERP-WX-0012",
+   "line_id": "B",
+   "due_date": "2026-07-08",
+   "order_qty": 710,
+   "status": "cancelled"
+  },
+  {
+   "order_id": "ERP-WX-0013",
+   "line_id": "A",
+   "due_date": "2026-07-10",
+   "order_qty": 545,
+   "status": "active"
+  },
+  {
+   "order_id": "ERP-WX-0014",
+   "line_id": "B",
+   "due_date": "2026-07-15",
+   "order_qty": 1020,
+   "status": "active"
+  },
+  {
+   "order_id": "ERP-WX-0015",
+   "line_id": "B",
+   "due_date": "2026-07-17",
+   "order_qty": 440,
+   "status": "active"
+  },
+  {
+   "order_id": "ERP-WX-0016",
+   "line_id": "A",
+   "due_date": "2026-07-22",
+   "order_qty": 670,
+   "status": "active"
+  },
+  {
+   "order_id": "ERP-WX-0017",
+   "line_id": "A",
+   "due_date": "2026-07-28",
+   "order_qty": 780,
+   "status": "active"
+  },
+  {
+   "order_id": "ERP-WX-0018",
+   "line_id": "B",
+   "due_date": "2026-07-31",
+   "order_qty": 630,
+   "status": "active"
+  },
+  {
+   "order_id": "ERP-WX-0019",
+   "line_id": "A",
+   "due_date": "2026-08-04",
+   "order_qty": 305,
+   "status": "active"
+  },
+  {
+   "order_id": "ERP-WX-0020",
+   "line_id": "B",
+   "due_date": "2026-08-06",
+   "order_qty": 870,
+   "status": "active"
+  },
+  {
+   "order_id": "ERP-WX-0021",
+   "line_id": "B",
+   "due_date": "2026-08-11",
+   "order_qty": 460,
+   "status": "active"
+  },
+  {
+   "order_id": "ERP-WX-0022",
+   "line_id": "A",
+   "due_date": "2026-08-14",
+   "order_qty": 615,
+   "status": "cancelled"
+  },
+  {
+   "order_id": "ERP-WX-0023",
+   "line_id": "A",
+   "due_date": "2026-08-18",
+   "order_qty": 555,
+   "status": "active"
+  },
+  {
+   "order_id": "ERP-WX-0024",
+   "line_id": "B",
+   "due_date": "2026-08-21",
+   "order_qty": 585,
+   "status": "active"
+  },
+  {
+   "order_id": "ERP-WX-0025",
+   "line_id": "B",
+   "due_date": "2026-08-24",
+   "order_qty": 915,
+   "status": "active"
+  },
+  {
+   "order_id": "ERP-WX-0026",
+   "line_id": "A",
+   "due_date": "2026-08-28",
+   "order_qty": 720,
+   "status": "active"
+  },
+  {
+   "order_id": "ERP-WX-0027",
+   "line_id": "B",
+   "due_date": "2026-08-31",
+   "order_qty": 650,
+   "status": "active"
+  },
+  {
+   "order_id": "ERP-WX-0028",
+   "line_id": "A",
+   "due_date": "2026-09-01",
+   "order_qty": 410,
+   "status": "active"
+  },
+  {
+   "order_id": "ERP-WX-0029",
+   "line_id": "A",
+   "due_date": "2026-09-03",
+   "order_qty": 255,
+   "status": "active"
+  },
+  {
+   "order_id": "ERP-WX-0030",
+   "line_id": "B",
+   "due_date": "2026-09-04",
+   "order_qty": 385,
+   "status": "cancelled"
+  },
+  {
+   "order_id": "ERP-WX-0031",
+   "line_id": "B",
+   "due_date": "2026-09-06",
+   "order_qty": 570,
+   "status": "active"
+  },
+  {
+   "order_id": "ERP-WX-0032",
+   "line_id": "B",
+   "due_date": "2026-09-09",
+   "order_qty": 930,
+   "status": "active"
+  },
+  {
+   "order_id": "ERP-WX-0033",
+   "line_id": "B",
+   "due_date": "2026-09-16",
+   "order_qty": 645,
+   "status": "active"
+  },
+  {
+   "order_id": "ERP-WX-0034",
+   "line_id": "A",
+   "due_date": "2026-09-21",
+   "order_qty": 830,
+   "status": "active"
+  },
+  {
+   "order_id": "ERP-WX-0035",
+   "line_id": "A",
+   "due_date": "2026-09-24",
+   "order_qty": 510,
+   "status": "active"
+  },
+  {
+   "order_id": "ERP-WX-0036",
+   "line_id": "B",
+   "due_date": "2026-09-29",
+   "order_qty": 760,
+   "status": "active"
+  },
+  {
+   "order_id": "ERP-WX-0037",
+   "line_id": "B",
+   "due_date": "2026-10-02",
+   "order_qty": 750,
+   "status": "active"
+  },
+  {
+   "order_id": "ERP-WX-0038",
+   "line_id": "A",
+   "due_date": "2026-10-08",
+   "order_qty": 425,
+   "status": "active"
+  },
+  {
+   "order_id": "ERP-WX-0039",
+   "line_id": "B",
+   "due_date": "2026-10-09",
+   "order_qty": 550,
+   "status": "active"
+  },
+  {
+   "order_id": "ERP-WX-0040",
+   "line_id": "A",
+   "due_date": "2026-10-13",
+   "order_qty": 865,
+   "status": "active"
+  },
+  {
+   "order_id": "ERP-WX-0041",
+   "line_id": "A",
+   "due_date": "2026-10-16",
+   "order_qty": 290,
+   "status": "active"
+  },
+  {
+   "order_id": "ERP-WX-0042",
+   "line_id": "B",
+   "due_date": "2026-10-20",
+   "order_qty": 935,
+   "status": "active"
+  },
+  {
+   "order_id": "ERP-WX-0043",
+   "line_id": "A",
+   "due_date": "2026-10-23",
+   "order_qty": 585,
+   "status": "cancelled"
+  },
+  {
+   "order_id": "ERP-WX-0044",
+   "line_id": "B",
+   "due_date": "2026-10-27",
+   "order_qty": 465,
+   "status": "active"
+  },
+  {
+   "order_id": "ERP-WX-0045",
+   "line_id": "A",
+   "due_date": "2026-10-30",
+   "order_qty": 660,
+   "status": "active"
+  },
+  {
+   "order_id": "ERP-WX-0046",
+   "line_id": "A",
+   "due_date": "2026-11-03",
+   "order_qty": 560,
+   "status": "active"
+  },
+  {
+   "order_id": "ERP-WX-0047",
+   "line_id": "B",
+   "due_date": "2026-11-06",
+   "order_qty": 825,
+   "status": "active"
+  },
+  {
+   "order_id": "ERP-WX-0048",
+   "line_id": "A",
+   "due_date": "2026-11-11",
+   "order_qty": 275,
+   "status": "active"
+  },
+  {
+   "order_id": "ERP-WX-0049",
+   "line_id": "B",
+   "due_date": "2026-11-17",
+   "order_qty": 635,
+   "status": "active"
+  },
+  {
+   "order_id": "ERP-WX-0050",
+   "line_id": "B",
+   "due_date": "2026-11-23",
+   "order_qty": 960,
+   "status": "active"
+  },
+  {
+   "order_id": "ERP-WX-0051",
+   "line_id": "A",
+   "due_date": "2026-11-27",
+   "order_qty": 780,
+   "status": "active"
+  },
+  {
+   "order_id": "ERP-WX-0052",
+   "line_id": "A",
+   "due_date": "2026-11-30",
+   "order_qty": 310,
+   "status": "active"
+  },
+  {
+   "order_id": "ERP-WX-0053",
+   "line_id": "B",
+   "due_date": "2026-11-30",
+   "order_qty": 540,
+   "status": "active"
+  },
+  {
+   "order_id": "ERP-WX-0054",
+   "line_id": "B",
+   "due_date": "2026-11-30",
+   "order_qty": 210,
+   "status": "cancelled"
+  },
+  {
+   "order_id": "ERP-WX-0055",
+   "line_id": "A",
+   "due_date": "2026-12-01",
+   "order_qty": 240,
+   "status": "active"
+  },
+  {
+   "order_id": "ERP-WX-0056",
+   "line_id": "A",
+   "due_date": "2026-12-02",
+   "order_qty": 190,
+   "status": "active"
+  },
+  {
+   "order_id": "ERP-WX-0057",
+   "line_id": "B",
+   "due_date": "2026-12-02",
+   "order_qty": 380,
+   "status": "active"
+  },
+  {
+   "order_id": "ERP-WX-0058",
+   "line_id": "B",
+   "due_date": "2026-12-03",
+   "order_qty": 280,
+   "status": "cancelled"
+  },
+  {
+   "order_id": "ERP-WX-0059",
+   "line_id": "B",
+   "due_date": "2026-12-04",
+   "order_qty": 460,
+   "status": "active"
+  },
+  {
+   "order_id": "ERP-WX-0060",
+   "line_id": "A",
+   "due_date": "2026-12-06",
+   "order_qty": 360,
+   "status": "active"
+  },
+  {
+   "order_id": "ERP-WX-0061",
+   "line_id": "B",
+   "due_date": "2026-12-06",
+   "order_qty": 120,
+   "status": "cancelled"
+  }
+ ],
+ "oa_routes": [
+  {
+   "action": "submit",
+   "actor_role": "filler",
+   "object_type": "daily"
+  },
+  {
+   "action": "resubmit",
+   "actor_role": "filler",
+   "object_type": "daily"
+  },
+  {
+   "action": "return",
+   "actor_role": "supervisor",
+   "object_type": "daily"
+  },
+  {
+   "action": "approve",
+   "actor_role": "supervisor",
+   "object_type": "daily"
+  },
+  {
+   "action": "publish",
+   "actor_role": "supervisor",
+   "object_type": "weekly"
+  },
+  {
+   "action": "publish",
+   "actor_role": "supervisor",
+   "object_type": "monthly"
+  }
+ ],
+ "cleaning": {
+  "raw_rows": 272,
+  "dedup_removed": 12,
+  "normalized": {
+   "date": 260,
+   "line": 8,
+   "status": 7
+  },
+  "conflicts": [],
+  "missing": [
+   {
+    "date": "2026-06-17",
+    "line_id": "B"
+   },
+   {
+    "date": "2026-06-30",
+    "line_id": "A"
+   },
+   {
+    "date": "2026-07-10",
+    "line_id": "A"
+   },
+   {
+    "date": "2026-07-22",
+    "line_id": "B"
+   },
+   {
+    "date": "2026-08-11",
+    "line_id": "B"
+   },
+   {
+    "date": "2026-09-03",
+    "line_id": "A"
+   },
+   {
+    "date": "2026-09-16",
+    "line_id": "B"
+   },
+   {
+    "date": "2026-10-16",
+    "line_id": "A"
+   },
+   {
+    "date": "2026-11-12",
+    "line_id": "B"
+   },
+   {
+    "date": "2026-12-02",
+    "line_id": "A"
+   }
+  ],
+  "pending_review": []
+ },
+ "identities": [
+  {
+   "id": "line_a",
+   "role": "filler",
+   "line": "A",
+   "name": "A线填报员"
+  },
+  {
+   "id": "line_b",
+   "role": "filler",
+   "line": "B",
+   "name": "B线填报员"
+  },
+  {
+   "id": "supervisor",
+   "role": "supervisor",
+   "line": null,
+   "name": "生产主管"
+  },
+  {
+   "id": "manager",
+   "role": "manager",
+   "line": null,
+   "name": "管理人员"
+  }
+ ]
+}

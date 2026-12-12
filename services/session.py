@@ -48,8 +48,10 @@ def open_session(
     from memory.store import MemoryStore
 
     settings = settings or get_settings()
-    clock = clock or build_clock(settings.business_now)
     pack = pack or PackSpec.load(settings.pack_dir)
+    # 领域包时点优先:wx 包截止 2026-12-06,全局 .env 是默认包时点;
+    # CLI/API/MCP 必须同一时钟,否则补报会被误判为「未来日期」。
+    clock = clock or build_clock(pack.business_now or settings.business_now)
 
     storage = Storage(settings, clock)
     proposals = ProposalQueue(storage, clock)

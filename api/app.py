@@ -34,6 +34,8 @@ from semantic.policy import GUEST_ROLE_ID, PermissionDenied
 from services.asker import answer_question
 from services.session import Session, open_session
 
+from api.chat import build_router
+
 log = get_logger("api")
 settings: Settings = get_settings()
 templates = Jinja2Templates(directory=str(settings.root / "api" / "templates"))
@@ -44,6 +46,15 @@ app = FastAPI(title="Agent Base", version="1.0.0")
 _static_dir = settings.root / "api" / "static"
 if _static_dir.is_dir():
     app.mount("/static", StaticFiles(directory=str(_static_dir)), name="static")
+
+# D1 前端 v4:独立单文件应用(对话图/调用链/非线性追问),同源接 /api
+_d1_dir = settings.root / "frontend" / "d1"
+if _d1_dir.is_dir():
+    app.mount("/d1static", StaticFiles(directory=str(_d1_dir)), name="d1static")
+
+    @app.get("/d1", response_class=HTMLResponse)
+    def d1_page() -> HTMLResponse:
+        return HTMLResponse((_d1_dir / "index.html").read_text(encoding="utf-8"))
 
 ROLE_COOKIE = "role"
 ACTOR_COOKIE = "actor"
@@ -94,6 +105,10 @@ def _decode_cookie(value: str) -> str:
         return unquote(value)
     except Exception:  # noqa: BLE001
         return value
+
+
+# D1 对话会话/调用链路由(新增,不改资产);依赖注入避免循环导入
+app.include_router(build_router(current_session))
 
 
 def _session_info(session: Session) -> dict[str, Any]:
@@ -310,6 +325,7 @@ class ReportBody(BaseModel):
     period: str | None = None
     line: str | None = None
     detail_limit: int = 10
+    version: int | None = None
 
 
 @app.post("/api/report")
@@ -325,6 +341,7 @@ def api_report(body: ReportBody, session: Session = Depends(current_session)):
             period=body.period,
             line=body.line,
             detail_limit=body.detail_limit,
+            version=body.version,
         )
     except PermissionDenied as exc:
         _audit_denied(session, exc, "report.api")
@@ -344,6 +361,7 @@ def build_report(
     period: str | None = None,
     line: str | None = None,
     detail_limit: int = 10,
+    version: int | None = None,
 ) -> dict[str, Any]:
     """生成报表 dict。越权抛 PermissionDenied，由调用方决定怎么表达。
 
@@ -360,16 +378,22 @@ def build_report(
     if kind in ("week", "weekly"):
         # 主管（report.write）看实时；管理者（只有 report.read）读已发布正式版。
         # 未发布时抛 NotPublished，由调用方决定是 404 还是页面提示。
+        pv = date or ctx.stat_date or ""
+        if version is not None:
+            return publisher.read_published(kind="week", period_value=pv, version=version).to_dict()
         return publisher.view(
             kind="week",
-            period_value=date or ctx.stat_date or "",
+            period_value=pv,
             line=line or None,
             detail_limit=detail_limit,
         ).to_dict()
     if kind in ("month", "monthly"):
+        pv = period or (ctx.stat_date or "")[:7]
+        if version is not None:
+            return publisher.read_published(kind="month", period_value=pv, version=version).to_dict()
         return publisher.view(
             kind="month",
-            period_value=period or (ctx.stat_date or "")[:7],
+            period_value=pv,
             line=line or None,
             detail_limit=detail_limit,
         ).to_dict()
@@ -442,8 +466,10 @@ def api_publications(
 ):
     from services.publish import Publisher
 
+    # 存储层 kind 为 weekly/monthly;兼容 week/month 写法,与 read_published 同映射
+    norm = {"week": "weekly", "month": "monthly", "weekly": "weekly", "monthly": "monthly"}.get(kind, kind)
     try:
-        rows = Publisher(session.ctx).publications(kind=kind or None, limit=limit)
+        rows = Publisher(session.ctx).publications(kind=norm or None, limit=limit)
     except PermissionDenied as exc:
         _audit_denied(session, exc, "report.publications")
         return JSONResponse({"error": str(exc), "kind": "permission_denied"}, status_code=403)
