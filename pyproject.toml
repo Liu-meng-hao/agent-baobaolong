@@ -21,6 +21,7 @@ ignore = ["E501"]
 [tool.ruff.lint.per-file-ignores]
 # FastAPI 的依赖注入就是在参数默认值里调 Depends()，这是官方推荐写法
 "api/app.py" = ["B008"]
+"api/chat.py" = ["B008"]
 # 交付材料里的生成脚本需要先插 sys.path 再导入仓库模块，E402 属预期
 "submission/*" = ["E402"]
 

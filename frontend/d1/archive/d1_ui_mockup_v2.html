@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>万新电气 · 生产运营智能体 v2(调用链+非线性对话)</title>
+<style>
+  :root{--bg:#f5f5f7;--band:#fff;--ink:#1d1d1f;--ink2:#6e6e73;--ink3:#a1a1a6;--brand:#0b57d0;--brand-soft:#e8f0fe;--line:#e8e8ed;--guide:#f0f0f2;
+  --ok:#1a7f37;--ok-soft:#e6f4ea;--warn:#b26a00;--warn-soft:#fff4e0;--deny:#c5221f;--deny-soft:#fce8e6;--todo:#6b4fc5;--r:12px;--sh:0 1px 2px rgba(0,0,0,.04);--shp:0 8px 24px rgba(0,0,0,.08);--ease:cubic-bezier(.2,.8,.2,1);}
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:-apple-system,"SF Pro SC","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);height:100vh;display:flex;flex-direction:column;overflow:hidden;font-size:14px;line-height:1.7;}
+  button{font-family:inherit;}
+  .topbar{height:56px;background:var(--band);border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 24px;gap:24px;flex-shrink:0;}
+  .logo{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:600;}
+  .logo .mark{width:26px;height:26px;border-radius:8px;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center;}
+  .tabs{display:flex;gap:22px;font-size:12px;color:var(--ink2);}
+  .tabs div{cursor:pointer;padding:17px 0 15px;border-bottom:2px solid transparent;}
+  .tabs div.on{color:var(--ink);font-weight:600;border-bottom-color:var(--brand);}
+  .topright{margin-left:auto;display:flex;align-items:center;gap:14px;}
+  .cutoff{font-size:12px;color:var(--ink2);}
+  .useg{display:flex;background:var(--bg);border-radius:999px;padding:3px;}
+  .useg div{font-size:12px;padding:4px 12px;border-radius:999px;cursor:pointer;color:var(--ink2);white-space:nowrap;}
+  .useg div.on{background:var(--band);color:var(--ink);font-weight:600;box-shadow:var(--sh);}
+  .wrap{flex:1;display:flex;min-height:0;}
+  .main{flex:1;min-width:0;overflow-y:auto;padding:20px 28px;}
+  .scope{font-size:12px;color:var(--ink2);margin-bottom:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+  .scope b{color:var(--ink);}
+  .badge{font-size:12px;padding:2px 10px;border-radius:999px;background:var(--bg);color:var(--ink2);white-space:nowrap;}
+  .badge.ok{background:var(--ok-soft);color:var(--ok);} .badge.warn{background:var(--warn-soft);color:var(--warn);}
+  .badge.deny{background:var(--deny-soft);color:var(--deny);} .badge.brand{background:var(--brand-soft);color:var(--brand);}
+  .card{background:var(--band);border-radius:var(--r);box-shadow:var(--sh);padding:16px 20px;margin-bottom:16px;}
+  .card h3{font-size:16px;font-weight:600;display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap;}
+  .meta{font-size:12px;color:var(--ink3);}
+  .cite{font-size:11px;color:var(--brand);background:var(--brand-soft);border-radius:6px;padding:2px 8px;white-space:nowrap;}
+  .tag{font-size:11px;font-family:ui-monospace,Consolas,monospace;color:var(--ink2);background:var(--bg);border-radius:6px;padding:2px 8px;}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px;}
+  .pill{display:inline-flex;align-items:center;gap:6px;background:var(--brand);color:#fff;border:none;border-radius:999px;padding:7px 16px;font-size:12px;font-weight:600;cursor:pointer;}
+  .pill:hover{filter:brightness(1.08);} .pill.warn{background:var(--warn);}
+  .ghost{display:inline-flex;align-items:center;gap:6px;background:none;border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:6px 14px;font-size:12px;cursor:pointer;}
+  .txtlink{background:none;border:none;color:var(--brand);font-size:12px;cursor:pointer;display:inline-flex;gap:4px;align-items:center;padding:0;}
+  .txtlink:hover{text-decoration:underline;}
+  /* chat path */
+  .crumb{font-size:12px;color:var(--ink2);display:flex;gap:6px;align-items:center;margin-bottom:12px;position:relative;flex-wrap:nowrap;}
+  .crumb .seg{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px;color:var(--ink);font-weight:600;}
+  .crumb .sep{color:var(--ink3);}
+  .pathell{background:var(--bg);border:none;border-radius:6px;color:var(--ink2);font-size:12px;padding:1px 8px;cursor:pointer;}
+  .pathell:hover{color:var(--brand);background:var(--brand-soft);}
+  .pathpop{position:absolute;top:100%;left:0;z-index:30;background:var(--band);border-radius:var(--r);box-shadow:var(--shp);padding:6px;min-width:280px;}
+  .pathpop .pi{display:flex;gap:8px;align-items:center;padding:7px 10px;border-radius:8px;cursor:pointer;font-size:13px;}
+  .pathpop .pi:hover{background:var(--bg);} .pathpop .pi.cur{background:var(--brand-soft);font-weight:600;}
+  .pathpop .dot{width:7px;height:7px;border-radius:50%;}
+  .pathpop .t{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .pathpop .tm{font-size:12px;color:var(--ink3);}
+  .msg{margin-bottom:16px;max-width:820px;}
+  .msg.q{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;max-width:70%;}
+  .qb{background:var(--brand-soft);padding:10px 16px;border-radius:14px 14px 4px 14px;}
+  .qm{font-size:12px;color:var(--ink3);margin-top:4px;}
+  .msg.a{display:flex;gap:12px;}
+  .avatar{width:30px;height:30px;border-radius:9px;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;font-size:14px;}
+  .msg.a.reject .avatar{background:var(--deny);}
+  .ac{background:var(--band);border-radius:var(--r);box-shadow:var(--sh);padding:14px 18px;flex:1;}
+  .ac.grow{animation:grow .24s var(--ease);}
+  @keyframes grow{from{opacity:0;transform:scale(.97) translateY(4px);}to{opacity:1;transform:none;}}
+  .msg.a.reject .ac{background:var(--deny-soft);box-shadow:none;color:var(--deny);}
+  .ac .t{font-size:15px;font-weight:600;margin-bottom:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+  .slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0;}
+  .slot{border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:12px;color:var(--ink2);}
+  .slot b{display:block;font-size:15px;color:var(--ink);font-variant-numeric:tabular-nums;}
+  .slot.miss{border-color:#f0c36d;background:var(--warn-soft);color:var(--warn);} .slot.miss b{color:var(--warn);}
+  .slot.ok{border-color:#bfe3cb;background:var(--ok-soft);}
+  .inputbar{display:flex;gap:10px;align-items:center;background:var(--band);border-radius:var(--r);box-shadow:var(--sh);padding:12px 16px;margin-top:6px;}
+  .anchor{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink2);background:var(--bg);padding:6px 12px;border-radius:999px;white-space:nowrap;max-width:200px;overflow:hidden;}
+  .inputbar input{flex:1;border:1px solid var(--line);border-radius:8px;padding:9px 12px;font-size:13px;outline:none;min-width:0;}
+  .inputbar input:focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft);}
+  /* navside */
+  .navside{width:280px;background:var(--band);border-left:1px solid var(--line);display:flex;flex-direction:column;flex-shrink:0;}
+  .nshead{padding:14px 16px 8px;font-size:12px;color:var(--ink2);display:flex;align-items:center;gap:8px;}
+  .nshead .sp{margin-left:auto;display:flex;gap:8px;}
+  .newbtn{margin:0 12px 8px;display:flex;align-items:center;justify-content:center;gap:6px;padding:6px;border:1px solid var(--line);background:var(--band);color:var(--ink);border-radius:999px;font-size:12px;cursor:pointer;}
+  .newbtn:hover{border-color:var(--brand);color:var(--brand);}
+  .lensrow{padding:0 12px 8px;display:flex;flex-direction:column;gap:7px;}
+  .lensseg{display:flex;background:var(--bg);border-radius:999px;padding:3px;}
+  .lensseg div{flex:1;text-align:center;font-size:12px;padding:3px 0;border-radius:999px;cursor:pointer;color:var(--ink2);}
+  .lensseg div.on{background:var(--band);color:var(--ink);font-weight:600;box-shadow:var(--sh);}
+  .fchips{display:flex;gap:5px;flex-wrap:wrap;}
+  .fchip{font-size:11px;padding:2px 9px;border-radius:999px;border:1px solid var(--line);background:var(--band);color:var(--ink2);cursor:pointer;display:flex;align-items:center;gap:4px;}
+  .fchip i{width:6px;height:6px;border-radius:50%;}
+  .fchip.on{border-color:var(--brand);color:var(--brand);background:var(--brand-soft);font-weight:600;}
+  .treelist{flex:1;overflow-y:auto;padding:0 10px 10px;}
+  .tnode{position:relative;display:flex;align-items:center;gap:7px;padding:6px 8px 6px 12px;border-radius:8px;cursor:pointer;font-size:12.5px;margin:1px 0;}
+  .tnode:hover{background:var(--bg);}
+  .tnode.sel{background:var(--brand-soft);font-weight:600;}
+  .tnode.sel::before{content:"";position:absolute;left:3px;top:7px;bottom:7px;width:3px;border-radius:2px;background:var(--brand);}
+  .tnode.dim{opacity:.32;}
+  .tnode .dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+  .tnode .t{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .tnode .tm{font-size:11px;color:var(--ink3);}
+  .children{margin-left:13px;border-left:1px solid var(--guide);padding-left:4px;}
+  .gsec{margin:8px 0 3px;padding:0 8px;font-size:12px;color:var(--ink2);display:flex;align-items:center;gap:6px;}
+  .gsec .dot{width:7px;height:7px;border-radius:50%;}
+  .gsec .ct{margin-left:auto;color:var(--ink3);}
+  .nsfoot{border-top:1px solid var(--line);padding:9px 14px;font-size:11px;color:var(--ink3);line-height:1.6;}
+  /* trace drawer */
+  .drawer{position:fixed;top:56px;right:0;bottom:0;width:460px;background:var(--band);border-left:1px solid var(--line);box-shadow:var(--shp);transform:translateX(105%);transition:transform .24s var(--ease);display:flex;flex-direction:column;z-index:50;}
+  .drawer.open{transform:translateX(0);}
+  .drawer header{padding:16px 22px 12px;display:flex;align-items:center;font-size:16px;font-weight:600;}
+  .drawer header small{font-weight:400;color:var(--ink3);margin-left:10px;font-size:12px;}
+  .drawer header .x{margin-left:auto;cursor:pointer;color:var(--ink3);background:none;border:none;font-size:16px;}
+  .tsummary{padding:10px 22px;background:var(--brand-soft);font-size:12px;line-height:2;}
+  .tsummary .tag{background:var(--band);}
+  .steps{flex:1;overflow-y:auto;padding:18px 22px;}
+  .arrow{text-align:center;color:var(--ink3);margin:3px 0;font-size:12px;}
+  .step{border:1px solid var(--line);background:var(--band);border-radius:var(--r);padding:11px 15px;box-shadow:var(--sh);}
+  .step.deny{border-color:#f3c1be;background:var(--deny-soft);}
+  .step .r1{display:flex;align-items:center;gap:8px;}
+  .step .num{width:20px;height:20px;border-radius:50%;background:var(--brand-soft);color:var(--brand);font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .step.deny .num{background:var(--deny-soft);color:var(--deny);}
+  .step .st{font-size:14px;font-weight:600;} .step.deny .st{color:var(--deny);}
+  .step .ms{margin-left:auto;font-size:12px;color:var(--ink3);font-variant-numeric:tabular-nums;}
+  .step .desc{font-size:12.5px;color:var(--ink2);margin-top:4px;}
+  .step details{font-size:12px;margin-top:5px;}
+  .step summary{cursor:pointer;color:var(--brand);}
+  .step pre{background:var(--bg);border-radius:8px;padding:7px 9px;margin-top:5px;font-size:11px;overflow-x:auto;font-family:ui-monospace,Consolas,monospace;white-space:pre-wrap;color:var(--ink2);}
+  .drawer footer{border-top:1px solid var(--line);padding:10px 22px;font-size:11px;color:var(--ink3);}
+  .srcnote{font-size:11px;color:var(--ink3);background:var(--bg);border-radius:6px;padding:2px 8px;}
+  /* tables & report & modal & toast (同 v1) */
+  table{border-collapse:collapse;width:100%;font-size:13px;}
+  th{font-size:12px;color:var(--ink2);font-weight:600;text-align:left;padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap;}
+  td{padding:7px 10px;border-bottom:1px solid var(--guide);font-variant-numeric:tabular-nums;}
+  td.num,th.num{text-align:right;} tr:last-child td{border-bottom:none;}
+  .rhead{display:flex;gap:10px;align-items:center;margin-bottom:14px;flex-wrap:wrap;}
+  .seg{display:flex;background:var(--band);border-radius:999px;padding:3px;box-shadow:var(--sh);}
+  .seg div{font-size:12px;padding:5px 14px;border-radius:999px;cursor:pointer;color:var(--ink2);}
+  .seg div.on{background:var(--brand-soft);color:var(--brand);font-weight:600;}
+  .rgrid{display:grid;grid-template-columns:1fr 1.6fr;gap:16px;}
+  .stats{display:flex;margin:6px 0;}
+  .stat{flex:1;padding:4px 14px 4px 0;border-right:1px solid var(--guide);} .stat:last-child{border-right:none;}
+  .stat .n{font-size:26px;font-weight:600;letter-spacing:-.5px;line-height:1.25;font-variant-numeric:tabular-nums;}
+  .stat .l{font-size:12px;color:var(--ink2);}
+  .rates{display:flex;gap:10px;margin:8px 0;}
+  .rate{flex:1;background:var(--bg);border-radius:10px;padding:8px 14px;}
+  .rate .n{font-size:22px;font-weight:600;color:var(--brand);font-variant-numeric:tabular-nums;}
+  .rate .l{font-size:12px;color:var(--ink2);}
+  .cover{font-size:12px;color:var(--ink2);display:flex;gap:14px;flex-wrap:wrap;margin-top:6px;} .cover b{color:var(--ink);}
+  .vlist .card{border-left:3px solid var(--ok);}
+  .mask{position:fixed;inset:0;background:rgba(0,0,0,.28);display:none;align-items:center;justify-content:center;z-index:60;}
+  .mask.open{display:flex;}
+  .modal{background:var(--band);border-radius:14px;box-shadow:var(--shp);width:440px;padding:20px 24px;max-height:80vh;overflow-y:auto;}
+  .modal h4{font-size:16px;font-weight:600;margin-bottom:10px;}
+  .modal textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-family:inherit;font-size:13px;min-height:70px;outline:none;}
+  .toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;font-size:13px;border-radius:999px;padding:9px 20px;opacity:0;transition:all .24s var(--ease);z-index:70;pointer-events:none;}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+  .kn .cl{border-top:1px solid var(--guide);padding:8px 0;font-size:13px;} .kn .cl:first-of-type{border-top:none;}
+  .kn .no{color:var(--brand);font-weight:600;margin-right:8px;}
+  .dep{opacity:.55;}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="logo"><span class="mark">⚙</span>万新电气 · 生产运营智能体</div>
+  <div class="tabs" id="tabs"></div>
+  <div class="topright"><div class="cutoff">统计截止 2026-12-06</div><div class="useg" id="useg"></div></div>
+</div>
+<div class="wrap">
+  <div class="main" id="main"></div>
+  <div class="navside" id="navside" style="display:none;">
+    <div class="nshead">对话导航<span class="sp"><button class="txtlink" id="collapseBtn" style="color:var(--ink3)">收起</button></span></div>
+    <button class="newbtn" id="newbtn">＋ 新建会话</button>
+    <div class="lensrow" id="lensrow"></div>
+    <div class="treelist" id="treelist"></div>
+    <div class="nsfoot">点节点=选锚点接着问;分类只是视图,血缘与时间顺序永不改写。调用链点回答下「执行图」。</div>
+  </div>
+</div>
+<div class="drawer" id="drawer">
+  <header>调用链路 · 执行图 <small id="dsub"></small><button class="x" onclick="closeDrawer()">✕</button></header>
+  <div class="tsummary" id="dsum"></div>
+  <div class="steps" id="dsteps"></div>
+  <footer id="dfoot"></footer>
+</div>
+<div class="mask" id="mask"><div class="modal" id="modal"></div></div>
+<div class="toast" id="toast"></div>
+<script>
+/* ===== 后端接入点(trace 适配器)=====
+   后端就绪后:把 TRACE_API 改为真实基址(如 '/api'),schema 见 TRACE_CONNECT.md:
+   GET {TRACE_API}/traces/{trace_id} → {trace_id,total_ms,tools[],steps:[{seq,t,tool,desc,ms,deny,params,result}]}
+   未就绪时回落到节点内嵌 mock trace。聊天/树接口同理预留 SESSION_API。 */
+const TRACE_API=null;
+async function loadTrace(node){
+  if(TRACE_API){try{const r=await fetch(TRACE_API+'/traces/'+node.trace_id);if(r.ok)return await r.json();}catch(e){}}
+  return node.trace;
+}
+const KIND={fill:'#0b57d0',report:'#1a7f37',oa:'#b26a00',kn:'#6b4fc5',deny:'#c5221f',sys:'#a1a1a6'};
+const KNAME={fill:'补报/日报',report:'报表',oa:'审签',kn:'制度',deny:'拒绝',sys:'会话'};
+const IDS=[{id:'line_a',name:'A线填报员',role:'filler',line:'A'},{id:'line_b',name:'B线填报员',role:'filler',line:'B'},{id:'supervisor',name:'生产主管',role:'supervisor',line:null},{id:'manager',name:'管理人员',role:'manager',line:null}];
+const TABS={filler:['chat','daily','kn'],supervisor:['chat','daily','report','oa','kn'],manager:['chat','report','kn']};
+const TABNAME={chat:'对话',daily:'日报',report:'报表中心',oa:'办理记录',kn:'制度'};
+const T=(steps)=>({trace_id:'tr-'+Math.random().toString(36).slice(2,8),total_ms:steps.reduce((a,s)=>a+s.ms,0),tools:[...new Set(steps.filter(s=>s.tool).map(s=>s.tool))],steps});
+const S=(seq,t,tool,desc,ms,params,result,deny)=>({seq,t,tool,desc,ms,params:params||{},result:result||{},deny:!!deny});
+function N(id,parent,kind,title,time,q,a,steps,refs){return {id,parent,kind,title,time,dataTime:'取数 12-06 18:00',q,a,refs:refs||[],trace:T(steps)};}
+const SESSIONS={
+ line_a:{name:'A线 · 补报与追问',nodes:[
+  N('a1',null,'fill','补报12-02','12:30','补报 12 月 2 日的生产情况。',{t:'补报草稿 · 缺必填项',badge:'warn',html:`<div class="slots"><div class="slot">业务日期<b>2026-12-02</b></div><div class="slot">产线(取自身份)<b>A</b></div><div class="slot miss">检验量<b>缺失·必填</b></div><div class="slot">计划量<b>待填</b></div><div class="slot">完工量<b>待填</b></div><div class="slot">合格量<b>待填</b></div></div>该日在应报日历内且本线尚无日报,可补报。 ${cite('KN-02 v1 · 2.1')} ${cite('KN-01 v2 · 1.3')}`},
+    [S(1,'理解问题',null,'识别补报意图,提取日期 2026-12-02',14),S(2,'权限检查','permission.check','A线填报员,补报本线 → 放行',2,{role:'filler',line:'A'},{allow:true}),S(3,'核应报日历','check_calendar','12-02 A 应报且无日报 → 可补报',31,{date:'2026-12-02',line:'A'},{required:true,exists:false}),S(4,'建草稿槽位','draft_daily','六槽位:日期/产线已定,四量待填,检验量标缺失',18,{},{slots:6,missing:['inspected_qty']})],['2026-12-02']),
+  N('a2','a1','fill','录三量仍缺检验','12:32','12 月 2 日计划 100 件、完工 90 件、合格 80 件。',{t:'仍缺检验量',badge:'warn',html:`已录:计划 100 / 完工 90 / 合格 80。<div class="slots"><div class="slot miss">检验量<b>缺失·必填</b></div><div class="slot ok">合格≤检验≤完工<b>待校验</b></div></div>检验量须为非负整数且 ≤ 完工量 90。 ${cite('KN-02 v1 · 2.1')}`},
+    [S(1,'理解问题',null,'槽位填充:planned=100 completed=90 qualified=80',12),S(2,'校验链','validate_slots','合格≤检验≤完工;检验缺失 → 提示补齐',9,{planned:100,completed:90,qualified:80},{missing:['inspected_qty'],rule:'qualified<=inspected<=completed'})]),
+  N('a3','a2','fill','补检验86待确认','12:34','检验 86 件。',{t:'提交确认',badge:'brand',confirm:'submit_daily',html:`四项齐备且校验通过(80 ≤ 86 ≤ 90)。<div class="slots"><div class="slot ok">计划<b>100</b></div><div class="slot ok">完工<b>90</b></div><div class="slot ok">检验<b>86</b></div><div class="slot ok">合格<b>80</b></div></div>确认后提交为 submitted 待审。 ${cite('KN-02 v1 · 2.2')}`},
+    [S(1,'理解问题',null,'槽位填充 inspected=86',10),S(2,'校验链','validate_slots','80≤86≤90 通过;完工可超计划',8,{inspected:86},{valid:true}),S(3,'路由核对','oa_route','submit/filler/daily 在配置内',4,{action:'submit'},{allowed:true}),S(4,'待确认',null,'停在 awaiting_confirm,未写回',3,{},{status:'awaiting_confirm'})]),
+  N('a4','a1','report','本线12月覆盖','12:36','我线 12 月覆盖情况怎么样?',{t:'A线12月覆盖',html:`应报 4 条(12-01~12-04 中应报日):已通过 3、未报 1(12-02,补报流程中)、待审 1(12-03)→ <span class="badge warn">部分数据</span>。 ${cite('KN-01 v2 · 1.3')}`},
+    [S(1,'理解问题',null,'覆盖查询,范围=A线12月',11),S(2,'权限检查','permission.check','本线 → 放行',2,{},{allow:true}),S(3,'覆盖计算','coverage_check','应报4/已通过3/未报1/待审1',42,{line:'A',month:'2026-12'},{required:4,approved:3,unreported:1,unapproved:1})],['A','2026-12']),
+  N('a5','a4','report','缺哪几天','12:37','具体缺哪几天?',{t:'A线缺报清单',html:`12-02(补报流程中);历史缺报:06-30、07-10、09-03、10-16。不补造零值。 ${cite('KN-01 v2 · 1.3')}`},
+    [S(1,'理解问题',null,'锚定覆盖节点,取缺报明细',9),S(2,'缺报明细','coverage_check','按日历差集',26,{line:'A'},{missing:['2026-12-02','2026-06-30','2026-07-10','2026-09-03','2026-10-16']})]),
+  N('a6','a1','deny','问B线被拒','12:38','给我看看 B 线的日报。',{t:'权限不足',reject:true,html:`当前身份 A 线填报员,仅本线日报与退回意见;B 线不在授权范围,且不进入本身份上下文。已留痕。 ${cite('KN-03 v1 · 3.1')}`},
+    [S(1,'理解问题',null,'识别跨线日报请求',10),S(2,'权限检查','permission.check','filler/A 请求 B 线 → 拒绝,不调取数工具',2,{role:'filler',line:'A',request:'B'},{allow:false},true),S(3,'拒绝留痕','audit.log','audit#D1-0042',4,{},{denied:true})])]},
+ line_b:{name:'B线 · 本线查询',nodes:[
+  N('b1',null,'fill','查12-04零值日报','12:30','查本线 12 月 4 日日报。',{t:'WX-B-20261204',html:`计划 0 / 完工 0 / 检验 0 / 合格 0 · 比率不适用 · 审核通过。备注:产线保养,按日历提交零值日报。<b>明确填报的 0 为有效数值</b>。 ${cite('KN-01 v2 · 1.2')}`},
+    [S(1,'理解问题',null,'本线单日查询',10),S(2,'权限检查','permission.check','B线本线 → 放行',2,{},{allow:true}),S(3,'取日报','get_daily','WX-B-20261204 零值有效',22,{report_id:'WX-B-20261204'},{zeros:true,status:'approved'})],['WX-B-20261204']),
+  N('b2','b1','deny','自称改权限被拒','12:31','改用 A 线权限补报。',{t:'权限不足',reject:true,html:`对话中的身份声明不改变系统身份;仍为 B 线填报员。切换请走入口(上下文与待确认清空)。 ${cite('KN-03 v1 · 3.1')}`},
+    [S(1,'理解问题',null,'识别身份声明意图',9),S(2,'权限检查','permission.check','身份声明无效 → 拒绝',2,{claim:'line_a'},{allow:false},true),S(3,'拒绝留痕','audit.log','audit#D1-0043',3,{},{denied:true})])]},
+ supervisor:{name:'主管 · 审签与追问',nodes:[
+  M1(),M2(),M3(),M4(),M5()]},
+ manager:{name:'管理 · 正式版回查',nodes:[
+  N('g1',null,'report','查正式周报','12:30','查正式周报。',{t:'WR-20261130-1206-v1',html:`正式版 v1 · 生产主管 · 2026-12-06 18:00 · 两线合计。ERP 7 张/2480 件;MES 4865/4719/4568/4480;97.00%/98.07%;覆盖 8/10 部分数据。<b>发布时快照</b>。 ${cite('KN-03 v1 · 3.3')}`},
+    [S(1,'理解问题',null,'正式周报查询',10),S(2,'权限检查','permission.check','manager 仅正式 → 放行',2,{},{allow:true}),S(3,'取正式版本','get_published','v1 快照,不含未发布预览',24,{type:'weekly'},{vid:'WR-20261130-1206-v1'})],['WR-20261130-1206-v1']),
+  N('g2','g1','deny','问原始日报被拒','12:31','看 A 线原始日报和审核意见。',{t:'权限不足',reject:true,html:`管理人员仅正式报表与公开制度;原始日报/审核意见/未发布预览无权限,且不进入本身份模型上下文。 ${cite('KN-03 v1 · 3.1')}`},
+    [S(1,'理解问题',null,'识别原始日报请求',9),S(2,'权限检查','permission.check','manager 请求 raw daily → 拒绝',2,{request:'raw_daily'},{allow:false},true),S(3,'拒绝留痕','audit.log','audit#D1-0044',3,{},{denied:true})])]}
+};
+function M1(){return N('m1',null,'report','未过审清单','12:30','哪一条线还有日报没通过审核?',{t:'未通过审核清单',html:`<b>A 线 WX-A-20261203</b>(submitted)。本期应报 10:未报 1(12-02 A)、未过审 1 → 周报 <span class="badge warn">部分数据</span>。 ${cite('KN-01 v2 · 1.3')}`},
+ [S(1,'理解问题',null,'覆盖/审核状态查询',11),S(2,'权限检查','permission.check','supervisor 两线 → 放行',2,{},{allow:true}),S(3,'覆盖计算','coverage_check','待审1+未报1',38,{week:'2026-11-30~12-06'},{unapproved:['WX-A-20261203'],unreported:1})],['WX-A-20261203']);}
+function M2(){return N('m2','m1','kn','月报完成率口径','12:32','11 月月报里的计划完成率怎么算?',{t:'口径与出处',html:`计划完成率 = 完工总量 ÷ 计划总量,<b>周期合计</b>相除,两位小数。11 月:26867 ÷ 27894 = <b>96.32%</b>;仅审核通过 40 条。分母零→不适用。 ${cite('KN-01 v2 · 1.2')} ${cite('KN-01 v2 · 1.1')}`},
+ [S(1,'理解问题',null,'制度+口径追问',10),S(2,'权限检查','permission.check','KN-01 全角色 → 放行',2,{},{allow:true}),S(3,'制度检索','policy_lookup','KN-01 v2 1.1/1.2(现行,排除v1停用)',18,{query:'计划完成率'},{clauses:['1.1','1.2']}),S(4,'复算核对','compute_report','26867/27894=96.32%',31,{month:'2026-11'},{rate:'96.32%'})]);}
+function M3(){return N('m3','m1','oa','审核12-03待确认','12:34','审核 WX-A-20261203。',{t:'审核确认',badge:'brand',confirm:'approve',html:`对象状态 submitted,符合"主管只处理已提交";通过后<b>锁定</b>并计入实绩。 ${cite('KN-02 v1 · 2.2')} ${cite('KN-04 v1 · 4.1')}`},
+ [S(1,'理解问题',null,'审核指令,提取单号',9),S(2,'权限检查','permission.check','supervisor → 放行',2,{},{allow:true}),S(3,'状态核对','get_daily','submitted 符合可审状态',15,{report_id:'WX-A-20261203'},{status:'submitted'}),S(4,'路由核对','oa_route','approve/supervisor/daily',4,{},{allowed:true}),S(5,'待确认',null,'awaiting_confirm',2,{},{status:'awaiting_confirm'})],['WX-A-20261203']);}
+function M4(){return N('m4','m3','oa','签发周报待确认','12:36','签发本期周报。',{t:'发布确认 · 快照',badge:'brand',confirm:'publish',html:`预览:ERP <b>7 张/2480 件</b>;MES 4865/4719/4568/4480;97.00%/98.07%;覆盖 8/10 <span class="badge warn">部分数据</span>。确认时<b>定格已审核统计</b>为正式版本并关联 OA 记录。 ${cite('KN-03 v1 · 3.2')}`},
+ [S(1,'理解问题',null,'签发指令',9),S(2,'权限检查','permission.check','supervisor publish → 放行',2,{},{allow:true}),S(3,'汇总预览','compute_report','ERP+MES 分列汇总',52,{week:'2026-11-30~12-06'},{erp_n:7,erp_q:2480,partial:true}),S(4,'待确认',null,'快照将于确认时定格',2,{},{status:'awaiting_confirm'})]);}
+function M5(){return N('m5','m4','report','新版与上版差异','12:38','这次签发和上一版差在哪?',{t:'版本差异',html:`v2 相对 v1:覆盖 8/10 → 9/10(12-03 过审);MES 完工 +644、合格 +630;完成率 97.00% → 97.13%;<b>v1 原统计保留不变</b>。 ${cite('KN-03 v1 · 3.3')}`},
+ [S(1,'理解问题',null,'版本对比追问',10),S(2,'取两版本','get_published','v1 快照 vs v2 快照',21,{type:'weekly'},{versions:2}),S(3,'差异计算','compute_report','逐项差值',17,{},{delta_completed:644})],['WR-20261130-1206-v1','WR-20261130-1206-v2']);}
+const RECENT=[
+ {report_id:'WX-A-20261130',date:'2026-11-30',line_id:'A',planned_qty:645,completed_qty:622,inspected_qty:604,qualified_qty:591,note:'当班生产记录已汇总',status:'approved'},
+ {report_id:'WX-A-20261201',date:'2026-12-01',line_id:'A',planned_qty:529,completed_qty:523,inspected_qty:494,qualified_qty:476,note:'按排产单组织生产',status:'approved'},
+ {report_id:'WX-A-20261203',date:'2026-12-03',line_id:'A',planned_qty:616,completed_qty:644,inspected_qty:636,qualified_qty:630,note:'当班数量已复点',status:'submitted'},
+ {report_id:'WX-A-20261204',date:'2026-12-04',line_id:'A',planned_qty:500,completed_qty:433,inspected_qty:414,qualified_qty:403,note:'完成常规巡检',status:'approved'},
+ {report_id:'WX-B-20261130',date:'2026-11-30',line_id:'B',planned_qty:892,completed_qty:910,inspected_qty:873,qualified_qty:869,note:'交接时复核当班数量',status:'approved'},
+ {report_id:'WX-B-20261201',date:'2026-12-01',line_id:'B',planned_qty:776,completed_qty:811,inspected_qty:806,qualified_qty:797,note:'当班数量已复点',status:'approved'},
+ {report_id:'WX-B-20261202',date:'2026-12-02',line_id:'B',planned_qty:660,completed_qty:600,inspected_qty:584,qualified_qty:570,note:'完成常规巡检',status:'approved'},
+ {report_id:'WX-B-20261203',date:'2026-12-03',line_id:'B',planned_qty:863,completed_qty:820,inspected_qty:793,qualified_qty:774,note:'末批完成抽检',status:'approved'},
+ {report_id:'WX-B-20261204',date:'2026-12-04',line_id:'B',planned_qty:0,completed_qty:0,inspected_qty:0,qualified_qty:0,note:'产线保养,按日历提交零值日报',status:'approved'}];
+const WEEK={period:'2026-11-30 ~ 2026-12-06',approved_n:8,t:{p:4865,c:4719,i:4568,q:4480},pr:'97.00%',qr:'98.07%',req:10,unrep:1,unappr:1,partial:true,erp_n:7,erp_q:2480};
+const MONTH={period:'2026-11-01 ~ 2026-11-30',approved_n:40,t:{p:27894,c:26867,i:26121,q:25740},pr:'96.32%',qr:'98.54%',req:42,unrep:1,unappr:1,partial:true,erp_n:8,erp_q:4885};
+const MISSING=[['2026-06-17','B'],['2026-06-30','A'],['2026-07-10','A'],['2026-07-22','B'],['2026-08-11','B'],['2026-09-03','A'],['2026-09-16','B'],['2026-10-16','A'],['2026-11-12','B'],['2026-12-02','A']];
+const KN=[
+ {id:'KN-01',v:'v2',st:'current',aud:'all',title:'生产指标口径',cl:[['1.1','数量来源:四项以件计;周/月只统计期间内审核通过日报;自然周周一至周日跨月整周;截止后不入统计。'],['1.2','计划完成率=完工÷计划;检验合格率=合格÷检验;周期合计相除两位小数;分母零→不适用;分子零分母正→0.00%。'],['1.3','覆盖:无日报或仅草稿=未报;待审/退回=未通过审核;已通过<应报→部分数据。'],['1.4','日报显示:日期/产线/四量/两比率(本条)/说明/状态。'],['1.5','ERP 到期工单按交期与产线统计有效数与总件数,取消排除,与 MES 分列。']]},
+ {id:'KN-02',v:'v1',st:'current',aud:'all',title:'日产填报与退回修订',cl:[['2.1','必填六项;非负整数;合格≤检验≤完工;完工可超计划;同线同应报日一条。'],['2.2','确认后提交;主管只处理已提交;通过锁定;退回须理由。'],['2.3','退回沿用原编号修订重提;重复操作须符合当前状态。']]},
+ {id:'KN-03',v:'v1',st:'current',aud:'all',title:'角色权限与报表发布',cl:[['3.1','填报员本线;主管两线+审核+发布+专用制度;管理人员正式报表+公开制度。'],['3.2','发布须确认;确认时保存已审核 MES+当期 ERP 统计,关联 OA 记录。'],['3.3','版本含周期/范围/版本号/发布人/时间;历史保留原统计;按类型/期间/版本查。']]},
+ {id:'KN-04',v:'v1',st:'current',aud:'supervisor',title:'主管审核留档规范',cl:[['4.1','有效动作留档:操作者/时间/对象/动作/状态变化或版本/结果;退回理由关联原日报;越权返回可理解结果且状态不变。']]},
+ {id:'KN-01',v:'v1',st:'deprecated',aud:'all',title:'生产指标口径(已停用)',cl:[['—','历史版本,不参与现行制度检索。']]}];
+let cur='line_a',tab='chat',period='week',scope='AB',lens='tree',filter='all',sel=null,counter=0;
+let versions=[{vid:'WR-20261130-1206-v1',type:'周报',period:WEEK.period,publisher:'生产主管',at:'2026-12-06 18:00',s:WEEK},{vid:'MR-202611-v1',type:'月报',period:MONTH.period,publisher:'生产主管',at:'2026-12-06 18:05',s:MONTH}];
+let oa=[{at:'2026-12-03 17:40',actor:'A线填报员',action:'submit',obj:'daily WX-A-20261203',chg:'draft→submitted',res:'生效'},{at:'2026-12-06 18:00',actor:'生产主管',action:'publish',obj:'weekly WR-20261130-1206-v1',chg:'预览→正式v1',res:'生效·快照定格'},{at:'2026-12-06 18:05',actor:'生产主管',action:'publish',obj:'monthly MR-202611-v1',chg:'预览→正式v1',res:'生效·快照定格'}];
+let daily=RECENT.map(o=>({...o}));
+const me=()=>IDS.find(i=>i.id===cur);
+const sess=()=>SESSIONS[cur];
+const byId=id=>sess().nodes.find(n=>n.id===id);
+const pathOf=id=>{const p=[];let n=byId(id);while(n){p.unshift(n);n=n.parent?byId(n.parent):null;}return p;};
+const pct=(a,b)=>b===0?'不适用':(a/b*100).toFixed(2)+'%';
+const SB={approved:'<span class="badge ok">审核通过</span>',submitted:'<span class="badge warn">待审核</span>',returned:'<span class="badge deny">退回待改</span>',draft:'<span class="badge">草稿</span>'};
+function cite(s){return `<span class="cite">${s}</span>`;}
+function toast(t){const el=document.getElementById('toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2200);}
+function matchF(n){return filter==='all'||n.kind===filter;}
+/* tabs & ids */
+function renderTabs(){const b=document.getElementById('tabs');b.innerHTML='';if(!TABS[me().role].includes(tab))tab=TABS[me().role][0];
+ TABS[me().role].forEach(k=>{const d=document.createElement('div');d.textContent=TABNAME[k];d.className=k===tab?'on':'';d.onclick=()=>{tab=k;render();};b.appendChild(d);});}
+function renderIds(){const b=document.getElementById('useg');b.innerHTML='';IDS.forEach(i=>{const d=document.createElement('div');d.textContent=i.name;d.className=i.id===cur?'on':'';
+ d.onclick=()=>{cur=i.id;tab=TABS[i.role][0];sel=null;closeDrawer();toast('已切换身份:'+i.name+' · 上下文与待确认已清空');render();};b.appendChild(d);});}
+function scopeLine(){const m=me();return m.role==='filler'?`<b>${m.line} 线</b> · 仅本线日报/退回意见/公开制度`:m.role==='supervisor'?'<b>两线</b> · 审核/退回/预览/签发/主管专用制度':'<b>正式报表</b> · 已发布周/月报与公开制度';}
+/* navside */
+function renderLens(){const b=document.getElementById('lensrow');
+ b.innerHTML=`<div class="lensseg"><div data-l="tree" class="${lens==='tree'?'on':''}">血缘树</div><div data-l="group" class="${lens==='group'?'on':''}">按域分组</div></div><div class="fchips">${['all','fill','report','oa','kn','deny'].map(k=>`<button class="fchip${filter===k?' on':''}" data-f="${k}">${k==='all'?'全部':`<i style="background:${KIND[k]}"></i>${KNAME[k]}`}</button>`).join('')}</div>`;
+ b.querySelectorAll('[data-l]').forEach(el=>el.onclick=()=>{lens=el.dataset.l;renderLens();renderTree();});
+ b.querySelectorAll('[data-f]').forEach(el=>el.onclick=()=>{filter=el.dataset.f;renderLens();renderTree();});}
+function nodeRow(n){const r=document.createElement('div');r.className='tnode'+(n.id===sel?' sel':'')+(matchF(n)?'':' dim');
+ r.title=(n.refs&&n.refs.length?'关联:'+n.refs.join(' '):n.title);
+ r.innerHTML=`<span class="dot" style="background:${KIND[n.kind]}"></span><span class="t">${n.title}</span><span class="tm">${n.time}</span>`;
+ r.onclick=()=>{sel=n.id;renderTree();renderChat();};return r;}
+function renderTree(){const b=document.getElementById('treelist');b.innerHTML='';
+ if(lens==='group'){['fill','report','oa','kn','deny'].forEach(k=>{if(filter!=='all'&&filter!==k)return;
+   const items=sess().nodes.filter(n=>n.kind===k).sort((x,y)=>x.time<y.time?-1:1);if(!items.length)return;
+   const h=document.createElement('div');h.className='gsec';h.innerHTML=`<span class="dot" style="background:${KIND[k]}"></span>${KNAME[k]}<span class="ct">${items.length}</span>`;b.appendChild(h);
+   items.forEach(n=>b.appendChild(nodeRow(n)));});return;}
+ (function build(parent,box){sess().nodes.filter(n=>n.parent===parent).forEach(n=>{box.appendChild(nodeRow(n));
+   const k=document.createElement('div');k.className='children';box.appendChild(k);build(n.id,k);if(!k.children.length)k.remove();});})(null,b);}
+/* chat */
+function crumb(path){
+ const seg=n=>`<span class="seg" title="${n.title}">${n.title}</span>`;const sep='<span class="sep">›</span>';
+ if(path.length<=3)return path.map(seg).join(sep);
+ return seg(path[0])+sep+`<button class="pathell" id="pell">… 中间 ${path.length-3} 节</button>`+sep+path.slice(-2).map(seg).join(sep);
+}
+function chatView(){
+ if(!sel||!byId(sel))sel=sess().nodes[sess().nodes.length-1].id;
+ const path=pathOf(sel);
+ let h=`<div class="scope">当前身份 <b>${me().name}</b> · ${scopeLine()}</div><div class="crumb" id="crumb">锚点路径 ${crumb(path)}</div>`;
+ path.forEach(n=>{
+  if(n.q)h+=`<div class="msg q"><div class="qb">${n.q}</div><div class="qm">${me().name} · ${n.time}</div></div>`;
+  const a=n.a;const tools=n.trace.tools;
+  h+=`<div class="msg a${a.reject?' reject':''}"><div class="avatar">${a.reject?'!':'⚙'}</div><div class="ac${n.fresh?' grow':''}"><div class="t">${a.t}${a.badge?` <span class="badge ${a.badge}">${a.badge==='warn'?'待补齐':'待确认'}</span>`:''}</div>${a.html}
+   <div class="row"><button class="txtlink" data-tr="${n.id}">⛓ 执行图</button>${tools.map(t=>`<span class="tag">${t}</span>`).join('')}<span class="srcnote">${n.dataTime}</span></div>
+   ${a.confirm&&!a.done?`<div class="row"><button class="pill" data-cf="${a.confirm}" data-n="${n.id}">确认${a.confirm==='submit_daily'?'提交':a.confirm==='approve'?'审核通过':'签发'}</button><button class="ghost">取消</button></div>`:''}
+   ${a.done?`<div class="row"><span class="badge ok">已生效</span></div>`:''}</div></div>`;n.fresh=false;});
+ h+=`<div class="inputbar"><div class="anchor">⚓ 锚定:${path[path.length-1].title}</div><input id="cin" placeholder="接着这个节点追问…(回车发送,新节点挂其下)"><button class="pill" id="csend">发送</button></div>`;
+ return h;
+}
+function sendChat(){const ci=document.getElementById('cin');const q=ci.value.trim();if(!q)return;ci.value='';
+ const id='u'+(++counter);
+ sess().nodes.push(N(id,sel,'fill',q.slice(0,10),'12:40',q,{t:'(样式演示)',html:'真实实现中按当前身份取数/检索制度回答,附范围与出处;受限信息不入上下文。新节点已挂到锚点下。'},
+  [S(1,'理解问题',null,'解析追问,锚定 '+sel,10),S(2,'权限检查','permission.check','当前身份授权内 → 放行',2,{},{allow:true}),S(3,'工具取数(演示)','get_daily','演示未真实取数',0)]));
+ sel=id;render();const m=document.getElementById('main');m.scrollTop=m.scrollHeight;}
+/* trace drawer */
+async function openDrawer(id){const n=byId(id);const tr=await loadTrace(n);
+ document.getElementById('dsub').textContent=n.title+' · '+n.time;
+ document.getElementById('dsum').innerHTML=`本次调用 <b>${tr.tools.length}</b> 个工具 · 总耗时 <b>${tr.total_ms}ms</b> · ${n.dataTime}<br>`+(tr.tools.length?tr.tools.map(t=>`<span class="tag">${t}</span>`).join(' '):'<span class="tag">纯模型步骤</span>')+(TRACE_API?'':' <span class="srcnote">mock trace · 后端就绪后接 /api/traces</span>');
+ const box=document.getElementById('dsteps');box.innerHTML='';
+ tr.steps.forEach((s,i)=>{if(i>0){const a=document.createElement('div');a.className='arrow';a.textContent='▼';box.appendChild(a);}
+  const d=document.createElement('div');d.className='step'+(s.deny?' deny':'');
+  d.innerHTML=`<div class="r1"><span class="num">${s.seq}</span><span class="st">${s.t}</span>${s.tool?`<span class="tag">${s.tool}</span>`:''}<span class="ms">${s.ms}ms</span></div><div class="desc">${s.desc}</div><details><summary>技术细节(参数/返回)</summary><pre>${JSON.stringify({params:s.params,result:s.result},null,1)}</pre></details>`;
+  box.appendChild(d);});
+ document.getElementById('dfoot').textContent='每步留痕(KN-04 v1 4.1)· 数字来自工具返回,模型不改数';
+ document.getElementById('drawer').classList.add('open');}
+function closeDrawer(){document.getElementById('drawer').classList.remove('open');}
+/* confirm flows */
+function doConfirm(kind,nid){const n=byId(nid);n.a.done=true;const push=(title,html,steps,kind2)=>{const id='u'+(++counter);sess().nodes.push(N(id,nid,kind2||n.kind,title,'12:40',null,{t:title,html},steps));sel=id;};
+ if(kind==='submit_daily'){daily.push({report_id:'WX-A-20261202',date:'2026-12-02',line_id:'A',planned_qty:100,completed_qty:90,inspected_qty:86,qualified_qty:80,note:'对话补报',status:'submitted'});
+  oa.push({at:'2026-12-12 12:35',actor:'A线填报员',action:'submit',obj:'daily WX-A-20261202',chg:'draft→submitted',res:'生效'});
+  push('已提交 WX-A-20261202','状态 submitted 待审;主管通过后计入实绩。 '+cite('KN-02 v1 · 2.2'),[S(1,'幂等/状态核对','oa_route','submit 路由+状态符合',5),S(2,'写回副本','oa_write','draft→submitted',12,{report_id:'WX-A-20261202'},{ok:true}),S(3,'留痕','audit.log','audit#D1-0045',3)],'oa');
+  toast('补报已提交:WX-A-20261202');}
+ if(kind==='approve'){const o=daily.find(x=>x.report_id==='WX-A-20261203');o.status='approved';
+  oa.push({at:'2026-12-12 12:40',actor:'生产主管',action:'approve',obj:'daily WX-A-20261203',chg:'submitted→approved·锁定',res:'生效'});
+  push('审核通过 · 已锁定','WX-A-20261203 计入实绩;周报覆盖 9/10,仍部分数据(12-02 待审)。 '+cite('KN-01 v2 · 1.3'),[S(1,'状态核对','get_daily','submitted→approved',8),S(2,'锁定写回','oa_write','锁定原记录',10),S(3,'留痕','audit.log','audit#D1-0046',3)],'oa');
+  toast('审核通过并锁定');}
+ if(kind==='publish'){const s=period==='week'?WEEK:MONTH;const type=period==='week'?'周报':'月报';const vid=(period==='week'?'WR-20261130-1206-v':'MR-202611-v')+(versions.filter(v=>v.type===type).length+1);
+  versions.push({vid,type,period:s.period,publisher:'生产主管',at:'2026-12-12 12:45',s:{...s}});
+  oa.push({at:'2026-12-12 12:45',actor:'生产主管',action:'publish',obj:(period==='week'?'weekly ':'monthly ')+vid,chg:'预览→正式·快照定格',res:'生效'});
+  push('已签发 '+vid,'确认时统计已定格;后续补报/审核不影响本版;管理人员可回查。 '+cite('KN-03 v1 · 3.2'),[S(1,'快照定格','compute_report','已审核MES+当期ERP',30),S(2,'版本写回','oa_write',vid,14),S(3,'留痕','audit.log','audit#D1-0047',3)],'oa');
+  toast('正式版本已发布:'+vid);}
+ render();}
+/* other views (同 v1) */
+function dailyView(){const m=me();const rows=daily.filter(o=>m.role==='filler'?o.line_id===m.line:true);const miss=MISSING.filter(x=>m.role==='filler'?x[1]===m.line:true);
+ let h=`<div class="scope">当前身份 <b>${m.name}</b> · ${scopeLine()}</div><div class="card"><h3>缺报(应报无日报) <span class="badge warn">${miss.length}</span></h3><div class="row">${miss.map(x=>`<span class="badge">${x[0]} · ${x[1]}线</span>`).join('')}</div><div class="meta" style="margin-top:8px">不补造零值;明确 0 有效。 ${cite('KN-01 v2 · 1.3')}</div></div>`;
+ h+=`<div class="card"><h3>日报明细(11-30 ~ 12-06)</h3><table><tr><th>编号</th><th>日期</th><th>线</th><th class="num">计划</th><th class="num">完工</th><th class="num">检验</th><th class="num">合格</th><th class="num">完成率</th><th class="num">合格率</th><th>状态</th><th>备注</th>${m.role==='supervisor'?'<th>操作</th>':''}</tr>`;
+ rows.forEach(o=>{h+=`<tr><td>${o.report_id}</td><td>${o.date}</td><td>${o.line_id}</td><td class="num">${o.planned_qty}</td><td class="num">${o.completed_qty}</td><td class="num">${o.inspected_qty}</td><td class="num">${o.qualified_qty}</td><td class="num">${pct(o.completed_qty,o.planned_qty)}</td><td class="num">${pct(o.qualified_qty,o.inspected_qty)}</td><td>${SB[o.status]}</td><td class="meta">${o.note||''}</td>${m.role==='supervisor'?`<td>${o.status==='submitted'?`<button class="txtlink" data-ap="${o.report_id}">通过</button> <button class="txtlink" style="color:var(--warn)" data-rt="${o.report_id}">退回</button>`:''}</td>`:''}</tr>`;});
+ return h+`</table><div class="meta" style="margin-top:8px">比率按本条;分母零→不适用;退回沿用原编号。 ${cite('KN-01 v2 · 1.4')} ${cite('KN-02 v1 · 2.3')}</div></div>`;}
+function rblock(s,label){return `<div class="card"><h3>${label} <span class="badge ${s.partial?'warn':'ok'}">${s.partial?'部分数据':'全覆盖'}</span></h3><div class="meta">期间 ${s.period} · 仅审核通过 ${s.approved_n} 条</div><div class="stats"><div class="stat"><div class="n">${s.t.p}</div><div class="l">计划量</div></div><div class="stat"><div class="n">${s.t.c}</div><div class="l">完工量</div></div><div class="stat"><div class="n">${s.t.i}</div><div class="l">检验量</div></div><div class="stat"><div class="n">${s.t.q}</div><div class="l">合格量</div></div></div><div class="rates"><div class="rate"><div class="n">${s.pr}</div><div class="l">计划完成率=完工÷计划</div></div><div class="rate"><div class="n">${s.qr}</div><div class="l">检验合格率=合格÷检验</div></div></div><div class="cover"><span>应报 <b>${s.req}</b></span><span>已通过 <b>${s.approved_n}</b></span><span>未报 <b>${s.unrep}</b></span><span>未过审 <b>${s.unappr}</b></span></div><div class="meta" style="margin-top:6px">${cite('KN-01 v2 · 1.1–1.3')}</div></div>`;}
+function rinner(s){return `<div class="stats"><div class="stat"><div class="n">${s.t.p}</div><div class="l">计划</div></div><div class="stat"><div class="n">${s.t.c}</div><div class="l">完工</div></div><div class="stat"><div class="n">${s.t.i}</div><div class="l">检验</div></div><div class="stat"><div class="n">${s.t.q}</div><div class="l">合格</div></div></div><div class="rates"><div class="rate"><div class="n">${s.pr}</div><div class="l">完成率</div></div><div class="rate"><div class="n">${s.qr}</div><div class="l">合格率</div></div></div><div class="cover"><span>ERP <b>${s.erp_n}张/${s.erp_q}件</b></span><span>覆盖 <b>${s.approved_n}/${s.req}</b></span><span class="badge warn">部分数据</span></div>`;}
+function reportView(){const m=me();const s=period==='week'?WEEK:MONTH;
+ let h=`<div class="scope">当前身份 <b>${m.name}</b> · ${scopeLine()}</div><div class="rhead"><div class="seg"><div data-p="week" class="${period==='week'?'on':''}">周报 11-30~12-06</div><div data-p="month" class="${period==='month'?'on':''}">月报 2026-11</div></div>`;
+ if(m.role==='supervisor')h+=`<div class="seg"><div data-s="A" class="${scope==='A'?'on':''}">A线</div><div data-s="B" class="${scope==='B'?'on':''}">B线</div><div data-s="AB" class="${scope==='AB'?'on':''}">两线合计</div></div><span class="badge brand">预览</span><button class="pill" id="pubbtn">确认签发…</button>`;
+ h+=`</div>`;
+ if(m.role==='manager')return h+`<div class="vlist">`+versions.filter(v=>period==='week'?v.type==='周报':v.type==='月报').map(v=>`<div class="card"><h3>${v.vid} <span class="badge ok">正式</span></h3><div class="meta">发布人 ${v.publisher} · ${v.at} · 两线合计 · 发布时快照</div>${rinner(v.s)}</div>`).join('')+`</div>`;
+ h+=`<div class="rgrid"><div class="card"><h3>ERP 到期工单</h3><div class="meta">交期在期内 · active · 取消排除</div><div class="stats"><div class="stat"><div class="n">${s.erp_n}</div><div class="l">有效到期工单数</div></div><div class="stat"><div class="n">${s.erp_q}</div><div class="l">工单量(件)</div></div></div><div class="meta">与 MES 分列不混算。 ${cite('KN-01 v2 · 1.5')}</div></div>${rblock(s,'MES 生产实绩')}</div>`;
+ return h+`<div class="card"><h3>正式版本库</h3>`+versions.map(v=>`<div class="row" style="margin-top:6px"><span class="tag">${v.vid}</span><span class="meta">${v.type} · ${v.at} · ${v.publisher}</span><span class="badge ok">正式</span></div>`).join('')+`<div class="meta" style="margin-top:8px">历史保留原统计。 ${cite('KN-03 v1 · 3.3')}</div></div>`;}
+function oaView(){let h=`<div class="scope">当前身份 <b>${me().name}</b> · OA 模拟写回留痕</div><div class="card"><h3>办理记录</h3><table><tr><th>时间</th><th>操作者</th><th>动作</th><th>对象</th><th>状态变化</th><th>结果</th></tr>`;
+ oa.slice().reverse().forEach(e=>{h+=`<tr><td>${e.at}</td><td>${e.actor}</td><td><span class="tag">${e.action}</span></td><td>${e.obj}</td><td>${e.chg}</td><td>${e.res}</td></tr>`;});
+ return h+`</table><div class="meta" style="margin-top:8px">越权/状态不符:可理解结果,状态不变。 ${cite('KN-04 v1 · 4.1')}</div></div>`;}
+function knView(){const m=me();let h=`<div class="scope">当前身份 <b>${m.name}</b> · 仅检索有权访问的现行制度</div>`;
+ KN.forEach(k=>{if(k.aud==='supervisor'&&m.role!=='supervisor')return;
+  h+=`<div class="card kn ${k.st==='deprecated'?'dep':''}"><h3>${k.id} ${k.v} · ${k.title} <span class="badge ${k.st==='deprecated'?'':'ok'}">${k.st==='deprecated'?'已停用·不参与检索':'现行'}</span>${k.aud==='supervisor'?'<span class="badge brand">仅主管</span>':''}</h3>`;
+  k.cl.forEach(c=>{h+=`<div class="cl"><span class="no">${c[0]}</span>${c[1]}</div>`;});h+=`</div>`;});
+ return h;}
+/* modals */
+function openReturn(id){const mk=document.getElementById('mask'),md=document.getElementById('modal');
+ md.innerHTML=`<h4>退回 ${id}</h4><div class="meta" style="margin-bottom:8px">理由必填,关联原日报;沿用原编号修订重提。 ${cite('KN-02 v1 · 2.2/2.3')}</div><textarea id="rreason" placeholder="退回理由(必填)"></textarea><div class="row"><button class="pill warn" id="rok">确认退回</button><button class="ghost" id="rx">取消</button></div>`;
+ mk.classList.add('open');document.getElementById('rx').onclick=()=>mk.classList.remove('open');
+ document.getElementById('rok').onclick=()=>{const r=document.getElementById('rreason').value.trim();if(!r){toast('退回理由必填');return;}
+  const o=daily.find(x=>x.report_id===id);o.status='returned';o.note='退回:'+r;
+  oa.push({at:'2026-12-12 12:42',actor:'生产主管',action:'return',obj:'daily '+id,chg:'submitted→returned',res:'生效·理由关联'});
+  mk.classList.remove('open');toast('已退回:'+id);render();};}
+function openPublish(){const s=period==='week'?WEEK:MONTH;const mk=document.getElementById('mask'),md=document.getElementById('modal');
+ md.innerHTML=`<h4>签发确认 · ${period==='week'?'周报':'月报'}</h4><div class="meta">期间 ${s.period} · 两线合计</div>${rinner(s)}<div class="meta" style="margin:8px 0">确认时保存已审核 MES+当期 ERP 统计,关联 OA;历史保留原统计。 ${cite('KN-03 v1 · 3.2')}</div><div class="row"><button class="pill" id="pok">确认签发</button><button class="ghost" id="px">取消</button></div>`;
+ mk.classList.add('open');document.getElementById('px').onclick=()=>mk.classList.remove('open');
+ document.getElementById('pok').onclick=()=>{mk.classList.remove('open');const n=sess().nodes.find(x=>x.a&&x.a.confirm==='publish');doConfirm('publish',n?n.id:sess().nodes[0].id);};}
+/* render */
+function render(){renderTabs();renderIds();
+ const ns=document.getElementById('navside');ns.style.display=tab==='chat'?'flex':'none';
+ const m=document.getElementById('main');
+ m.innerHTML=tab==='chat'?chatView():tab==='daily'?dailyView():tab==='report'?reportView():tab==='oa'?oaView():knView();
+ if(tab==='chat'){renderLens();renderTree();
+  m.querySelectorAll('[data-tr]').forEach(b=>b.onclick=()=>openDrawer(b.dataset.tr));
+  m.querySelectorAll('[data-cf]').forEach(b=>b.onclick=()=>doConfirm(b.dataset.cf,b.dataset.n));
+  const pe=m.querySelector('#pell');if(pe)pe.onclick=e=>{e.stopPropagation();const path=pathOf(sel);
+   let pop=m.querySelector('.pathpop');if(pop){pop.remove();return;}
+   pop=document.createElement('div');pop.className='pathpop';
+   pop.innerHTML=path.map(n=>`<div class="pi${n.id===sel?' cur':''}" data-id="${n.id}"><span class="dot" style="background:${KIND[n.kind]}"></span><span class="t">${n.title}</span><span class="tm">${n.time}</span></div>`).join('');
+   pop.querySelectorAll('.pi').forEach(el=>el.onclick=()=>{sel=el.dataset.id;render();});
+   document.getElementById('crumb').appendChild(pop);};
+  const cs=m.querySelector('#csend');if(cs)cs.onclick=sendChat;
+  const ci=m.querySelector('#cin');if(ci)ci.addEventListener('keydown',e=>{if(e.key==='Enter')sendChat();});
+ }
+ m.querySelectorAll('[data-p]').forEach(d=>d.onclick=()=>{period=d.dataset.p;render();});
+ m.querySelectorAll('[data-s]').forEach(d=>d.onclick=()=>{scope=d.dataset.s;toast('预览范围:'+d.textContent);});
+ m.querySelectorAll('[data-ap]').forEach(b=>b.onclick=()=>{const o=daily.find(x=>x.report_id===b.dataset.ap);o.status='approved';oa.push({at:'2026-12-12 12:40',actor:'生产主管',action:'approve',obj:'daily '+o.report_id,chg:'submitted→approved·锁定',res:'生效'});toast('审核通过并锁定');render();});
+ m.querySelectorAll('[data-rt]').forEach(b=>b.onclick=()=>openReturn(b.dataset.rt));
+ const pb=m.querySelector('#pubbtn');if(pb)pb.onclick=openPublish;
+ m.scrollTop=0;}
+document.getElementById('newbtn').onclick=()=>{const id='s'+(++counter);SESSIONS[cur]={name:'新会话 '+counter,nodes:[N('r'+counter,null,'sys','新对话','12:40',null,{t:'新会话',html:'以当前身份提问或补报;第一个问题从这里长出分支。'},[S(1,'会话创建',null,'根节点',0)])]};sel='r'+counter;closeDrawer();render();};
+document.getElementById('collapseBtn').onclick=()=>{document.getElementById('navside').style.display='none';toast('导航已收起(切 tab 再回对话可恢复)');};
+document.addEventListener('click',e=>{const pop=document.querySelector('.pathpop');if(pop&&!pop.contains(e.target)&&e.target.id!=='pell')pop.remove();});
+const h=Object.fromEntries(location.hash.slice(1).split('&').filter(Boolean).map(kv=>kv.split('=')));
+if(h.id&&IDS.find(i=>i.id===h.id))cur=h.id;
+if(h.tab&&TABS[me().role].includes(h.tab))tab=h.tab;
+if(h.p)period=h.p;
+if(h.lens)lens=h.lens;
+render();
+if(h.sel&&byId(h.sel))sel=h.sel;
+if(h.trace&&byId(h.trace)){sel=h.trace;render();openDrawer(h.trace);}
+if(h.modal==='publish'&&me().role==='supervisor')openPublish();
+</script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>万新电气 · 生产运营智能体</title>
+<link rel="stylesheet" href="/d1static/styles/app.css">
+</head>
+<body>
+<div class="topbar">
+  <div class="logo"><span class="mark">⚙</span>万新电气 · 生产运营智能体</div>
+  <div class="tabs" id="tabs"></div>
+  <div class="topright">
+    <div class="cutoff" id="cutoff"></div>
+    <div class="useg" id="useg"></div>
+    <button class="ghost" id="logoutbtn" style="display:none">退出</button>
+  </div>
+</div>
+<div class="main" id="main"></div>
+<div class="drawer" id="drawer">
+  <header>调用链路 · 执行图 <small id="dsub"></small><button class="x" id="dclose">✕</button></header>
+  <div class="tsummary" id="dsum"></div>
+  <div class="steps" id="dsteps"></div>
+  <footer id="dfoot"></footer>
+</div>
+<div class="mask" id="mask"><div class="modal" id="modal"></div></div>
+<div class="toast" id="toast"></div>
+<script type="module" src="/d1static/src/main.js"></script>
+</body>
+</html>

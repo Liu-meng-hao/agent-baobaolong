@@ -78,7 +78,10 @@ def test_draft_submit_approve_roundtrip(wx_client):
 
     listing = wx_client.get("/api/daily")
     assert listing.status_code == 200
-    assert listing.json()["count"] == 1
+    # 列表=源+写入层叠加:给定素材可见,且含本条已审补报
+    items = listing.json()["items"]
+    rid = "WX-A-" + FILL["date"].replace("-", "")
+    assert any(i["report_id"] == rid and i["status"] == "approved" for i in items)
 
 
 def test_return_then_revise_and_resubmit(wx_client):
@@ -142,8 +145,8 @@ def test_ui_publish_then_manager_reads_formal(wx_client):
     as_role(wx_client, "supervisor")
     wx_client.post("/api/daily/approve", json={"date": FILL["date"], "line": "A"})
 
-    # 主管报表中心要能看见签发入口（模板渲染一并锁住）
-    dashboard = wx_client.get("/?tab=report")
+    # 主管首页要能看见签发入口（模板渲染一并锁住）
+    dashboard = wx_client.get("/legacy")
     assert dashboard.status_code == 200 and "签发周报（正式版）" in dashboard.text
 
     page = wx_client.post("/ui/publish/weekly", data={"date": FILL["date"]})

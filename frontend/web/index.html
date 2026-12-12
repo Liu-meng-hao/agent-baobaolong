@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>万新电气 · 生产运营智能体</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%231f5ebf'/%3E%3Ctext x='12' y='17' font-size='14' text-anchor='middle' fill='white'%3E%E2%9A%99%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="/webstatic/styles/app.css">
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side" style="display:none">
+    <div class="logo"><b>万新电气 · 生产运营智能体</b><span>报表 / 补报 / 审签 一体化工作台</span></div>
+    <nav id="nav"></nav>
+    <div class="sidefoot" id="sidefoot"></div>
+  </aside>
+  <div class="main">
+    <header class="top" id="top" style="display:none">
+      <div class="ptitle" id="ptitle"></div>
+      <div class="topmeta" id="topmeta"></div>
+      <div class="useg" id="useg"></div>
+      <button class="txtbtn" id="logoutbtn">退出</button>
+    </header>
+    <div id="main" style="flex:1;min-width:0;display:flex;flex-direction:column"></div>
+  </div>
+</div>
+<div class="mask" id="mask"><div class="modal" id="modal"></div></div>
+<div class="toast" id="toast"></div>
+<script type="module" src="/webstatic/src/main.js"></script>
+</body>
+</html>

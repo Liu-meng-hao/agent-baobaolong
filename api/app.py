@@ -28,6 +28,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel
 
+from api.chat import build_router
 from core.config import Settings, get_settings
 from core.llm import get_registry
 from core.logging import get_logger
@@ -41,10 +42,43 @@ templates = Jinja2Templates(directory=str(settings.root / "api" / "templates"))
 
 app = FastAPI(title="Agent Base", version="1.0.0")
 
+
+@app.middleware("http")
+async def _no_store_frontend(request, call_next):
+    """前端模块不缓存:保证改代码后刷新即生效(避免浏览器拿旧 ES module)。"""
+    resp = await call_next(request)
+    if request.url.path.startswith(("/d1static", "/webstatic")) or request.url.path in ("/", "/d1"):
+        resp.headers["Cache-Control"] = "no-store"
+    return resp
+
+
+@app.on_event("startup")
+def _import_source_daily() -> None:
+    """启动导入给定日报(暂停自动执行:与 overlay 类型冲突待修;改用 CLI 手动导入)。"""
+    return
+
 # 静态资源本地化：断网也能跑，不依赖 CDN
 _static_dir = settings.root / "api" / "static"
 if _static_dir.is_dir():
     app.mount("/static", StaticFiles(directory=str(_static_dir)), name="static")
+
+# D1 前端 v4:独立单文件应用(对话图/调用链/非线性追问),同源接 /api
+_d1_dir = settings.root / "frontend" / "d1"
+if _d1_dir.is_dir():
+    app.mount("/d1static", StaticFiles(directory=str(_d1_dir)), name="d1static")
+
+    @app.get("/d1", response_class=HTMLResponse)
+    def d1_page() -> HTMLResponse:
+        return HTMLResponse((_d1_dir / "index.html").read_text(encoding="utf-8"))
+
+# 正式交付前端 frontend/web（零构建 ES modules，同源接 /api）
+_web_dir = settings.root / "frontend" / "web"
+if _web_dir.is_dir():
+    app.mount("/webstatic", StaticFiles(directory=str(_web_dir)), name="webstatic")
+
+    @app.get("/web", response_class=HTMLResponse)
+    def web_page() -> HTMLResponse:
+        return HTMLResponse((_web_dir / "index.html").read_text(encoding="utf-8"))
 
 ROLE_COOKIE = "role"
 ACTOR_COOKIE = "actor"
@@ -95,6 +129,10 @@ def _decode_cookie(value: str) -> str:
         return unquote(value)
     except Exception:  # noqa: BLE001
         return value
+
+
+# D1 对话会话/调用链路由(新增,不改资产);依赖注入避免循环导入
+app.include_router(build_router(current_session))
 
 
 def _session_info(session: Session) -> dict[str, Any]:
@@ -311,6 +349,7 @@ class ReportBody(BaseModel):
     period: str | None = None
     line: str | None = None
     detail_limit: int = 10
+    version: int | None = None
 
 
 @app.post("/api/report")
@@ -326,6 +365,7 @@ def api_report(body: ReportBody, session: Session = Depends(current_session)):
             period=body.period,
             line=body.line,
             detail_limit=body.detail_limit,
+            version=body.version,
         )
     except PermissionDenied as exc:
         _audit_denied(session, exc, "report.api")
@@ -345,6 +385,7 @@ def build_report(
     period: str | None = None,
     line: str | None = None,
     detail_limit: int = 10,
+    version: int | None = None,
 ) -> dict[str, Any]:
     """生成报表 dict。越权抛 PermissionDenied，由调用方决定怎么表达。
 
@@ -361,16 +402,22 @@ def build_report(
     if kind in ("week", "weekly"):
         # 主管（report.write）看实时；管理者（只有 report.read）读已发布正式版。
         # 未发布时抛 NotPublished，由调用方决定是 404 还是页面提示。
+        pv = date or ctx.stat_date or ""
+        if version is not None:
+            return publisher.read_published(kind="week", period_value=pv, version=version).to_dict()
         return publisher.view(
             kind="week",
-            period_value=date or ctx.stat_date or "",
+            period_value=pv,
             line=line or None,
             detail_limit=detail_limit,
         ).to_dict()
     if kind in ("month", "monthly"):
+        pv = period or (ctx.stat_date or "")[:7]
+        if version is not None:
+            return publisher.read_published(kind="month", period_value=pv, version=version).to_dict()
         return publisher.view(
             kind="month",
-            period_value=period or (ctx.stat_date or "")[:7],
+            period_value=pv,
             line=line or None,
             detail_limit=detail_limit,
         ).to_dict()
@@ -443,8 +490,10 @@ def api_publications(
 ):
     from services.publish import Publisher
 
+    # 存储层 kind 为 weekly/monthly;兼容 week/month 写法,与 read_published 同映射
+    norm = {"week": "weekly", "month": "monthly", "weekly": "weekly", "monthly": "monthly"}.get(kind, kind)
     try:
-        rows = Publisher(session.ctx).publications(kind=kind or None, limit=limit)
+        rows = Publisher(session.ctx).publications(kind=norm or None, limit=limit)
     except PermissionDenied as exc:
         _audit_denied(session, exc, "report.publications")
         return JSONResponse({"error": str(exc), "kind": "permission_denied"}, status_code=403)
@@ -703,15 +752,54 @@ def api_daily_get(date: str, line: str, session: Session = Depends(current_sessi
 @app.get("/api/daily")
 def api_daily_list(
     status: str = "",
-    limit: int = 20,
+    limit: int = 60,
+    include_source: int = 0,
     session: Session = Depends(current_session),
 ):
+    """日报列表。默认只写入层（本队办理过的）；include_source=1 时回落只读源，
+    返回「源 + 写入层叠加」的全量明细（写入层整键覆盖源），供前端日报页展示。
+    行过滤仍由 policy 决定：填报员仅本线，主管两线。"""
     try:
-        items = _daily_writer(session).list_mine(status=status or None, limit=limit)
+        items = _daily_writer(session).list_mine(
+            status=status or None, limit=limit, include_source=bool(include_source)
+        )
     except PermissionDenied as exc:
         _audit_denied(session, exc, "daily.list")
         return JSONResponse({"error": str(exc), "kind": "permission_denied"}, status_code=403)
     return {"count": len(items), "items": items}
+
+
+class DailyReviseBody(BaseModel):
+    date: str
+    line: str
+    planned_qty: int
+    completed_qty: int
+    inspected_qty: int
+    qualified_qty: int
+    note: str = ""
+
+
+@app.post("/api/daily/revise")
+def api_daily_revise(body: DailyReviseBody, session: Session = Depends(current_session)):
+    """退回后修订：沿用原 report_id 与原始提交人，状态仍为 returned，待再次提交。"""
+    from services.daily_report import describe_draft
+
+    try:
+        draft = _daily_writer(session).revise(
+            date=body.date,
+            line_id=body.line,
+            planned_qty=body.planned_qty,
+            completed_qty=body.completed_qty,
+            inspected_qty=body.inspected_qty,
+            qualified_qty=body.qualified_qty,
+            note=body.note,
+        )
+    except PermissionDenied as exc:
+        _audit_denied(session, exc, "daily.revise")
+        return JSONResponse({"error": str(exc), "kind": "permission_denied"}, status_code=403)
+    except ValueError as exc:
+        return JSONResponse({"error": str(exc), "kind": "invalid"}, status_code=422)
+    return {"status": "returned", "card": describe_draft(draft), "fields": draft.to_dict()}
 
 
 # ---------- 页面 ----------
@@ -727,28 +815,16 @@ TAB_LABELS = {
 
 
 @app.get("/", response_class=HTMLResponse)
-def page_dashboard(
-    request: Request,
-    tab: str = "chat",
-    period: str = "week",
-    date: str | None = None,
-    session: Session = Depends(current_session),
-):
-    """按页签服务端渲染整页。
+def page_product() -> HTMLResponse:
+    """正式产品前端:frontend/web(完整业务工作台,全真数据)。旧版 d1 保留在 /d1。"""
+    web_index = _web_dir / "index.html"
+    if web_index.exists():
+        return HTMLResponse(web_index.read_text(encoding="utf-8"))
+    return HTMLResponse((_d1_dir / "index.html").read_text(encoding="utf-8"))
 
-    页签集合由**权限推出来**（能读日报才有日报页、有报表才有报表页），
-    不是前端隐藏：没有权限的页签在服务端就不存在，`?tab=report` 也会回落。
 
-    未选择身份（guest）时不渲染主界面，先给身份选择页：
-    让人一进来就知道「以谁的身份、能看什么」，而不是看到一个全是拒绝的页面。
-    """
-    if session.policy.role_id == GUEST_ROLE_ID:
-        return templates.TemplateResponse(
-            request=request,
-            name="enter.html",
-            context=_page_context(session, request) | {"next_url": _next_url(request)},
-        )
-
+@app.get("/legacy", response_class=HTMLResponse)
+def page_dashboard(request: Request, session: Session = Depends(current_session)):
     return templates.TemplateResponse(
         request=request,
         name="dashboard.html",
@@ -1167,7 +1243,7 @@ def ui_role(
     if code:
         return RedirectResponse(url=f"/enter?role_error={code}", status_code=303)
 
-    resp = RedirectResponse(url=_safe_next(next), status_code=303)
+    resp = RedirectResponse(url="/legacy", status_code=303)
     resp.set_cookie(ROLE_COOKIE, role, httponly=True, samesite="lax")
     _write_actor_cookie(resp, actor)
     return resp
